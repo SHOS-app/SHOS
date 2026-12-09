@@ -27,6 +27,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { DISCLOSURE_LEVELS } from "../calculations/disclosureLevel.js";
 
 const ROOT = process.cwd();
 const SRC = join(ROOT, "src", "modules", "settings", "PrivacyScreen.jsx");
@@ -58,5 +59,17 @@ describe("PrivacyScreen disclosure-level copy", () => {
     // Guards against "fixing" t043 by deleting the correct explanation at the
     // bottom of the file instead of reconciling it with the top.
     expect(src).toMatch(/allowed by each widget.s privacy setting/i);
+  });
+});
+
+describe("DISCLOSURE_LEVELS blurbs", () => {
+  // The same false claim lived in the data that FEEDS PrivacyScreen, not just
+  // in the screen. A guard that reads only the screen cannot see it. Assert
+  // the real exported copy instead of a source-text copy.
+  it("never claims the level covers widgets or the home screen", () => {
+    expect(DISCLOSURE_LEVELS.length).toBe(3);
+    for (const level of DISCLOSURE_LEVELS) {
+      expect(level.blurb, `${level.id} blurb`).not.toMatch(/widget|home screen/i);
+    }
   });
 });

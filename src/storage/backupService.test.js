@@ -16,8 +16,6 @@
 // through the Capacitor/Share layer. What is tested is everything up to the
 // export text, which is everything that can go wrong silently.
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { readFileSync } from "node:fs";
-import path from "node:path";
 
 const mockStore = new Map();
 vi.mock("../storage/storageAdapter.js", () => ({
@@ -136,16 +134,78 @@ describe("backup roundtrip", () => {
     }
   }, 60_000);
 
+  it("a refused write to a settings singleton fails restore", async () => {
+    const { buildBackup, restoreFromParsedBackup } = await freshBackup();
+    const backup = await buildBackup();
+    const storage = (await import("./storageAdapter.js")).localStorageAdapter;
+    const original = storage.save.getMockImplementation();
+    storage.save.mockImplementation((key, value) => {
+      if (key === "shos_my_profile") return false;
+      return original(key, value);
+    });
+    try {
+      await expect(restoreFromParsedBackup(backup, "replace"))
+        .rejects.toThrow(/could not be saved.*my profile/);
+    } finally {
+      storage.save.mockImplementation(original);
+    }
+  }, 60_000);
+
+  it("a mid-restore failure rolls back to the previous data", async () => {
+    const { buildBackup, restoreFromParsedBackup } = await freshBackup();
+    const originalBackup = await buildBackup();
+    const before = counts(originalBackup);
+    const modified = JSON.parse(JSON.stringify(originalBackup));
+    const half = Math.max(1, Math.floor(modified.data.contacts.length / 2));
+    modified.data.contacts = modified.data.contacts.slice(0, half);
+
+    const storage = (await import("./storageAdapter.js")).localStorageAdapter;
+    const realSave = storage.save.getMockImplementation();
+    let refused = false;
+    storage.save.mockImplementation((key, value) => {
+      if (key === "shos_contacts" && !refused) {
+        refused = true; // fail once, then allow the rollback write through
+        return false;
+      }
+      return realSave(key, value);
+    });
+    try {
+      await expect(restoreFromParsedBackup(modified, "replace"))
+        .rejects.toThrow(/could not be saved/);
+      expect(refused).toBe(true);
+      // What the user had before the import must be back on disk.
+      const after = await buildBackup();
+      expect(counts(after).contacts).toBe(before.contacts);
+    } finally {
+      storage.save.mockImplementation(realSave);
+    }
+  }, 60_000);
+
   it("verification covers every array collection an export can contain", async () => {
-    const { buildBackup } = await freshBackup();
+    const { buildBackup, RESTORE_CHECKS, verifyRestorePersisted } = await freshBackup();
     const backup = await buildBackup();
     const arrayKeys = Object.entries(backup.data)
       .filter(([, value]) => Array.isArray(value))
       .map(([key]) => key);
-    const src = readFileSync(path.join(process.cwd(), "src/storage/backupService.js"), "utf8");
-    const fn = src.slice(src.indexOf("async function verifyRestorePersisted"));
-    for (const key of arrayKeys) {
-      expect(fn, `${key} would not be verified after restore`).toContain(`key: "${key}"`);
+    // Every exported array collection has a registered check.
+    expect(arrayKeys.every((key) => RESTORE_CHECKS.some((c) => c.key === key))).toBe(true);
+
+    // Behaviour, not source text: make each stored collection short in turn
+    // and assert the REAL function refuses the restore. A wrong storageKey,
+    // a skipped check, or a count-only comparison that passes a short read
+    // all make this fail — none of that was visible to the old text match.
+    const storage = (await import("./storageAdapter.js")).localStorageAdapter;
+    const original = storage.load.getMockImplementation();
+    try {
+      for (const check of RESTORE_CHECKS) {
+        storage.load.mockImplementation((key, fallback) =>
+          key === check.storageKey ? [] : original(key, fallback));
+        const data = { [check.key]: [{ id: "a" }, { id: "b" }] };
+        await expect(verifyRestorePersisted(data, "replace"), `${check.key} not verified`)
+          .rejects.toThrow(/could not be saved/);
+      }
+    } finally {
+      storage.load.mockImplementation(original);
     }
   }, 60_000);
 

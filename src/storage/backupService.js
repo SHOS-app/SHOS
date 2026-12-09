@@ -578,7 +578,9 @@ export async function restoreBackup(parsedBackup) {
   // The typeof + !Array.isArray guard on each matches every sibling restore
   // branch in this function, so an older backup file (which simply has no
   // such key, giving undefined) is skipped cleanly rather than throwing.
-  if (darkModePreference && typeof darkModePreference === "string") {
+  // This file exports a BOOLEAN (getDarkModePreference); older backups may
+  // carry the string form. Accept both rather than silently skipping them.
+  if (typeof darkModePreference === "boolean" || typeof darkModePreference === "string") {
     await setDarkModePreference(darkModePreference);
   }
   if (clinicCardVisibility && typeof clinicCardVisibility === "object" && !Array.isArray(clinicCardVisibility)) {
@@ -1097,8 +1099,35 @@ export async function restoreFromParsedBackup(parsed, mode = "replace") {
   // why a malformed element has to be dropped before migration ever
   // sees it, not after.
   const migrated = { ...parsed, data: migrateBackupData(sanitizeBackupData(parsed.data)) };
-  if (mode === "merge") await mergeBackup(migrated); else await restoreBackup(migrated);
-  await verifyRestorePersisted(migrated.data, mode);
+
+  // A restore is ~30 independent writes. If one of them fails, the earlier
+  // ones have already landed — there is no partial-write protection in the
+  // repositories themselves. Take a snapshot through the app's own export
+  // path first, and put it back if anything throws. redactSecrets:false is
+  // essential: a verifier is a credential, and a snapshot with it stripped
+  // would silently turn App Lock off during the rollback.
+  let snapshot = null;
+  try {
+    snapshot = await buildBackup(null, null, { redactSecrets: false });
+  } catch {
+    snapshot = null; // a failed snapshot must not block the restore itself
+  }
+
+  try {
+    if (mode === "merge") await mergeBackup(migrated); else await restoreBackup(migrated);
+    await verifyRestorePersisted(migrated.data, mode);
+  } catch (err) {
+    if (!snapshot) throw err;
+    let outcome;
+    try {
+      await restoreBackup(snapshot);
+      await verifyRestorePersisted(snapshot.data, "replace");
+      outcome = "Your previous data was restored automatically.";
+    } catch (rollbackErr) {
+      outcome = `Automatic rollback also failed: ${rollbackErr.message}`;
+    }
+    throw new Error(`${err.message} ${outcome}`);
+  }
 }
 
 // ADDED 30 Oct 2026 — real incident, not a precaution.
@@ -1114,40 +1143,81 @@ export async function restoreFromParsedBackup(parsed, mode = "replace") {
 // This reads the two collections that matter most back OUT of storage
 // (not out of the repositories' in-memory copies, which would happily
 // echo back whatever was just handed to them) and compares. A restore
-// that cannot be read back now fails loudly instead of lying, and the
-// message says plainly that the old data is still intact — because it
-// is: a refused write leaves the previous value untouched.
-async function verifyRestorePersisted(data, mode) {
+// that cannot be read back now fails loudly instead of lying. The copy does
+// NOT promise the old data is untouched: earlier writes may already have
+// landed before a later one failed, so the message tells the user to check.
+//
+// Exported so tests can assert coverage BEHAVIOURALLY (by making each stored
+// collection short and watching this function reject) instead of reading the
+// source text — a source-text guard cannot catch a wrong storageKey.
+export const RESTORE_CHECKS = [
+  { label: "contacts", key: "contacts", storageKey: "shos_contacts" },
+  { label: "encounters", key: "encounters", storageKey: "shos_encounters" },
+  { label: "medications", key: "medications", storageKey: "shos_medications" },
+  { label: "dose/refill logs", key: "logs", storageKey: "shos_logs" },
+  { label: "tests", key: "tests", storageKey: "shos_tests" },
+  { label: "clinic visits", key: "clinicVisits", storageKey: "shos_clinic_visits" },
+  { label: "symptom log", key: "symptomLog", storageKey: "shos_symptom_log" },
+  { label: "vaccinations", key: "vaccinations", storageKey: "shos_vaccinations" },
+  { label: "episodes", key: "episodes", storageKey: "shos_episodes" },
+  { label: "sessions", key: "sessions", storageKey: "shos_sessions" },
+  { label: "measurements", key: "measurements", storageKey: "shos_measurements" },
+  { label: "menstrual cycles", key: "menstrualCycles", storageKey: "shos_menstrual_cycles" },
+  { label: "contraception", key: "contraception", storageKey: "shos_contraception" },
+  { label: "pregnancies", key: "pregnancies", storageKey: "shos_pregnancies" },
+  { label: "vaginal health", key: "vaginalHealth", storageKey: "shos_vaginal_health" },
+  { label: "kinks", key: "kinks", storageKey: "shos_kink_registry" },
+  { label: "chems", key: "chems", storageKey: "shos_chems_registry" },
+  { label: "protection", key: "protection", storageKey: "shos_protection_registry" },
+  { label: "symptoms", key: "symptoms", storageKey: "shos_symptoms_registry" },
+  { label: "locations", key: "locations", storageKey: "shos_locations" },
+  { label: "organisms", key: "organisms", storageKey: "shos_organism_registry" },
+  { label: "results", key: "results", storageKey: "shos_results_registry" },
+  { label: "partner notifications", key: "partnerNotifications", storageKey: "shos_partner_notification_lists" },
+  { label: "trash", key: "trash", storageKey: "shos_trash" },
+];
+
+// Object-shaped stores need a different bar from the arrays above: a refused
+// write leaves the OLD object in place, so "something is there" would pass.
+// Compare the fields the backup actually supplied; defensive defaults add
+// extra keys and are deliberately ignored. Two App Lock flags are skipped
+// because a restore intentionally demotes them when this device has no PIN or
+// biometric slot — that is a safety fix, not a lost write.
+export const SINGLETON_CHECKS = [
+  { label: "my profile", key: "myProfile", storageKey: "shos_my_profile" },
+  { label: "privacy settings", key: "privacySettings", storageKey: "shos_privacy_settings", skipFields: ["appLockEnabled", "biometricUnlockEnabled"] },
+  { label: "custom option lists", key: "customOptionLists", storageKey: "shos_custom_option_lists" },
+  { label: "archived option lists", key: "customOptionListsArchived", storageKey: "shos_custom_option_lists_archived" },
+  { label: "custom groups", key: "customGroups", storageKey: "shos_custom_groups" },
+  { label: "resources", key: "resources", storageKey: "shos_resources" },
+  { label: "app preferences", key: "appPreferences", storageKey: "shos_app_preferences" },
+  { label: "medication preferences", key: "medicationPreferences", storageKey: "shos_medication_preferences" },
+  { label: "notification preferences", key: "notificationPreferences", storageKey: "shos_notification_preferences" },
+  { label: "measurement preferences", key: "measurementPreferences", storageKey: "shos_measurement_preferences" },
+  { label: "module colour overrides", key: "moduleColorOverrides", storageKey: "shos_module_color_overrides" },
+  { label: "dark mode", key: "darkModePreference", storageKey: "shos_dark_mode_preference", normalise: (v) => (typeof v === "string" ? v === "dark" : Boolean(v)) },
+  { label: "clinic card visibility", key: "clinicCardVisibility", storageKey: "shos_clinic_card_visibility" },
+];
+
+function matchesIncoming(stored, incoming) {
+  if (Array.isArray(incoming)) {
+    return Array.isArray(stored) && stored.length === incoming.length
+      && incoming.every((value, i) => matchesIncoming(stored[i], value));
+  }
+  if (incoming && typeof incoming === "object") {
+    return stored && typeof stored === "object" && !Array.isArray(stored)
+      && Object.entries(incoming).every(([field, value]) => matchesIncoming(stored[field], value));
+  }
+  return stored === incoming;
+}
+
+export async function verifyRestorePersisted(data, mode) {
   // CHANGED 4 Dec 2026: two localStorage counts could let a refused write
   // pass as success in merge mode. Verify through the repositories instead,
-  // by count AND by incoming id where records have one. Settings singletons
-  // and id-less legacy rows stay count-only by design.
-  const checks = [
-    { label: "contacts", key: "contacts", storageKey: "shos_contacts" },
-    { label: "encounters", key: "encounters", storageKey: "shos_encounters" },
-    { label: "medications", key: "medications", storageKey: "shos_medications" },
-    { label: "dose/refill logs", key: "logs", storageKey: "shos_logs" },
-    { label: "tests", key: "tests", storageKey: "shos_tests" },
-    { label: "clinic visits", key: "clinicVisits", storageKey: "shos_clinic_visits" },
-    { label: "symptom log", key: "symptomLog", storageKey: "shos_symptom_log" },
-    { label: "vaccinations", key: "vaccinations", storageKey: "shos_vaccinations" },
-    { label: "episodes", key: "episodes", storageKey: "shos_episodes" },
-    { label: "sessions", key: "sessions", storageKey: "shos_sessions" },
-    { label: "measurements", key: "measurements", storageKey: "shos_measurements" },
-    { label: "menstrual cycles", key: "menstrualCycles", storageKey: "shos_menstrual_cycles" },
-    { label: "contraception", key: "contraception", storageKey: "shos_contraception" },
-    { label: "pregnancies", key: "pregnancies", storageKey: "shos_pregnancies" },
-    { label: "vaginal health", key: "vaginalHealth", storageKey: "shos_vaginal_health" },
-    { label: "kinks", key: "kinks", storageKey: "shos_kink_registry" },
-    { label: "chems", key: "chems", storageKey: "shos_chems_registry" },
-    { label: "protection", key: "protection", storageKey: "shos_protection_registry" },
-    { label: "symptoms", key: "symptoms", storageKey: "shos_symptoms_registry" },
-    { label: "locations", key: "locations", storageKey: "shos_locations" },
-    { label: "organisms", key: "organisms", storageKey: "shos_organism_registry" },
-    { label: "results", key: "results", storageKey: "shos_results_registry" },
-    { label: "partner notifications", key: "partnerNotifications", storageKey: "shos_partner_notification_lists" },
-    { label: "trash", key: "trash", storageKey: "shos_trash" },
-  ].filter((check) => Array.isArray(data[check.key]));
+  // by count AND by incoming id where records have one. Object-shaped settings
+  // are checked by their incoming fields below; id-less legacy rows stay
+  // count-only by design.
+  const checks = RESTORE_CHECKS.filter((check) => Array.isArray(data[check.key]));
 
   for (const check of checks) {
     const incoming = data[check.key];
@@ -1164,7 +1234,22 @@ async function verifyRestorePersisted(data, mode) {
       const detail = missing.length > 0 ? `; ${missing.length} record(s) missing` : "";
       throw new Error(
         `The backup could not be saved to this device (${check.label}: expected ${incoming.length}, found ${actual}${detail}). ` +
-        "Your existing data has not been changed — nothing was overwritten. Try again, and if it keeps happening, export a fresh backup first."
+        "Some data may already have been written before this failed, so check your records before retrying. Export a fresh backup first if it keeps happening."
+      );
+    }
+  }
+
+  for (const check of SINGLETON_CHECKS) {
+    const incoming = data[check.key];
+    if (incoming == null) continue;
+    const stored = await storage.load(check.storageKey, null);
+    const value = check.normalise ? check.normalise(incoming) : incoming;
+    const expected = value && typeof value === "object" ? { ...value } : value;
+    for (const field of check.skipFields || []) delete expected[field];
+    if (!matchesIncoming(stored, expected)) {
+      throw new Error(
+        `The backup could not be saved to this device (${check.label}: the stored value did not match the import). ` +
+        "Some data may already have been written before this failed, so check your records before retrying."
       );
     }
   }

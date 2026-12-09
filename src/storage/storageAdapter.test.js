@@ -210,8 +210,8 @@ expect(wrote).toBe(true);
     expect(await localStorageAdapter.load(KEY, SEED)).toEqual(SEED);
   });
 
-  // ---- self-healing: the refusal must not become permanent ---------------
-  it("a later successful read clears the quarantine", async () => {
+  // ---- fail-closed: the refusal survives a later successful read ---------
+  it("a later successful read does NOT clear the quarantine in this session", async () => {
     putRealData();
     state.decryptThrows = new Error("boom");
     await localStorageAdapter.load(KEY, SEED);
@@ -220,7 +220,10 @@ expect(wrote).toBe(true);
     state.decryptThrows = null; // transient cause resolved
     await localStorageAdapter.load(KEY, SEED);
 
-    expect(await localStorageAdapter.save(KEY, [{ id: "ok" }])).toBe(true);
+    // A repository still holding the empty array handed out on the failed
+    // read must not save it over the real ciphertext. The refusal lasts for
+    // this process; a fresh app start re-reads cleanly.
+    expect(await localStorageAdapter.save(KEY, [{ id: "ok" }])).toBe(false);
   });
 
   it("'Reset all app data' clears the quarantine, so the app can never be bricked", async () => {

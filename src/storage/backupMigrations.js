@@ -136,7 +136,7 @@ const MEDICATION_MIGRATIONS = [migrateMedicationDosePerUnit];
 // any record type is genuinely renamed. Every array is empty except
 // medications' today; that's the honest current state, not a stub —
 // nothing else has been renamed since this app's own history began.
-const RECORD_MIGRATIONS = {
+export const RECORD_MIGRATIONS = {
   medications: MEDICATION_MIGRATIONS,
 };
 

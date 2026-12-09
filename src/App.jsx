@@ -34,6 +34,7 @@ import { runVaginalHealthMigration } from "./repositories/vaginalHealthMigration
 import { runPregnancyTestOwnershipMigration } from "./repositories/pregnancyTestOwnershipMigration";
 import { syncDarkModePreferenceFromStorage } from "./calculations/darkModePreference";
 import { AppPreferencesRepository } from "./repositories/appPreferencesRepository";
+import { shouldCheckUpdatesWeb } from "./calculations/webUpdateGate";
 // ADDED 3 Sep 2026 — real ask: "clear notification awareness" — a
 // static top-level import (unlike the existing dynamic ones inside the
 // notification-action effect below) since these are now also called
@@ -1525,6 +1526,10 @@ export default function App() {
       } catch { /* web: fall through */ }
       // Dev-mode guard: skip version.json check in development.
       if (import.meta.env.DEV) return;
+      // The Settings toggle governs outbound update checks on web too; the
+      // privacy policy promises this can be turned off.
+      const prefs = await AppPreferencesRepository.getPreferences();
+      if (!shouldCheckUpdatesWeb(prefs, { isDev: import.meta.env.DEV })) return;
       try {
         const res = await fetch(`${import.meta.env.BASE_URL}version.json`, { cache: "no-store" });
         if (!res.ok) return;
@@ -1556,6 +1561,10 @@ export default function App() {
         if (Capacitor.isNativePlatform()) return;
       } catch { /* web: fall through */ }
       if (import.meta.env.DEV) return;
+      // Same user toggle as above and as the native update checker — without
+      // this, "update checks off" still sent an IP to api.github.com.
+      const prefs = await AppPreferencesRepository.getPreferences();
+      if (!shouldCheckUpdatesWeb(prefs, { isDev: import.meta.env.DEV })) return;
       try {
         const lastCheck = parseInt(localStorage.getItem("shos-gh-release-check") || "0", 10);
         if (Date.now() - lastCheck < 3600000) return;

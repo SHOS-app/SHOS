@@ -4,11 +4,11 @@
 // WHY THIS IS SEPARATE FROM anonymiseDisplay.js. That module answers a
 // different question. Anonymise mode is TEMPORARY - the user is handing their
 // phone to someone - and it masks fields INSIDE the app, on screen, where the
-// user can see and act. This module governs content the app HANDS TO THE OS:
-// lock-screen notifications and home-screen widgets, which the user is not
-// looking at and may not be the only one who can. Same broad area of concern,
-// genuinely different axis, and conflating them would produce a setting that
-// turns itself on when you are merely using your phone.
+// user can see and act. This module governs content the app HANDS TO THE OS
+// as NOTIFICATION TEXT only. Home-screen widgets are NOT covered here — they
+// have their own per-widget privacy tier in widgetPrivacy.js. Conflating the
+// two would produce a setting that appears to protect the home screen but
+// does not, which is exactly the false promise t043 removed.
 //
 // WHY ONE RESOLVER RATHER THAN A CHECK AT EACH CALL SITE. The bug this whole
 // repo keeps cataloguing is the same string computed in two places drifting
@@ -30,17 +30,17 @@ export const DISCLOSURE_LEVELS = [
   {
     id: "masked",
     label: "Masked",
-    blurb: "Notifications and widgets say the app needs attention, but not what. Nothing about your health appears unless you open the app.",
+    blurb: "Notifications say the app needs attention, but not what. Nothing about your health appears unless you open the app.",
   },
   {
     id: "glanceable",
     label: "Glanceable",
-    blurb: "Notifications and widgets name the KIND of thing and when - a medication reminder, a test due - but never a medication name, test result or appointment detail.",
+    blurb: "Notifications name the KIND of thing and when - a medication reminder, a test due - but never a medication name, test result or appointment detail.",
   },
   {
     id: "detailed",
     label: "Detailed",
-    blurb: "Full detail on the lock screen and home screen, including medication names and test types. Anyone looking at your phone can read it.",
+    blurb: "Full detail on the lock screen, including medication names and test types. Anyone looking at your phone can read it.",
   },
 ];
 

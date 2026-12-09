@@ -26,7 +26,8 @@
 //      this whole mechanism to fail quietly, and it is the exact class of
 //      "measured nothing, looked fine" failure this project keeps cataloguing.
 import { describe, it, expect } from "vitest";
-import { migrateBackupData } from "./backupMigrations.js";
+import { migrateBackupData, RECORD_MIGRATIONS } from "./backupMigrations.js";
+import { RESTORE_CHECKS } from "./backupService.js";
 
 describe("the dose rename migration is lossless", () => {
   it("preserves a real free-text dose verbatim rather than splitting it", () => {
@@ -119,22 +120,17 @@ describe("RECORD_MIGRATIONS keys are real collection names", () => {
   // The failure this exists to catch is a TYPO in the key, which produces
   // `if (key in migrated)` being false and the whole migration silently not
   // running — indistinguishable, from the outside, from a backup that genuinely
-  // needed no migration. So the keys are checked against the real collection
-  // names rather than trusted.
-  const REAL_COLLECTIONS = [
-    "contacts", "medications", "logs", "encounters", "kinks", "chems",
-    "protection", "symptoms", "locations", "tests", "organisms", "results",
-    "clinicVisits", "symptomLog", "vaccinations", "episodes", "measurements",
-    "trash", "partnerNotifications", "menstrualCycles", "contraception",
-    "pregnancies",
-  ];
+  // needed no migration. The real collection names come from the restore
+  // registry (the same one the restore verifier uses), not a hand-kept literal.
+  const realCollections = new Set(RESTORE_CHECKS.map((check) => check.key));
 
   it("every registered migration key is a collection the backup really has", () => {
-    // Exercised indirectly: a key that is not a real collection can never be
-    // present in `migrated`, so the migration cannot fire. Probing each
-    // registered key requires reaching the private registry, so instead the
-    // check is inverted and behavioural - see the test below.
-    expect(REAL_COLLECTIONS).toContain("medications");
+    expect(RESTORE_CHECKS.length).toBeGreaterThan(10);
+    for (const key of Object.keys(RECORD_MIGRATIONS)) {
+      expect(realCollections.has(key), `${key} is not a real backup collection`).toBe(true);
+    }
+    // Anti-vacuity: the registry must actually have an entry to check.
+    expect(Object.keys(RECORD_MIGRATIONS)).toContain("medications");
   });
 
   it("a migration fires for a real collection", () => {

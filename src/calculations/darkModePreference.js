@@ -114,12 +114,17 @@ export async function getDarkModePreference() {
 }
 
 export async function setDarkModePreference(value) {
-  setDarkModeValue(value);
+  // A restore must WRITE even when the value already equals the in-memory
+  // default: storage can still hold a different value, which would make the
+  // restore's own read-back verification fail. The live UI toggle keeps the
+  // no-op optimisation via setDarkModeValue below.
+  const next = typeof value === "string" ? value === "dark" : Boolean(value);
+  setDarkModeValue(next, true);
 }
 
-function setDarkModeValue(updater) {
+function setDarkModeValue(updater, force = false) {
   const next = typeof updater === "function" ? updater(currentValue) : updater;
-  if (next === currentValue) return;
+  if (next === currentValue && !force) return;
   currentValue = next;
   storage.save(STORAGE_KEY, next);
   listeners.forEach((listener) => listener());

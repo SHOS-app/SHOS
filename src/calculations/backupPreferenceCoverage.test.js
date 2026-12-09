@@ -69,12 +69,10 @@ beforeEach(() => {
 });
 
 describe("dark mode preference round-trips through its own accessor", () => {
-  // The module's own in-memory value starts as a BOOLEAN (whatever the OS
-  // reports right now) and only becomes the string "light"/"dark"/"system"
-  // once syncDarkModePreferenceFromStorage() has read the real stored value.
-  // A first draft asserted a string default here and failed, because it was
-  // asserting post-boot state in a module that had not booted. Asserting the
-  // honest pre-sync shape instead.
+  // The module's in-memory value is a BOOLEAN (whatever the OS reports, then
+  // corrected from storage after unlock). The exported setter also accepts
+  // the legacy string form and normalises it to a boolean, because that is
+  // what buildBackup() writes. Assert the real shape, not a remembered one.
 
   it("starts from the OS preference as a boolean, before any storage read", async () => {
     const value = await getDarkModePreference();
@@ -84,10 +82,10 @@ describe("dark mode preference round-trips through its own accessor", () => {
 
   it("persists an explicit choice and reads it back", async () => {
     await setDarkModePreference("dark");
-    expect(await getDarkModePreference()).toBe("dark");
+    expect(await getDarkModePreference()).toBe(true);
     // Read straight from the adapter as well, so this asserts the write really
     // landed rather than only that the module's own memory is consistent.
-    expect(await localStorageAdapter.load(DARK_KEY, null)).toBe("dark");
+    expect(await localStorageAdapter.load(DARK_KEY, null)).toBe(true);
   });
 
   it("is a real, separate storage key from app preferences", async () => {
@@ -98,13 +96,15 @@ describe("dark mode preference round-trips through its own accessor", () => {
     expect(appPrefs === null || appPrefs.darkMode === undefined).toBe(true);
   });
 
-  it("is a no-op when set to the value it already holds", async () => {
-    await setDarkModePreference("light");
+  it("writes even when the value equals the in-memory default", async () => {
+    // A restore must reach storage: buildBackup exports a boolean, and the
+    // in-memory value may already equal it while storage still holds the old
+    // value. The live UI toggle keeps its no-op optimisation internally.
+    await setDarkModePreference(false);
     const callsAfterFirst = localStorageAdapter.save.mock.calls.length;
-    await setDarkModePreference("light");
-    // The setter's own early-return guard, asserted because it is what keeps
-    // a re-render from rewriting storage on every single render.
-    expect(localStorageAdapter.save.mock.calls.length).toBe(callsAfterFirst);
+    await setDarkModePreference(false);
+    expect(localStorageAdapter.save.mock.calls.length).toBe(callsAfterFirst + 1);
+    expect(await localStorageAdapter.load(DARK_KEY, null)).toBe(false);
   });
 });
 

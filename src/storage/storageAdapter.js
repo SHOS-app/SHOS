@@ -106,18 +106,20 @@ export const localStorageAdapter = {
       raw = localStorage.getItem(key);
       if (!raw) {
         // Genuine first run — the one case where `fallback` is correct.
-        unreadableKeys.delete(key);
         return fallback;
       }
       const parsed = JSON.parse(raw);
       if (isEncryptedShape(parsed)) {
         const value = JSON.parse(await decryptFromStorage(parsed));
-        // Read succeeded, so whatever was quarantined is readable again.
-        unreadableKeys.delete(key);
+        // Do NOT clear the quarantine here. A repository that was handed
+        // emptyLike(fallback) on the earlier failed read still holds that
+        // empty array in memory and never re-reads. Clearing on any later
+        // read would let that stale empty cache be saved over the real data.
+        // The refusal lasts for this process; the next app start re-reads
+        // cleanly, so it is fail-closed, not permanent.
         return value;
       }
       // Legacy plaintext, not yet migrated — legitimate, not a failure.
-      unreadableKeys.delete(key);
       return parsed;
     } catch (err) {
       let activeErr = err;
@@ -138,10 +140,8 @@ export const localStorageAdapter = {
             const parsed = JSON.parse(raw);
             if (isEncryptedShape(parsed)) {
               const value = JSON.parse(await decryptFromStorage(parsed));
-              unreadableKeys.delete(key);
               return value;
             }
-            unreadableKeys.delete(key);
             return parsed;
           } catch (retryErr) {
             // Fall through to the classification below with the retry's own
