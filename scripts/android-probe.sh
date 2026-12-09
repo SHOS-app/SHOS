@@ -74,7 +74,11 @@ adb shell dumpsys package "$PKG" 2>/dev/null \
 
 say "launching"
 adb logcat -c
-adb shell am start -n "$PKG/.MainActivity" 2>&1 || echo "AM START FAILED"
+# The signing hard cut changed applicationId to com.shos.secure but LEFT the
+# Java namespace (and therefore the Activity class) as com.shos.app. Using
+# "$PKG/.MainActivity" here looks right and always fails with "Activity class
+# does not exist" — the same mistake a human would make reading the manifest.
+adb shell am start -n "$PKG/com.shos.app.MainActivity" 2>&1 || echo "AM START FAILED"
 sleep 15
 
 say "is our activity actually focused?"
@@ -145,8 +149,9 @@ adb exec-out screencap -p > android-probe-artifacts/01-home-after-launch.png 2>/
 say "press BACK and see whether we survive"
 adb shell input keyevent 4
 sleep 3
-adb shell pidof "$PKG" 2>/dev/null | tr -d '\r' >/dev/null \
-  && { echo "still alive after back: yes"; check ok "process alive after BACK"; } \
+PID_AFTER=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')
+[ -n "$PID_AFTER" ] \
+  && { echo "still alive after back: yes (pid $PID_AFTER)"; check ok "process alive after BACK"; } \
   || { echo "still alive after back: NO"; check no "process alive after BACK"; }
 adb shell dumpsys window 2>/dev/null | grep -iE 'mCurrentFocus' || true
 adb exec-out screencap -p > android-probe-artifacts/02-after-back.png 2>/dev/null || true
