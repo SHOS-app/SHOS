@@ -3606,7 +3606,7 @@ function ContactsList({ contacts, onOpen, onAdd, T, sortBy, setSortBy, query, se
         bg={T.contactsBanner}
         notchBand={<div aria-hidden="true" data-notch-band="1" style={{ position: "absolute", left: 0, right: 0, bottom: "100%", height: "env(safe-area-inset-top)", background: T.contactsBanner, pointerEvents: "none" }} />}
         outerStyle={{ overflow: "visible" }}
-        actionsGap={2}
+        actionsGap={10}
         onSearch={openContactSearch}
         searchLabel="Search contacts"
         extras={

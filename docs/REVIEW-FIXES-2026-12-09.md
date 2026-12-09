@@ -3,6 +3,11 @@
 Two read-only reviews of the clean public repo found six concrete defects.
 All are fixed here. The work is private-data-free and demo data only.
 
+Owner feedback from the notch pass: the Contacts banner icons were too
+cramped. `SHOS_Contacts_Prototype.jsx` now passes `actionsGap={10}` instead
+of `2`, and `moduleBannerGuard.test.js` pins that value. The shared default
+(14) and Healthcare's measured gap (4) are unchanged.
+
 ## Fixed in the first batch
 
 1. **Restore failure copy was a lie.** `verifyRestorePersisted()` runs after

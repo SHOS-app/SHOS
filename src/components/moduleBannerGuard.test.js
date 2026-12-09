@@ -97,6 +97,13 @@ describe("BACKLOG 0b shared module banner", () => {
     expect(BANNER).toMatch(/actionsGap = 14/);
   });
 
+  it("Contacts keeps a readable gap between banner icon actions", () => {
+    // Owner 9 Dec: the icons looked cramped at gap 2. Pin the chosen value
+    // without changing the shared default or Healthcare's measured gap.
+    expect(CONTACTS).toMatch(/actionsGap=\{10\}/);
+    expect(CONTACTS).not.toMatch(/actionsGap=\{2\}/);
+  });
+
   it("Healthcare keeps its measured two-band header geometry", () => {
     expect(HEALTHCARE).toMatch(/import ModuleBanner/);
     expect(HEALTHCARE).toMatch(/<ModuleBanner\b/);
