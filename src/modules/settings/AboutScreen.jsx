@@ -86,9 +86,8 @@ export function AboutScreen({ onClose }) {
               {t("about.installCta", "Get the app")}
             </a>
           </div>
-          {/* CHANGED — real fix: pointed at the old private repo this
-              project moved off of — the public repo everyone's actual
-              builds/releases now come from is SHOS-V2. */}
+          {/* CHANGED — the public repo everyone's builds and releases come
+              from is SHOS-app/SHOS; the old private repo is retired. */}
           <div style={{ display: "flex", justifyContent: "space-between", padding: "12px 16px", borderBottom: "1px solid " + (darkMode ? DARK.border : NEUTRAL.border) }}>
             <span style={{ fontSize: TYPE.control.fontSize, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary }}>{t("about.repository", "Repository")}</span>
             <a href="https://github.com/SHOS-app/SHOS" target="_blank" rel="noreferrer" style={{ fontSize: TYPE.control.fontSize, color: darkMode ? resolveDarkAccent("medication", ACCENTS.medication, "#5B85F5") : ACCENTS.medication, fontWeight: 600 }}>

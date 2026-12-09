@@ -185,8 +185,8 @@ The SHOS project files now pin the current preferred free option:
 
 | File | Model |
 |---|---|
-| `SHOS-V2/opencode.json` | `opencode-go/hy4-flash-free` |
-| `SHOS-V2/.opencode/opencode.json` | `opencode-go/hy4-flash-free` |
+| `SHOS/opencode.json` | `opencode-go/hy4-flash-free` |
+| `SHOS/.opencode/opencode.json` | `opencode-go/hy4-flash-free` |
 
 The machine-wide `~/.config/opencode/opencode.json` keeps its own default for
 non-SHOS work. Role files in `~/.config/opencode/agents/` also use the SHOS

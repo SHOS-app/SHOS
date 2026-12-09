@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "project": "SHOS-V2",
+  "project": "SHOS",
   "created": "2026-11-13",
   "description": "Audit coverage tracker. Updated by visual QA pipeline and manual audit. Survives compaction.",
   "screens": {
