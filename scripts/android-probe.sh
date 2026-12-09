@@ -7,18 +7,27 @@
 # in a diff, rather than a shell blob buried in a workflow - and this repo has
 # been bitten repeatedly by logic that exists but cannot be read.
 #
-# ROUND 1 DOES NOT ASSERT. It captures the real shape of the output so round 2
-# can assert against evidence instead of against a guess. This workflow only
-# runs on GitHub, so an assertion written from memory about `dumpsys` output
-# would be a fabricated test - the exact failure mode that produced this
-# project's three "shipped but never run" defects. Therefore this script NEVER
-# exits non-zero. A failing step in round 1 would throw away the diagnostics
-# that are the entire point of the round.
+# ROUND 2 ASSERTS, but only against facts already measured on a real phone:
+# installed package, version 0.3.0/code 3, live process after launch and after
+# BACK, at least ten registered widget providers, and a non-empty screenshot.
+# Every assertion is checked at the END, so one failure never throws away the
+# diagnostics that make a red run useful.
 #
 # Deliberately no `set -e`. One failed probe must not hide the other twelve.
 
 APK="${1:-android/app/build/outputs/apk/debug/app-debug.apk}"
 PKG="com.shos.secure"
+
+FAILURES=""
+check() {
+  if [ "$1" = "ok" ]; then
+    echo "ASSERT PASS: $2"
+  else
+    echo "ASSERT FAIL: $2"
+    FAILURES="${FAILURES}
+  - $2"
+  fi
+}
 
 say() { echo ""; echo "########## $* ##########"; }
 
@@ -53,6 +62,11 @@ say "is the package actually installed?"
 adb shell pm list packages | grep -i shos || echo "PACKAGE NOT FOUND"
 adb shell dumpsys package "$PKG" 2>/dev/null \
   | grep -iE 'versionName|versionCode|targetSdk|minSdk|firstInstallTime' | head -10 || true
+adb shell pm list packages 2>/dev/null | grep -qx "package:$PKG" \
+  && check ok "package $PKG installed" || check no "package $PKG installed"
+VER=$(adb shell dumpsys package "$PKG" 2>/dev/null | grep -m1 versionName | tr -d '\r' | awk '{print $2}')
+[ "$VER" = "0.3.0" ] && check ok "versionName 0.3.0 (saw ${VER:-none})" \
+  || check no "versionName 0.3.0 (saw ${VER:-none})"
 
 say "granted runtime permissions"
 adb shell dumpsys package "$PKG" 2>/dev/null \
@@ -84,12 +98,15 @@ adb shell dumpsys window windows 2>/dev/null | grep -iE 'SECURE|shos' | head -30
 echo "--- flags section ---"
 adb shell dumpsys window 2>/dev/null | grep -i -A3 'FLAG_SECURE' | head -20 || echo "no FLAG_SECURE token in dumpsys"
 
-say "registered widget providers (manifest says 10)"
+say "registered widget providers (11 in the manifest)"
 # Registration in AndroidManifest and presence in the system's AppWidgetService
-# registry are DIFFERENT facts. Round 1 measures the second.
+# registry are DIFFERENT facts. The OS registry is what a widget picker shows.
 adb shell dumpsys appwidget 2>/dev/null | grep -iE 'shos' | head -40 || true
 echo "--- provider count as the OS sees it ---"
-adb shell dumpsys appwidget 2>/dev/null | grep -icE 'shos' || echo 0
+PROVIDERS=$(adb shell dumpsys appwidget 2>/dev/null | grep -icE "$PKG/" | tr -d '\r')
+echo "${PROVIDERS:-0}"
+[ "${PROVIDERS:-0}" -ge 10 ] && check ok "widget providers registered (${PROVIDERS:-0})" \
+  || check no "widget providers registered (${PROVIDERS:-0})"
 
 say "webview devtools socket (would allow driving the React layer)"
 # Capacitor enables WebView debugging on debuggable builds. If this socket
@@ -102,7 +119,10 @@ echo "app pid: ${PID:-none}"
 [ -n "$PID" ] && adb shell cat /proc/net/unix 2>/dev/null | grep -i "webview_devtools_remote_${PID}" || true
 
 say "process alive?"
-adb shell pidof "$PKG" 2>/dev/null | tr -d '\r' || echo "PROCESS NOT RUNNING - the app died"
+PID=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')
+echo "${PID:-PROCESS NOT RUNNING - the app died}"
+[ -n "$PID" ] && check ok "process alive after launch (pid $PID)" \
+  || check no "process alive after launch"
 
 say "screenshot (so a human can look at it)"
 # Round 1 cannot judge whether the UI looks right, but a human can. This is the
@@ -111,14 +131,22 @@ mkdir -p android-probe-artifacts
 adb exec-out screencap -p > android-probe-artifacts/01-home-after-launch.png 2>/dev/null \
   && echo "captured android-probe-artifacts/01-home-after-launch.png" \
   || echo "screencap failed"
+[ -s android-probe-artifacts/01-home-after-launch.png ] \
+  && check ok "home screenshot captured" || check no "home screenshot captured"
 
 say "press BACK and see whether we survive"
 adb shell input keyevent 4
 sleep 3
-adb shell pidof "$PKG" 2>/dev/null | tr -d '\r' >/dev/null && echo "still alive after back: yes" || echo "still alive after back: NO"
+adb shell pidof "$PKG" 2>/dev/null | tr -d '\r' >/dev/null \
+  && { echo "still alive after back: yes"; check ok "process alive after BACK"; } \
+  || { echo "still alive after back: NO"; check no "process alive after BACK"; }
 adb shell dumpsys window 2>/dev/null | grep -iE 'mCurrentFocus' || true
 adb exec-out screencap -p > android-probe-artifacts/02-after-back.png 2>/dev/null || true
 
-say "round 1 probe complete"
-echo "diagnostics captured; round 2 will turn these into assertions"
+say "round 2 probe complete"
+if [ -n "$FAILURES" ]; then
+  echo "ASSERTIONS FAILED:$FAILURES"
+  exit 1
+fi
+echo "all round-2 assertions passed"
 exit 0

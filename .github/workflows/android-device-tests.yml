@@ -1,6 +1,6 @@
 name: Android device tests
 
-# ROUND 1 - A REAL ANDROID PHONE, INSIDE CI WE ALREADY PAY FOR.
+# ROUND 2 - A REAL ANDROID PHONE, INSIDE CI WE ALREADY PAY FOR.
 #
 # WHAT THIS IS. A simulated Android device, booted inside the existing
 # `ubuntu-latest` runner, onto which we install the real APK and actually run
@@ -25,11 +25,12 @@ name: Android device tests
 # truncates notification text. It complements `docs/DEVICE-TEST-CHECKLIST.md`;
 # it does not replace it. Every element still gets tested on real hardware.
 #
-# WHY ROUND 1 DIAGNOSTIC RATHER THAN ASSERTING. This workflow cannot be run
-# locally - it only executes on GitHub - so asserting against the exact shape of
-# `dumpsys` output would mean writing assertions from memory and then treating
-# a guess as a test. Round 1 therefore CAPTURES the real output and uploads it.
-# Round 2 turns those captured formats into assertions, from evidence.
+# WHY ROUND 2 CAN ASSERT. Round 1 captured the real output on a real phone and
+# on the runner's emulator; the assertions in scripts/android-probe.sh are
+# limited to facts measured there (package, version, live process, provider
+# count, screenshot), not guessed `dumpsys` shapes. All diagnostics are still
+# captured first, and the assertions are only evaluated at the very end, so a
+# red run keeps its evidence.
 
 on:
   workflow_dispatch:
@@ -56,12 +57,14 @@ jobs:
       contents: read
 
     strategy:
-      # One leg for round 1: prove the plumbing before spending minutes proving
-      # volume. `fail-fast: false` so a matrix expansion reports every result
-      # rather than only the first failure.
+      # Four legs across a realistic range. API 24 is deliberately NOT in the
+      # matrix: the default x86_64 system image is not published for it, so a
+      # leg for it would fail for an image reason, not an app reason. The app's
+      # minSdk is still enforced by the build and by CI. `fail-fast: false`
+      # keeps one failing leg from hiding the others.
       fail-fast: false
       matrix:
-        api-level: ["34"]
+        api-level: ["28", "30", "34", "36"]
 
     steps:
       - name: Check out the repo
@@ -178,7 +181,7 @@ jobs:
       # failure this project has now recorded eight times, so the evidence has to
       # survive the failure. The PNGs are what let a HUMAN judge whether the app
       # looks right - which is the one thing round 1 explicitly cannot decide.
-      - name: Upload round-1 diagnostics and screenshots
+      - name: Upload round-2 diagnostics and screenshots
         if: always()
         uses: actions/upload-artifact@v5
         with:

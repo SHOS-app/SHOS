@@ -1,0 +1,84 @@
+name: Security audit (free, report-only)
+
+# All four scanners here are free. Three run as ordinary steps and upload their
+# evidence; they do NOT fail the build. That is deliberate: this repo already
+# has known dev-only advisories (2026-12-09: 3 critical / 3 high in the test
+# toolchain), and turning a report into a hard gate today would block every
+# release without fixing anything. The report is the point — someone reads it
+# and decides what to upgrade. OSV is the exception: its reusable workflow
+# owns its own verdict and uploads SARIF.
+#
+# Nothing is sent to a paid service, and the APK is never uploaded to a third
+# party. mobsfscan runs on the source tree inside the runner.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 4 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  npm-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Capture npm audit (report-only)
+        run: |
+          npm audit --json > npm-audit.json || true
+          node -e "const j=require('./npm-audit.json'); console.log('npm audit:', JSON.stringify(j.metadata.vulnerabilities))"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: npm-audit-${{ github.run_number }}
+          path: npm-audit.json
+          retention-days: 14
+
+  osv-scan:
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@v2.7.1
+    permissions:
+      actions: read
+      security-events: write
+      contents: read
+    with:
+      scan-args: |-
+        --recursive ./
+
+  gitleaks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Secret scan (report-only)
+        uses: gitleaks/gitleaks-action@v2
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  mobsfscan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install mobsfscan
+        run: python -m pip install --quiet mobsfscan
+      - name: Static mobile security scan (report-only)
+        run: |
+          mobsfscan . --json > mobsfscan.json || true
+          echo "mobsfscan findings written to mobsfscan.json"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: mobsfscan-${{ github.run_number }}
+          path: mobsfscan.json
+          retention-days: 14
