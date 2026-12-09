@@ -48,8 +48,43 @@ on:
 # Deliberately NOT `push`. See the note above.
 
 jobs:
+  # One Gradle build, shared by every emulator leg. Four parallel builds each
+  # hitting Maven Central caused an HTTP 429 on the API 28 leg while the other
+  # three legs passed every assertion. Building once is both faster and honest:
+  # a dependency rate limit can no longer be mistaken for an app failure.
+  build-apk:
+    name: Build once for all API legs
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync android
+      - name: Build debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v5
+        with:
+          name: shos-test-apk-${{ github.run_number }}
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 1
+
   android-device-test:
     name: "Android device test (API ${{ matrix.api-level }})"
+    needs: build-apk
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
@@ -70,24 +105,11 @@ jobs:
       - name: Check out the repo
         uses: actions/checkout@v5
 
-      - name: Set up Java
-        uses: actions/setup-java@v5
+      - name: Download the shared APK
+        uses: actions/download-artifact@v5
         with:
-          # Hard requirement, not a preference: @capacitor/cli 8.x refuses to run
-          # below 22, and the Android Gradle Plugin needs 21+. The LOCAL machine
-          # has Java 8, which is one of the three reasons an emulator is not
-          # viable on this dev box at all.
-          distribution: temurin
-          java-version: 21
-
-      - name: Set up Node
-        uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
+          name: shos-test-apk-${{ github.run_number }}
+          path: shared-apk
 
       # The runner has ~14GB of usable disk and the Android SDK plus a system
       # image is large. Reported rather than aggressively pruned, so a future
@@ -97,20 +119,6 @@ jobs:
           echo "disk:"; df -h / | tail -1
           echo "memory:"; free -m | head -2
           echo "cpus: $(nproc)"
-
-      # The APK's web assets come from the same build the web workflow uses, so
-      # an instrumentation failure cannot be blamed on a stale bundle.
-      - name: Build web assets
-        run: npm run build
-
-      - name: Sync Capacitor Android project
-        run: npx cap sync android
-
-      - name: Build debug APK
-        working-directory: android
-        run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
 
       # ---------------------------------------------------------------------
       # KVM. The first attempt at this workflow FAILED here, and the reason is
@@ -170,7 +178,7 @@ jobs:
           emulator-boot-timeout: 600
           disable-animations: true
           enable-hw-keyboard: true
-          script: bash scripts/android-probe.sh android/app/build/outputs/apk/debug/app-debug.apk
+          script: bash scripts/android-probe.sh shared-apk/app-debug.apk
 
 
       # Diagnostics are uploaded unconditionally, because a red run with no
@@ -187,7 +195,7 @@ jobs:
         with:
           name: android-diagnostics-api${{ matrix.api-level }}-${{ github.run_number }}
           path: |
-            android/app/build/outputs/apk/debug/app-debug.apk
+            shared-apk/app-debug.apk
             android-probe-artifacts/
           if-no-files-found: warn
           retention-days: 7
