@@ -2,8 +2,8 @@
 // (24 Sep 2026 settings split). Behavior unchanged; only the file moved.
 import React, { useRef, useEffect, useState } from "react";
 import { FONT_FAMILY, NEUTRAL_DARK as DARK } from "../../calculations/designTokens";
-import { CaretLeftIcon as ChevronLeft, CaretRightIcon as ChevronRight, DownloadSimpleIcon as Download, UploadSimpleIcon as Upload, FileCsvIcon as FileCsv, LockIcon as Lock, FolderIcon as Folder, FunnelIcon as Filter, ClockIcon as Clock } from "@phosphor-icons/react";
-import { ACTION, NEUTRAL, RADIUS, TYPE } from "../../calculations/designTokens";
+import { CaretLeftIcon as ChevronLeft, CaretRightIcon as ChevronRight, DownloadSimpleIcon as Download, UploadSimpleIcon as Upload, FileCsvIcon as FileCsv, LockIcon as Lock, FolderIcon as Folder, FunnelIcon as Filter, ClockIcon as Clock, WarningIcon as AlertTriangle } from "@phosphor-icons/react";
+import { ACTION, ACTION_TEXT_SAFE, NEUTRAL, RADIUS, TYPE } from "../../calculations/designTokens";
 import { useDarkModePreference } from "../../calculations/darkModePreference";
 import { countSampleData, onSampleDataChanged } from "../../repositories/clearSampleData";
 import { useTranslation } from "../../i18n/index.js";
@@ -102,6 +102,14 @@ export function BackupExportScreen({ onClose, doPlainExport, doPlainExportToFold
             wrapped the call in an arrow function that discards the
             event. Wrapping this one the same way. */}
         <SettingsRow icon={Upload} label={t("backup.exportBackup", "Export backup")} onClick={doPlainExport} />
+        {/* Owner ask 9 Dec: emphasise the risk WITHOUT blocking the tap.
+            A plain backup file is readable by anyone who gets it; the warning
+            sits under the row permanently, and the post-export status flashes
+            briefly. No confirmation dialog, no extra step. */}
+        <div role="note" style={{ display: "flex", gap: 8, alignItems: "flex-start", padding: "2px 16px 10px", fontSize: 12, color: ACTION_TEXT_SAFE.amber, lineHeight: 1.5 }}>
+          <AlertTriangle size={15} style={{ flexShrink: 0, marginTop: 2 }} />
+          <span>{t("backup.plainExportWarning", "Plain backups are unencrypted. Anyone with this file can read your health data — use Export encrypted backup to share or store it.")}</span>
+        </div>
         {/* ADDED — real ask: real confirmation for this button — it
             fires the OS share sheet with no feedback of its own, and
             round-trip verification (backupService.js's own
@@ -110,7 +118,7 @@ export function BackupExportScreen({ onClose, doPlainExport, doPlainExportToFold
             pattern already used for Export backup to a folder/
             Encrypted export below — this exact row just never had one. */}
         {plainExportStatus && (
-          <div style={{ fontSize: 12, color: plainExportStatus.ok === false ? ACTION.red : (darkMode ? DARK.textSecondary : NEUTRAL.textSecondary), padding: "0 16px 10px", textAlign: "center" }}>{plainExportStatus.msg}</div>
+          <div role="status" style={{ fontSize: 12, color: plainExportStatus.ok === false ? ACTION_TEXT_SAFE.red : (plainExportStatus.warn ? ACTION_TEXT_SAFE.amber : (darkMode ? DARK.textSecondary : NEUTRAL.textSecondary)), padding: "0 16px 10px", textAlign: "center" }}>{plainExportStatus.msg}</div>
         )}
         {/* ADDED — real ask: an explicit "choose exactly where this
             goes" alternative to the row above, which opens the Share

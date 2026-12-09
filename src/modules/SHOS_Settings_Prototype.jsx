@@ -603,11 +603,25 @@ function SettingsScreen({ onClose, isScreen, onExport, onImportClick, status, on
   // genuinely fail — same real-status pattern as doPlainExportToFolder
   // right below, which this button never had before.
   const [plainExportStatus, setPlainExportStatus] = useState(null);
+  const plainStatusTimer = useRef(null);
+  useEffect(() => () => clearTimeout(plainStatusTimer.current), []);
+  const flashPlainStatus = (status) => {
+    setPlainExportStatus(status);
+    clearTimeout(plainStatusTimer.current);
+    // Quick, non-interrupting notice. The permanent warning sits under the
+    // Export row, so clearing this after 9s loses no safety information.
+    plainStatusTimer.current = setTimeout(() => setPlainExportStatus(null), 9000);
+  };
   const doPlainExport = async () => {
     setPlainExportStatus(null);
+    clearTimeout(plainStatusTimer.current);
     try {
       const result = await onExport();
-      setPlainExportStatus({ msg: `Backup complete — ${result.totalRecords} records verified`, ok: true });
+      flashPlainStatus({
+        msg: `Backup complete — ${result.totalRecords} records verified. Unencrypted — anyone with this file can read your health data.`,
+        ok: true,
+        warn: true,
+      });
     } catch (err) {
       setPlainExportStatus({ msg: err.message, ok: false });
     }

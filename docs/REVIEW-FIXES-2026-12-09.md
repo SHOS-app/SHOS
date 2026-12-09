@@ -128,3 +128,8 @@ export/import round trip.
   4 hours" for the wrong records.
 - Settings → Notifications shows the device time zone and current offset as
   read-only information. There is deliberately no global timezone picker.
+- Settings → Backup now shows a permanent non-blocking warning under "Export
+  backup": a plain file is unencrypted and readable by anyone who gets it.
+  After a successful export a short `role="status"` notice repeats that warning
+  and clears itself after 9 seconds. There is no confirmation dialog and no
+  extra step to export.

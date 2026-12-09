@@ -70,5 +70,10 @@ describe("i18n key coverage", () => {
       }
     }
     expect(unresolved, unresolved.map((u) => `${u.key}  (${u.file})`).join("\n")).toEqual([]);
-  });
+  // This test reads and regex-scans every source file. Under full-suite load
+  // on this 4 GB box it measured ~1 s in isolation but crossed the 5 s Vitest
+  // default at 370 MB free, which looks like a translation failure and is not.
+  // Explicit budget as the THIRD argument (the supported overload), per the
+  // repo's own rule about tests that do real work.
+  }, 30_000);
 });
