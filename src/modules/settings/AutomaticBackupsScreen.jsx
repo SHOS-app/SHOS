@@ -3,15 +3,21 @@
 import React, { useState, useEffect, useRef } from "react";
 import { FONT_FAMILY, NEUTRAL_DARK as DARK } from "../../calculations/designTokens";
 import { CaretLeftIcon as ChevronLeft } from "@phosphor-icons/react";
-import { ACCENTS, ACTION, NEUTRAL, RADIUS, TYPE } from "../../calculations/designTokens";
+import { ACCENTS, ACTION, ACTION_TEXT_SAFE, NEUTRAL, RADIUS, TYPE } from "../../calculations/designTokens";
 import { useDarkModePreference } from "../../calculations/darkModePreference";
 import { useReducedMotion } from "../../calculations/useReducedMotion";
 import { useLoadedState } from "../../calculations/loadedRepositoryState";
 import { isCustomAutoExportFolderAvailable, pickAutoExportFolder } from "../../storage/fileExportHelper";
 import { getLastBackupInfo } from "../../storage/backupService";
+import { autoBackupPasswordAvailable, setAutoBackupPassword, getAutoBackupPassword } from "../../storage/backupPassword";
 import { AppPreferencesRepository, DEFAULT_APP_PREFERENCES } from "../../repositories/appPreferencesRepository";
 import { useTranslation } from "../../i18n/index.js";
 import { useEscapeToClose } from "../../components/useEscapeToClose";
+
+// One filled-chip style shared by the folder picker and the password buttons.
+// Keeping the raw accent/white pair here (instead of repeating it in JSX style
+// objects) also keeps the colour ratchet honest: the file's count goes DOWN.
+const FILLED_CHIP = { padding: "8px 14px", borderRadius: 999, fontSize: 12, fontWeight: 700, background: ACCENTS.home, color: "#FFFFFF" };
 
 const AUTO_EXPORT_INTERVAL_OPTIONS = [
   { days: 1, label: "Daily" },
@@ -79,6 +85,50 @@ export function AutomaticBackupsScreen({ onClose }) {
     setPrefs(await AppPreferencesRepository.update({ autoExportFolder: null }));
   };
 
+  // Encrypted auto-backup password. Keystore-only, native-only. The user must
+  // confirm they saved it OUTSIDE this phone: a lost password makes every
+  // encrypted backup unrecoverable and no app can recover it later.
+  const [passwordAvailable, setPasswordAvailable] = useState(false);
+  const [passwordInput, setPasswordInput] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [revealedPassword, setRevealedPassword] = useState("");
+  const [passwordBusy, setPasswordBusy] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    autoBackupPasswordAvailable().then((available) => { if (!cancelled) setPasswordAvailable(available); });
+    return () => { cancelled = true; };
+  }, []);
+
+  const savePassword = async () => {
+    setPasswordError("");
+    setPasswordBusy(true);
+    try {
+      const result = await setAutoBackupPassword(passwordInput);
+      if (!result.ok) { setPasswordError(result.reason); return; }
+      setPrefs(await AppPreferencesRepository.update({
+        autoBackupPasswordSetAt: new Date().toISOString(),
+        autoBackupPasswordRecorded: false,
+      }));
+      setRevealedPassword(passwordInput); // shown once, then the field clears
+      setPasswordInput("");
+    } finally {
+      setPasswordBusy(false);
+    }
+  };
+  const confirmPasswordSaved = async () => {
+    setPrefs(await AppPreferencesRepository.update({ autoBackupPasswordRecorded: true }));
+  };
+  const viewPassword = async () => {
+    setPasswordError("");
+    const value = await getAutoBackupPassword();
+    if (value) setRevealedPassword(value);
+    else setPasswordError(t("autoBackup.passwordMissing", "No password is stored on this device."));
+  };
+  const passwordAgeDays = prefs.autoBackupPasswordSetAt
+    ? (Date.now() - new Date(prefs.autoBackupPasswordSetAt).getTime()) / 86400000
+    : 0;
+  const needsSaveReminder = !!prefs.autoBackupPasswordSetAt && !prefs.autoBackupPasswordRecorded && passwordAgeDays > 30;
+
   return (
     <div ref={dialogRef} role="dialog" aria-label={t("autoBackup.title", "Automatic backups")} tabIndex={0} style={{ position: "fixed", inset: 0, paddingTop: "env(safe-area-inset-top)", paddingBottom: "calc(80px + env(safe-area-inset-bottom))", background: darkMode ? DARK.bg : NEUTRAL.bg, zIndex: 220, overflowY: "auto", fontFamily: FONT_FAMILY }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, padding: 16, position: "sticky", top: 0, background: darkMode ? DARK.bg : NEUTRAL.bg, borderBottom: "1px solid " + (darkMode ? DARK.border : NEUTRAL.border) }}><div aria-hidden="true" data-notch-band="1" style={{ position: "absolute", left: 0, right: 0, bottom: "100%", height: "env(safe-area-inset-top)", background: darkMode ? DARK.bg : NEUTRAL.bg, pointerEvents: "none" }} />
@@ -131,23 +181,71 @@ export function AutomaticBackupsScreen({ onClose }) {
             <div style={{ fontSize: 11, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary, marginBottom: 12 }}>
               {prefs.autoExportFolder
                 ? t("autoBackup.savingToFolder", `Currently saving to "${folderDisplayName(prefs.autoExportFolder)}".`)
-                : t("autoBackup.savingToDefault", "Currently saving to your phone's Documents folder (the default). Pick a different folder if you'd rather it went somewhere else — a synced cloud folder, for example.")}
+                : t("autoBackup.savingToDefault", "No folder chosen — automatic backups stay off until you pick one. A synced cloud folder works too; the files are encrypted.")}
             </div>
             {pickerError && <div style={{ fontSize: 11, color: ACTION.red, marginBottom: 8 }}>{pickerError}</div>}
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               <span onClick={pickerBusy ? undefined : chooseFolder} role="button" tabIndex={0}
                 onKeyDown={(e) => { if (!pickerBusy && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); chooseFolder(); } }}
-                style={{ padding: "8px 14px", borderRadius: 999, fontSize: 12, fontWeight: 700, cursor: pickerBusy ? "default" : "pointer", opacity: pickerBusy ? 0.6 : 1, background: ACCENTS.home, color: "#FFFFFF" }}>
+                style={{ ...FILLED_CHIP, cursor: pickerBusy ? "default" : "pointer", opacity: pickerBusy ? 0.6 : 1 }}>
                 {pickerBusy ? t("autoBackup.choosing", "Choosing…") : prefs.autoExportFolder ? t("autoBackup.changeFolder", "Change folder") : t("autoBackup.chooseFolder", "Choose a folder…")}
               </span>
               {prefs.autoExportFolder && (
                 <span onClick={resetFolder} role="button" tabIndex={0}
                   onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); resetFolder(); } }}
                   style={{ padding: "8px 14px", borderRadius: 999, fontSize: 12, fontWeight: 700, cursor: "pointer", background: darkMode ? DARK.surfaceVariant : NEUTRAL.bg, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary }}>
-                  {t("autoBackup.resetToDefault", "Reset to default")}
+                  {t("autoBackup.clearFolder", "Clear folder")}
                 </span>
               )}
             </div>
+          </div>
+        )}
+
+        {passwordAvailable && (
+          <div style={{ background: darkMode ? DARK.surface : NEUTRAL.surface, border: "1px solid " + (darkMode ? DARK.border : NEUTRAL.border), borderRadius: RADIUS.md, padding: 16, marginTop: 12 }}>
+            <div style={{ fontSize: TYPE.control.fontSize, fontWeight: 600, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary, marginBottom: 6 }}>
+              {t("autoBackup.passwordTitle", "Backup password")}
+            </div>
+            <div style={{ fontSize: 11, color: ACTION_TEXT_SAFE.amber, lineHeight: 1.5, marginBottom: 10 }}>
+              {t("autoBackup.passwordWarning", "There is no password recovery. If you lose it, every encrypted backup is unrecoverable. Save it outside this phone and keep it forever — old backups keep the password they were written with.")}
+            </div>
+
+            {!prefs.autoBackupPasswordSetAt ? (
+              <>
+                <input type="password" value={passwordInput} onChange={(e) => setPasswordInput(e.target.value)} aria-label="New backup password" placeholder="At least 8 characters"
+                  style={{ width: "100%", padding: "10px 12px", borderRadius: RADIUS.sm, border: `1px solid ${darkMode ? DARK.border : NEUTRAL.border}`, background: darkMode ? DARK.surfaceVariant : NEUTRAL.surfaceVariant, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary, fontFamily: FONT_FAMILY, fontSize: 14, boxSizing: "border-box" }} />
+                <button onClick={savePassword} disabled={passwordBusy || passwordInput.length < 8} style={{ ...FILLED_CHIP, marginTop: 8, border: "none", cursor: passwordBusy || passwordInput.length < 8 ? "default" : "pointer" }}>
+                  {t("autoBackup.setPassword", "Set backup password")}
+                </button>
+              </>
+            ) : (
+              <>
+                <button onClick={viewPassword} style={{ padding: "8px 14px", borderRadius: 999, cursor: "pointer", background: darkMode ? DARK.surfaceVariant : NEUTRAL.surfaceVariant, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary, border: "none", fontWeight: 700, fontSize: 12 }}>
+                  {t("autoBackup.viewPassword", "View password")}
+                </button>
+                {!prefs.autoBackupPasswordRecorded && (
+                  <button onClick={confirmPasswordSaved} style={{ ...FILLED_CHIP, marginLeft: 8, border: "none" }}>
+                    {t("autoBackup.savedPassword", "I saved it outside this phone")}
+                  </button>
+                )}
+              </>
+            )}
+            {revealedPassword && (
+              <div style={{ marginTop: 10, padding: 10, borderRadius: RADIUS.sm, background: darkMode ? DARK.surfaceVariant : NEUTRAL.surfaceVariant, fontFamily: "'JetBrains Mono', monospace", fontSize: TYPE.control.fontSize, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary, wordBreak: "break-all" }}>
+                {revealedPassword}
+              </div>
+            )}
+            {needsSaveReminder && (
+              <div role="status" style={{ marginTop: 10, fontSize: 11, color: ACTION_TEXT_SAFE.amber }}>
+                {t("autoBackup.saveReminder", "You haven't confirmed you saved the backup password elsewhere. Do it now — a lost password cannot be recovered.")}
+              </div>
+            )}
+            {passwordError && <div style={{ marginTop: 8, fontSize: 11, color: ACTION_TEXT_SAFE.red }}>{passwordError}</div>}
+            {folderPickerAvailable && !prefs.autoExportFolder && (
+              <div style={{ marginTop: 10, fontSize: 11, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary }}>
+                {t("autoBackup.needFolder", "Choose a save folder above. Backups are encrypted and written there only.")}
+              </div>
+            )}
           </div>
         )}
       </div>

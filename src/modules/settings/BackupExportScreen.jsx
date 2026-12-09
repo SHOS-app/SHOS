@@ -152,6 +152,9 @@ export function BackupExportScreen({ onClose, doPlainExport, doPlainExportToFold
         {/* ADDED — real ask: password-protected backup, for storing or
             sending a backup somewhere less trusted than this device. */}
         <SettingsRow icon={Lock} label={t("backup.exportEncrypted", "Export encrypted backup…")} onClick={onEncryptedExport} />
+        <div role="note" style={{ padding: "2px 16px 10px", fontSize: 12, color: ACTION_TEXT_SAFE.amber, lineHeight: 1.5 }}>
+          {t("backup.cloudDisclaimer", "If you share this file to Google Drive, OneDrive or elsewhere, we have no control over access after that. Keep your cloud account secure and limit who can open the file — a lost password cannot be recovered.")}
+        </div>
         <SettingsRow icon={Download} label={t("backup.restore", "Restore from backup")} onClick={onImportClick} />
         {/* Import v1 — a CSV of period dates (SHOS's own export or a Clue-style
             file), on-device only, previewed before anything is written. */}

@@ -70,6 +70,24 @@ chooses an upgrade.
   that is larger than the original is discarded. The shared helper lives in
   `src/storage/imageCompression.js` and is unit-tested.
 
+## Optional cloud, without app credentials (Levels 1–2)
+
+- Manual encrypted export now carries a disclaimer: after the file is shared,
+  access is the user's responsibility; keep the cloud account secured.
+- Automatic backups are encrypted envelopes written only to a folder the user
+  picked through Android's folder picker. A synced Drive/OneDrive folder gives
+  semi-automatic off-device copies without any provider login or token in SHOS.
+  With no folder chosen, automatic backup does nothing — there is no silent
+  plain copy in public Documents. Web/PWA has no encrypted auto-backup; use
+  manual encrypted export there.
+- The backup password is held in the device keystore via `secureSet`, which has
+  a localStorage fallback. `backupPassword.js` accepts only `backend ===
+  "secure"` and refuses web/PWA, so the password is never written in the clear.
+- Setup shows the password once and requires the user to confirm they saved it
+  outside the phone. A 30-day reminder appears until that confirmation. There
+  is no password rotation in v1: older backup files keep the password they
+  were written with.
+
 ## What no free service can replace
 
 A simulated device cannot judge TalkBack speech, real OEM notch/battery

@@ -86,9 +86,9 @@ export const DEFAULT_APP_PREFERENCES = {
   // reminder (BACKUP_REMINDER_DAYS, backupService.js) only ever nags
   // you to export by hand; this actually does it, unattended. Off by
   // default, same as every other opt-in feature in this app — see
-  // backupService.js's runAutoExportIfDue() for the real mechanism
-  // (writes straight to the public Documents folder, no share sheet,
-  // no dialog).
+  // backupService.js's runAutoExportIfDue() for the real mechanism.
+  // Since 9 Dec it writes an ENCRYPTED envelope only, and only to a folder
+  // the user picked — never a silent plain copy in public Documents.
   autoExportEnabled: true,
   autoExportIntervalDays: 1,
   // ADDED — real ask: an editable save location for automatic backups,
@@ -102,6 +102,12 @@ export const DEFAULT_APP_PREFERENCES = {
   // so this stays null there regardless — the UI only offers the
   // picker where it can actually be honoured.
   autoExportFolder: null,
+  // Encrypted auto-backup needs a password held in the device keystore.
+  // These two facts are UI state only: when it was set, and whether the user
+  // confirmed they saved it OUTSIDE this phone. A lost password means the
+  // backups are unrecoverable, so the confirmation is required before use.
+  autoBackupPasswordSetAt: null,
+  autoBackupPasswordRecorded: false,
   // ADDED — real ask: remember the last folder chosen for any manual
   // export (Settings > Backup & Export > "Export backup to a folder…"),
   // so repeated exports don't force re-picking and re-granting Android

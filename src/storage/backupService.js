@@ -15,11 +15,12 @@
 // know backup/restore exists.
 
 import { ContactRepository } from "../repositories/contactRepository.js";
-import { exportTextFile, writeTextFileSilently, writeTextFileToFolder, exportTextFileToChosenFolder } from "./fileExportHelper.js";
+import { exportTextFile, writeTextFileToFolder, exportTextFileToChosenFolder } from "./fileExportHelper.js";
 // ADDED — real ask: scheduled auto-export reads its own on/off toggle
 // and interval from here (Settings -> Preferences), same repository
 // every other real app preference already lives in.
 import { AppPreferencesRepository } from "../repositories/appPreferencesRepository.js";
+import { getAutoBackupPassword } from "./backupPassword.js";
 // ADDED 19 Aug 2026 — needed directly (not through a repository) for
 // the backup-reminder timestamp, which isn't really "a module's data",
 // just app-usage tracking.
@@ -882,22 +883,24 @@ export async function isAutoExportDue() {
 // remember to check it. Always a FULL backup, never selective — an
 // unattended export choosing to silently leave things out on your
 // behalf would be a real, surprising data-loss risk, not a convenience.
-// Writes straight to the public Documents folder with no share sheet
-// (writeTextFileSilently) — see that function's own comment for why a
-// popup dialog on app load would be the wrong UX here. If the owner has
-// picked a custom save location (Settings > Automatic backups), writes
-// there instead via the persisted folder reference — same silent, no-
-// dialog contract either way.
+// Since 9 Dec it writes an ENCRYPTED envelope to the folder the user picked
+// in Settings > Automatic backups. With no folder chosen it does nothing —
+// no silent plain copy into public Documents, because a synced cloud folder
+// could upload that unencrypted health backup without consent.
 export async function runAutoExportIfDue() {
   if (!(await isAutoExportDue())) return { ran: false };
-  const backup = await buildBackup(null);
-  const json = JSON.stringify(backup, null, 2);
+  const prefs = await AppPreferencesRepository.getPreferences();
+  // Encrypted only, and only to a folder the user deliberately picked. The
+  // old path wrote a plain JSON file silently into public Documents, which a
+  // cloud folder-sync could upload without the user ever choosing to share.
+  if (!prefs.autoExportFolder) return { ran: false, reason: "no-folder" };
+  const password = await getAutoBackupPassword();
+  if (!password) return { ran: false, reason: "no-password" };
+  const envelope = await buildEncryptedBackup(password);
+  const json = JSON.stringify(envelope, null, 2);
   const dateStamp = new Date().toISOString().slice(0, 10);
-  const filename = `shos-backup-${dateStamp}-auto.json`;
-  const { autoExportFolder } = await AppPreferencesRepository.getPreferences();
-  const ok = autoExportFolder
-    ? await writeTextFileToFolder(autoExportFolder, filename, json, "application/json")
-    : await writeTextFileSilently(filename, json, "application/json");
+  const filename = `shos-backup-${dateStamp}-auto.shosbackup`;
+  const ok = await writeTextFileToFolder(prefs.autoExportFolder, filename, json, "application/json");
   if (ok) await storage.save(LAST_BACKUP_KEY, new Date().toISOString());
   return { ran: ok };
 }
