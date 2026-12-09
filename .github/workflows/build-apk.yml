@@ -149,7 +149,7 @@ jobs:
       - name: Sync Capacitor Android project
         run: npx cap sync android
 
-      - name: Build debug APK
+      - name: Build privately signed APK
         working-directory: android
         run: |
           chmod +x gradlew

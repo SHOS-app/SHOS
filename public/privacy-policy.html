@@ -31,14 +31,15 @@
 </head>
 <body>
 <h1>SHOS — Privacy Policy</h1>
-<p class="updated">Last updated: 8 December 2026</p>
+<p class="updated">Last updated: 9 December 2026</p>
 
 <div class="callout">
-  <strong>In one sentence:</strong> SHOS has no backend and no user accounts —
-  every record you create is stored, encrypted, only on your own device. If
-  you explicitly ask SHOS to write an event to an existing calendar, that
-  calendar provider may sync the event by its own settings; SHOS never sends
-  your records to us, because there is no "us" your records are sent to.
+  <strong>In one sentence:</strong> SHOS has no backend and no user accounts.
+  Health records you create stay on your own device, and records written
+  through the app's storage are encrypted there. A few technical values,
+  the files you export yourself, Android system backup and the network calls
+  listed below are outside that statement. SHOS never sends your records to
+  a developer server, because no such server exists.
 </div>
 
 <h2>Who this policy covers</h2>
@@ -56,10 +57,13 @@
   All data you enter into SHOS — contacts, encounters, test results,
   medications, symptoms, clinic visits, and every other record type — is
   created and stored <strong>entirely on your own device</strong>, in your
-  device's local app storage. It is encrypted at rest (AES-256-GCM) the
-  moment it's written. The developer never receives, sees, or has access
-  to it. Your records stay on the device; the limited outbound requests the
-  app can make are listed under "Optional features that use the network".
+  device's local app storage. Health records written through the app's
+  storage adapter are encrypted at rest with AES-256-GCM. A few technical
+  values (widget preferences, legacy plaintext and files you export) are
+  not covered by that statement. The developer never receives, sees, or has
+  access to your records. Your records stay on the device; the outbound
+  requests the app can make are listed under "Optional features that use
+  the network".
 </p>
 <p>The app does not:</p>
 <ul>
@@ -90,10 +94,12 @@
 
 <h2>Optional features that use the network</h2>
 <p>
-  SHOS is designed to work fully offline. Three outbound paths are disclosed
-  in <strong>Settings &gt; Data &amp; network</strong>. Address lookup and update
-  checks are on by default and can be turned off. Problem reports stay local
-  until you set an endpoint:
+  SHOS is designed to work fully offline. The calls below are disclosed in
+  <strong>Settings &gt; Data &amp; network</strong>. Address lookup and update
+  checks are on by default and can be turned off; problem reports stay local
+  until you set an endpoint. Sharing a file or opening Maps is an action you
+  take in the phone's own share sheet — SHOS does not send your records
+  itself on those paths:
 </p>
 <ul>
   <li>
@@ -110,10 +116,10 @@
     postcodes; only the postcode you type is sent.
   </li>
   <li>
-    <strong>Update check.</strong> The app checks public release metadata on
-    Android and web/PWA to see whether a newer version is available. This
-    request reveals your IP address to the release host and includes no
-    health data. It can be turned off in Settings.
+    <strong>Update check.</strong> The app reads release metadata from GitHub
+    and a version file on its own website to see whether a newer version is
+    available. The GitHub request reveals your IP address to GitHub; neither
+    request contains health data. Both can be turned off in Settings.
   </li>
   <li>
     <strong>Problem reports.</strong> Settings &gt; Developer tools &gt; Error log

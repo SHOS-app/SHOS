@@ -69,9 +69,12 @@ SHOS is a personal sexual health and lifestyle tracker built for one
 thing: giving you a real, useful record of your own sexual health,
 without handing your data to anyone else.
 
-There's no account to create, no server, and no cloud sync — every
-record you enter is stored, encrypted, only on your own device. Nothing
-you log is ever sent anywhere, because there's nowhere for it to go.
+There's no account to create, no server, and no app-run cloud sync —
+health records you enter are stored on your own device and encrypted
+when written through the app's storage. A few network calls (address
+lookup, update check, optional error reporting) leave the device, and
+your own exports or Android system backup can copy data elsewhere;
+these are disclosed in Settings and the privacy policy.
 
 Track what matters to you:
 • Contacts and encounters — who, when, what, with real context, not just a name
@@ -81,7 +84,7 @@ Track what matters to you:
 • Contraception, menstrual health, and pregnancy tracking (optional, toggle-able)
 
 Built with real privacy protections, not just a promise:
-• AES-256-GCM encryption at rest for everything stored on your device
+• AES-256-GCM encryption at rest for health records written through the app's storage adapter (not every technical value or exported file)
 • Optional App Lock (PIN or biometric) with a duress PIN and an
   "Anonymise mode" that hides identifying details at a glance
 • You control every export — nothing leaves your device unless you
@@ -130,19 +133,21 @@ checked against the code, not guessed:
   states this plainly as a genuine privacy trade-off, not something
   found only while writing this doc. Whether Play's own definitions
   count either as "data shared with a third party" (even though the
-  developer never sees or stores it, and both are off by default /
-  user-initiated / individually toggle-able in Settings > Data &
-  network) is a real judgment call under Play's specific category
+  developer never sees or stores it, and they are user-initiated /
+  individually toggle-able in Settings > Data & network; address
+  lookup is ON by default, "use current location" is tapped only by
+  the user) is a real judgment call under Play's specific category
   definitions — the safer, more conservative answer is to declare
   **Location — Approximate or precise location — collected: No,
   shared: Yes (with the third-party service, only when the user
   actively taps "use current location" or searches, never stored)**
   rather than claim "no data at all" and risk a policy mismatch. The
-  GitHub update-check call sends no personal data (a generic,
-  anonymous release-metadata request), so it doesn't need a data-type
-  declaration at all.
-- **Is all user data encrypted in transit?** Yes for the two outbound
-  calls above (both plain HTTPS).
+  GitHub update-check request reveals the user's IP address to GitHub
+  even though it contains no health data; do not describe it as anonymous.
+- **Is all user data encrypted in transit?** Yes, HTTPS is used, but there
+  are several paths, not two: Nominatim search and reverse geocoding,
+  postcodes.io, GitHub release metadata, the app's own version.json, and
+  an optional user-set HTTPS error endpoint.
 - **Do you provide a way for users to request data deletion?** Not
   applicable in the usual sense — there's no server-side copy to
   delete. The honest framing for Play's own "data deletion" question:
@@ -150,8 +155,9 @@ checked against the code, not guessed:
   app doesn't store user data outside of the user's device"** if that
   exact option is available in the current Console version, else
   explain the same thing in the free-text field Play provides for it.
-- **Security practices**: Yes — data is encrypted at rest (real, not
-  claimed — see this repo's own Phase 4 encryption work in CLAUDE.md),
+- **Security practices**: Yes — health records written through the app's
+  storage adapter are AES-256-GCM encrypted at rest (not every value
+  or exported file),
   and users can request deletion via uninstall / in-app data clearing
   (true and immediate, since nothing is stored elsewhere).
 
@@ -180,7 +186,7 @@ rating from day one.
 ## Other Play Console requirements not yet addressed
 
 - **Signing / app bundle**: the existing `build-apk.yml` produces a
-  debug APK for the GitHub Release, not a signed release AAB — Play
+  privately signed APK for the GitHub `secure` release, not yet a Play AAB -
   Console requires a signed Android App Bundle (`.aab`), which needs a
   real signing keystore (ideally Play App Signing) the owner controls.
   Not something this session can generate safely — a signing key is a
