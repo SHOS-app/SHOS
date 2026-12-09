@@ -58,6 +58,18 @@ chooses an upgrade.
   export payload crosses the usual 5 MB ceiling at roughly 14,000 records and
   encryption expands stored values further.
 
+## Storage capacity work (Level 0)
+
+- The silent plain backup copy in the public Documents folder has been removed
+  from the native export path. A backup now reaches only the OS Share sheet, so
+  a synced cloud folder cannot upload an unencrypted copy without the user
+  choosing to save it there.
+- Images added to a Test or Clinic Visit are resized to a 1600 px longest edge
+  and encoded as JPEG at quality 0.8 before they enter the record. Non-images
+  and canvas failures fall back to the untouched original; a compressed result
+  that is larger than the original is discarded. The shared helper lives in
+  `src/storage/imageCompression.js` and is unit-tested.
+
 ## What no free service can replace
 
 A simulated device cannot judge TalkBack speech, real OEM notch/battery

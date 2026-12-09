@@ -139,17 +139,10 @@ export async function exportTextFile(filename, contents, mimeType = "text/plain"
       directory: Directory.Cache,
       encoding: Encoding.UTF8,
     });
-    try {
-      await Filesystem.writeFile({
-        path: filename,
-        data: contents,
-        directory: Directory.Documents,
-        encoding: Encoding.UTF8,
-        recursive: true,
-      });
-    } catch (docErr) {
-      console.warn("[fileExportHelper] Could not save an extra copy to the public Documents folder:", docErr);
-    }
+    // The old version ALSO wrote a silent second copy into public Documents.
+    // A cloud folder-sync could upload that unencrypted health backup without
+    // the user choosing to share it. Removed 9 Dec: the file goes to the Share
+    // sheet only, and lands wherever the user actually picks.
     await Share.share({ url: written.uri, dialogTitle: filename });
   } catch (err) {
     console.error("[fileExportHelper] Native export failed, falling back to browser download:", err);

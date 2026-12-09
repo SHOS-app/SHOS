@@ -53,6 +53,7 @@ import { ResultsRegistry } from "../registries/resultsRegistry";
 // shows its linked tests, Testing's never showed its linked visits.
 // One real direction of a two-way link with no UI at all.
 import { ClinicVisitsRepository } from "../repositories/clinicVisitsRepository";
+import { compressImageFileToDataUrl } from "../storage/imageCompression";
 import { EpisodeRepository } from "../repositories/episodeRepository";
 // ADDED — real gap found in a full-app audit: relatedSymptomIds existed
 // on DEFAULT_TEST with no UI anywhere. Same fix pattern as linkedVisits
@@ -575,16 +576,20 @@ function AttachmentManager({ testId, attachments, onChanged, T }) {
   // deletes app-wide that all go through the shared ConfirmDeleteCard.
   const [pendingRemove, setPendingRemove] = useState(null);
 
-  const handleFile = (e) => {
+  const handleFile = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = async () => {
-      await TestingRepository.addAttachment(testId, { title: file.name, type: pendingType, fileDataUrl: reader.result });
+    try {
+      // Compress BEFORE the bytes enter the record: everything here is stored
+      // as base64 in localStorage, which has a ~5-10 MB ceiling.
+      const dataUrl = await compressImageFileToDataUrl(file);
+      await TestingRepository.addAttachment(testId, { title: file.name, type: pendingType, fileDataUrl: dataUrl });
       onChanged();
-    };
-    reader.readAsDataURL(file);
-    e.target.value = "";
+    } catch (err) {
+      console.error("[attachments] could not add file", err);
+    } finally {
+      e.target.value = "";
+    }
   };
 
   const remove = async (attachmentId) => {

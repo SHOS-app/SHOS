@@ -24,6 +24,7 @@ import { CustomOptionListsRepository } from "../repositories/customOptionListsRe
 import { fuzzyIncludes, findClosestMatch } from "../calculations/fuzzyMatch";
 import { compareKeysAreEqual } from "../calculations/textCanonicalisation";
 import { TestingRepository } from "../repositories/testingRepository";
+import { compressImageFileToDataUrl } from "../storage/imageCompression";
 import { LocationsRepository } from "../repositories/locationsRepository";
 import { MedicationRepository } from "../repositories/medicationRepository";
 import { SymptomsRegistry } from "../registries/symptomsRegistry";
@@ -920,16 +921,18 @@ function AttachmentManager({ visitId, attachments, onChanged, T }) {
   // tap with zero confirmation, unlike ~15 other real destructive
   // deletes app-wide that all go through the shared ConfirmDeleteCard.
   const [pendingRemove, setPendingRemove] = useState(null);
-  const handleFile = (e) => {
+  const handleFile = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = async () => {
-      await ClinicVisitsRepository.addAttachment(visitId, { title: file.name, type: pendingType, fileDataUrl: reader.result });
+    try {
+      const dataUrl = await compressImageFileToDataUrl(file);
+      await ClinicVisitsRepository.addAttachment(visitId, { title: file.name, type: pendingType, fileDataUrl: dataUrl });
       onChanged();
-    };
-    reader.readAsDataURL(file);
-    e.target.value = "";
+    } catch (err) {
+      console.error("[attachments] could not add file", err);
+    } finally {
+      e.target.value = "";
+    }
   };
   const remove = async (id) => { await ClinicVisitsRepository.removeAttachment(visitId, id); onChanged(); setPendingRemove(null); };
   return (

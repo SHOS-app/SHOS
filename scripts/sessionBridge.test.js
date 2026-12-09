@@ -150,7 +150,11 @@ describe("a stale lease is described honestly", () => {
     expect(code).toBe(0);
     expect(out).toMatch(/lease extended/i);
     expect(poolOf(home).tasks[0].touchedAt).not.toBe(staleAt);
-  });
+  // bus() spawns a child process. Under full-suite load on this 4 GB box it
+  // crossed Vitest's 5 s default at 417 MB free while passing in isolation in
+  // ~10 s for the whole file. Budget the real work explicitly, as the third
+  // (supported) argument, rather than read a timeout as a test failure.
+  }, 30_000);
 });
 
 afterAll(() => roots.forEach((r) => rmSync(r, { recursive: true, force: true })));
