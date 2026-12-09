@@ -109,14 +109,22 @@ Until then, the honest thing to ship is a debug build for evaluation.
 - A private release keystore remains a separate decision before any production
   or wider distribution.
 
-## 7. Signing hard cut — approved for staged preparation (8 Dec 2026)
+## 7. Signing hard cut — executed 9 Dec 2026
 
-Owner approved the plan **but staged it**: prepare docs, tests and the link
-inventory now; the keystore flip, applicationId change, tag/asset rename and
-download-link changes wait for an explicit "go". No code, keystore,
-applicationId, tag or download link has been changed by this preparation.
-It records what a future hard cut would need so the decision can be made
-calmly, not during a release.
+Owner approved the plan on 8 Dec but staged it: docs, tests and the link
+inventory were prepared first, and the keystore flip, applicationId change,
+tag/asset rename and download-link changes waited for an explicit "go".
+That go was given on 9 Dec after the GitHub transfer, the post-transfer
+fixes, the notch pass and the in-place beta install were all green. The cut
+is now executed; this section records both the reasoning and what changed.
+
+The private key was generated into `C:\Users\kanem\SHOS-artifacts\signing\`
+(outside the repo) with alias `shos-release`, and is held in encrypted
+Actions secrets as `RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`,
+`RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD`. No private key material,
+password or local `keystore.properties` is tracked in this repository.
+The old debug key remains the fallback only where a local build has no
+`keystore.properties`; CI always writes one from the secrets before building.
 
 ### Why a hard cut, not a quiet key swap
 
@@ -131,7 +139,7 @@ stays exactly as it is. Pack a removal box (Export backup) in the old app,
 install the new app at its new address, then unpack the box there (Import
 backup → Replace all). Keep both houses for a week.
 
-### What the cut would change
+### What the cut changed (9 Dec 2026)
 
 - `applicationId` in `android/app/build.gradle:7`; leave `namespace` alone so
   Java imports keep working. Bump `versionCode` to 3 and `versionName` to
@@ -197,5 +205,23 @@ backup → Replace all). Keep both houses for a week.
 - User-step rehearsal on a spare device with demo data only: export → note
   count → install second APK → import → compare count → new PIN → re-add widgets.
 
-The keystore flip and all identity/link edits above remain explicitly deferred
-until the owner says go.
+### Execution record
+
+- `applicationId` is `com.shos.secure`; `namespace`, the `com.shos.app://`
+  URL scheme and all widget deep links are unchanged. `versionCode` 3,
+  `versionName` 0.3.0, with `package.json` and `public/version.json` aligned.
+- `capacitor.config.json`, `strings.xml` `package_name`, both shortcut
+  `targetPackage` values and `scripts/android-probe.sh` point at the new
+  package. No source `com.shos.app://` URI was touched.
+- Every download/update link now uses the `secure` tag and `SHOS-secure.apk`,
+  including the in-app update checker, share screens, share/landing pages,
+  QR generator and README. The old `latest` tag and `SHOS.apk` are frozen.
+- `build-apk.yml` writes the private keystore into the runner from secrets,
+  publishes to `secure` by default, and its release body states that PIN,
+  widget data and widget layout do not migrate and calendar entries may
+  duplicate.
+- The data bridge itself is unchanged from the plan above: export from the
+  old app, install the new one, import with Replace all, compare counts.
+- Rollback for the publisher is replacing the asset on the `secure` tag;
+  user rollback is opening the still-installed old icon. `latest` must never
+  be force-moved to a new-signer commit.

@@ -11,7 +11,7 @@ import { useIsDesktopWidth } from "../../calculations/responsive";
 import { useTranslation } from "../../i18n/index.js";
 import { useEscapeToClose } from "../../components/useEscapeToClose";
 
-const APK_URL = "https://github.com/SHOS-app/SHOS/releases/download/latest/SHOS.apk";
+const APK_URL = "https://github.com/SHOS-app/SHOS/releases/download/secure/SHOS-secure.apk";
 const WEB_URL = "https://SHOS-app.github.io/SHOS/";
 const BASE = (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.BASE_URL) || "/";
 

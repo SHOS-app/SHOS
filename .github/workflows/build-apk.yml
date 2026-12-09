@@ -10,11 +10,10 @@ on:
   # reads the workflow definition from the ref that trigger it, which
   # stays `main`/HEAD here — only the actual source checked out inside
   # the job changes) -- so old commits' own frozen workflow.yml (which
-  # only knows how to publish to "latest") never has to be touched.
+  # knows only the old "latest" tag) never has to be touched.
   # release_tag lets that same run publish to its OWN release instead of
-  # overwriting "latest" (the one build meant for real day-to-day
-  # testing) -- defaults to "latest" so a plain manual re-run without
-  # inputs behaves exactly as before.
+  # overwriting "secure" (the day-to-day build after the 9 Dec signing cut).
+  # The old frozen `latest` tag/SHOS.apk must never be force-moved.
   workflow_dispatch:
     inputs:
       checkout_sha:
@@ -22,7 +21,7 @@ on:
         required: false
         default: ""
       release_tag:
-        description: "Release tag to publish to (blank = latest)"
+        description: "Release tag to publish to (blank = secure; never use latest)"
         required: false
         default: ""
 
@@ -31,8 +30,8 @@ permissions:
 
 # ADDED 29 Sep 2026 after observing a real failure, not a hypothetical one.
 #
-# This job does `git push origin latest --force` so that `git checkout latest`
-# hands out current code rather than whatever the tag happened to be set to -
+# This job force-pushes the RELEASE_TAG (default `secure`) so `git checkout
+# secure` hands out current code rather than a frozen old commit -
 # the original reason the step exists, when the tag was found frozen 3 weeks
 # behind while the release body kept updating correctly. That force-push is the
 # one part of this workflow that is NOT concurrency-safe, and two sessions
@@ -118,6 +117,23 @@ jobs:
         if: github.event_name == 'push'
         run: npm run verify:fast
 
+      # Signing hard cut 9 Dec. The private key never lives in the repo: it is
+      # held in encrypted Actions secrets and written into the runner only for
+      # this build. keystore.properties is gitignored; Gradle uses the release
+      # signingConfig as soon as it exists.
+      - name: Install private release signing key
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          test -n "$RELEASE_KEYSTORE_BASE64" || { echo "Missing release signing secret"; exit 1; }
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > android/app/release.jks
+          printf 'storeFile=release.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$RELEASE_KEYSTORE_PASSWORD" "$RELEASE_KEY_ALIAS" "$RELEASE_KEY_PASSWORD" \
+            > android/app/keystore.properties
+
       # Stamp before Vite copies public/ into dist/. The old order left the
       # APK's embedded version.json pointing at an older build.
       - name: Stamp version.json
@@ -149,24 +165,23 @@ jobs:
       # login-free download link (unlike workflow artifacts, which require
       # a GitHub account) -- for sharing test builds with friends.
       - name: Rename APK for the release
-        run: cp android/app/build/outputs/apk/release/app-release.apk SHOS.apk
+        run: cp android/app/build/outputs/apk/release/app-release.apk SHOS-secure.apk
 
       # CHANGED 8 Dec 2026 (owner-approved release authenticity): the debug
       # signing key is public, so the APK proves continuity but not who built
       # it. A checksum published beside the APK at least lets a tester prove
       # they have the exact file CI produced for the commit named in the notes.
       - name: Publish checksum beside the APK
-        run: sha256sum SHOS.apk > SHOS.apk.sha256
+        run: sha256sum SHOS-secure.apk > SHOS-secure.apk.sha256
 
       # FIXED — real bug found 16 Sep 2026: softprops/action-gh-release
       # updates an existing release's body/assets in place but never
-      # moves the underlying git tag if it already exists — so `latest`
-      # sat frozen at its original 27 Aug creation commit for weeks while
-      # the release notes/APK kept silently updating to newer commits.
+      # moves the underlying git tag if it already exists — so a release
+      # tag can sit frozen at an old commit while the notes/APK keep updating.
       # Force-moving the tag to the exact commit just checked out (not
       # just github.sha, so a workflow_dispatch checkout_sha build tags
-      # correctly too) keeps `git checkout latest` honest with what the
-      # release page actually claims.
+      # correctly too) keeps `git checkout secure` honest with what the
+      # release page claims. The frozen `latest` tag is never touched.
       - name: Force-update the release tag to this commit
         env:
           # FIXED 30 Sep 2026 (audit) — moved out of the shell body. GitHub
@@ -178,7 +193,7 @@ jobs:
           # workflow_dispatch rights, so severity was capped — but this job
           # holds write access to the repository and there was no reason to
           # leave the injection path open.
-          RELEASE_TAG: ${{ github.event.inputs.release_tag || 'latest' }}
+          RELEASE_TAG: ${{ github.event.inputs.release_tag || 'secure' }}
         run: |
           git tag -f "$RELEASE_TAG"
           for i in 1 2 3; do
@@ -190,18 +205,27 @@ jobs:
       - name: Publish APK to release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.event.inputs.release_tag || 'latest' }}
-          name: "${{ github.event.inputs.release_tag && format('SHOS (test build: {0})', github.event.inputs.release_tag) || 'SHOS (latest build)' }}"
+          tag_name: ${{ github.event.inputs.release_tag || 'secure' }}
+          name: "${{ github.event.inputs.release_tag && format('SHOS (test build: {0})', github.event.inputs.release_tag) || 'SHOS (secure build)' }}"
           body: |
-            Automated debug build from commit ${{ github.event.inputs.checkout_sha || github.sha }}.
-            This is a debug APK for testing/feedback -- not a production release.
+            Privately signed alpha build from commit ${{ github.event.inputs.checkout_sha || github.sha }}.
+            Package `com.shos.secure` installs ALONGSIDE the old `com.shos.app` —
+            it does not update it. Not a production release.
 
-            Install: download SHOS.apk below, then on your Android phone allow
-            "install from unknown sources" for your browser/file manager when prompted.
+            Migrating from the old app: export a backup there, install this one,
+            then import with Replace all. The App Lock PIN, widget data and widget
+            layout do not travel — set a fresh PIN and re-add widgets. Calendar
+            entries created by the old app may duplicate after import.
 
-            Verify the exact file CI built: download SHOS.apk.sha256 beside the
-            APK and run `sha256sum -c SHOS.apk.sha256` (or `shasum -a 256 -c`
-            on macOS). A mismatch means the file is not this build.
+            Install: download SHOS-secure.apk below, then allow "install from
+            unknown sources" for your browser/file manager when prompted.
+
+            Verify the exact file CI built: download SHOS-secure.apk.sha256 beside
+            the APK and run `sha256sum -c SHOS-secure.apk.sha256` (or
+            `shasum -a 256 -c` on macOS). A mismatch means the file is not this build.
+
+            The old `latest` tag and its debug-signed SHOS.apk are frozen; they
+            remain the previous app and a live backup.
           files: |
-            SHOS.apk
-            SHOS.apk.sha256
+            SHOS-secure.apk
+            SHOS-secure.apk.sha256

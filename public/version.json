@@ -1,6 +1,6 @@
 {
     "channel":  "stable",
-    "version":  "0.2.0",
+    "version":  "0.3.0",
     "releasedAt":  "2026-12-09T00:00:00Z",
     "buildSha":  "9d8c05852817c1006b2f91407fb1e7e54cf2b5e5"
 }

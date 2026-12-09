@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">SHOS</string>
     <string name="title_activity_main">SHOS</string>
-    <string name="package_name">com.shos.app</string>
+    <string name="package_name">com.shos.secure</string>
     <string name="custom_url_scheme">com.shos.app</string>
     <!-- ADDED — real ask: Android App Shortcuts (long-press the app
          icon for quick actions). Shortcut labels must be string

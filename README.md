@@ -43,18 +43,27 @@ npm run dev
 ## Building the Android APK
 
 Handled by `.github/workflows/build-apk.yml` on every push to `main` —
-publishes a debug build for evaluation to a public GitHub Release tagged
-`latest`. To build locally: `npm run build && npx cap sync android && cd android &&
-./gradlew assembleDebug`.
+publishes a privately signed build for evaluation to a public GitHub Release
+tagged `secure`, as `SHOS-secure.apk`. The earlier `latest` tag and its
+debug-signed `SHOS.apk` are frozen as the old app (`com.shos.app`). To build
+locally with the same key: `npm run build && npx cap sync android && cd android &&
+./gradlew assembleRelease` (needs the owner's private `keystore.properties`).
+
+Upgrading from the old app is a migration, not an in-place update: Android
+treats a different signing key as a different app. Export a backup from the
+old app, install the new one, then import with **Replace all**. App Lock PIN,
+widget data and widget layout do not travel; set a fresh PIN and re-add the
+widgets. Calendar entries created by the old app may duplicate. See
+`docs/RELEASE-DECISIONS.md` §7.
 
 ## Beta testing
 
 SHOS is a public alpha. The repository ships with demo data and sanitized
-evidence only; records you enter stay on your device. The APK is a debug build
-for evaluation, not a production release.
+evidence only; records you enter stay on your device. The APK is privately
+signed but is still an evaluation build, not a production release.
 
-- **Android:** download the current beta APK from
-  [`latest`](https://github.com/SHOS-app/SHOS/releases/download/latest/SHOS.apk).
+- **Android:** download the current beta APK from the
+  [`secure` release](https://github.com/SHOS-app/SHOS/releases/download/secure/SHOS-secure.apk).
   Android may ask you to allow installation from unknown sources.
 - **Web/PWA:** open the [hosted app](https://SHOS-app.github.io/SHOS/).
   On iPhone or iPad, use Safari → Share → Add to Home Screen.

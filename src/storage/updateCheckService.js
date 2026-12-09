@@ -31,8 +31,8 @@
 // on the About screen. No separate version-number scheme to keep in
 // sync by hand; whatever commit actually built the release is the
 // single source of truth.
-const RELEASE_API_URL = "https://api.github.com/repos/SHOS-app/SHOS/releases/tags/latest";
-export const RELEASE_APK_URL = "https://github.com/SHOS-app/SHOS/releases/download/latest/SHOS.apk";
+const RELEASE_API_URL = "https://api.github.com/repos/SHOS-app/SHOS/releases/tags/secure";
+export const RELEASE_APK_URL = "https://github.com/SHOS-app/SHOS/releases/download/secure/SHOS-secure.apk";
 
 async function isNativePlatform() {
   try {

@@ -4,11 +4,14 @@ android {
     namespace = "com.shos.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.shos.app"
+        // Signing hard cut 9 Dec: a new identity so the private-signed app
+        // installs alongside the old debug-signed one. `namespace` stays
+        // com.shos.app so Java imports keep working; the URL scheme stays too.
+        applicationId "com.shos.secure"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2
-        versionName "0.2.0"
+        versionCode 3
+        versionName "0.3.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

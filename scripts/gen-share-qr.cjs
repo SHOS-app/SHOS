@@ -1,7 +1,7 @@
 const QRCode = require('qrcode');
 const path = require('path');
 
-const APK_URL = 'https://github.com/SHOS-app/SHOS/releases/download/latest/SHOS.apk';
+const APK_URL = 'https://github.com/SHOS-app/SHOS/releases/download/secure/SHOS-secure.apk';
 const WEB_URL = 'https://SHOS-app.github.io/SHOS/';
 
 (async () => {

@@ -18,7 +18,7 @@
 # Deliberately no `set -e`. One failed probe must not hide the other twelve.
 
 APK="${1:-android/app/build/outputs/apk/debug/app-debug.apk}"
-PKG="com.shos.app"
+PKG="com.shos.secure"
 
 say() { echo ""; echo "########## $* ##########"; }
 

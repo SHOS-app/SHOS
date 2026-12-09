@@ -24,7 +24,7 @@
         android:shortcutLongLabel="@string/shortcut_log_dose_long">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="com.shos.app"
+            android:targetPackage="com.shos.secure"
             android:targetClass="com.shos.app.MainActivity"
             android:data="com.shos.app://medication" />
     </shortcut>
@@ -36,7 +36,7 @@
         android:shortcutLongLabel="@string/shortcut_add_encounter_long">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="com.shos.app"
+            android:targetPackage="com.shos.secure"
             android:targetClass="com.shos.app.MainActivity"
             android:data="com.shos.app://encounter" />
     </shortcut>
