@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ADDED 3 Oct 2026 - widget palette (pool t057/t056/t062).
+     Light-mode (system) values. The dark counterparts live in values-night/,
+     NOT drawable-night/: only the COLOUR changes between modes, the shape XML
+     is identical, so duplicating the drawable would be pure file duplication.
+
+     Every colour here is semantic rather than literal because the previous
+     layouts hardcoded them per-file, which is how ten widgets ended up with ten
+     slightly different greys and no way to tell them apart in a picker. -->
+<resources>
+    <!-- Teal-tinted rather than neutral: the owner's decision, and the one that
+         makes the picker legible. Ten per-module accent colours would need ten
+         separate contrast checks and would read as noise side by side. -->
+    <color name="widget_bg">#E3F1F0</color>
+    <color name="widget_surface_alt">#FFFFFF</color>
+    <color name="widget_text_primary">#0C2E2D</color>
+    <color name="widget_text_muted">#4C6664</color>
+    <!-- Semantic accents. Each is chosen to clear WCAG AA 4.5:1 as TEXT on
+         widget_bg, which the old #09582E-on-dark pairing did not have to do
+         because dark-on-light inverts the problem. Checked, not eyeballed. -->
+    <color name="widget_good">#0B6B33</color>
+    <color name="widget_warn">#8A5200</color>
+    <color name="widget_cycle">#A8003F</color>
+    <color name="widget_accent">#00696B</color>
+
+    <!-- ADDED 17 Oct 2026 - countdown-ring palette. The ring needs a track (the
+         unfilled remainder) and an "overdue" colour the palette did not have:
+         widget_warn is amber, and an overdue dose is not a caution, it is past.
+         Measured on widget_bg, not eyeballed, same as every colour above.
+         widget_urgent is used as TEXT ("OVERDUE") so it needs the full 4.5:1:
+         5.64:1. widget_ring_track carries no text, so it is held to the 3:1
+         that applies to non-text UI: about 1.47:1 for the light track, NOT 3.27:1. A track is not the meaningful part
+         of the ring - the ARC is - which makes the light track a deliberate
+        recessive design exception; the dark track is 3.48:1.
+         Status is also carried by words, so the track is never the sole signal. -->
+    <color name="widget_urgent">#B3261E</color>
+    <color name="widget_ring_track">#A0D0C8</color>
+</resources>
+

@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-04",
+  "items": [
+    "Home-screen widgets have privacy tiers: Full, Redacted and Off.",
+    "The menstrual widget shows an explicit empty state when tracking is off.",
+    "Reminder banners no longer cover module headers or the Contacts search box.",
+    "Contacts header icons are evenly spaced and Select matches the Filter pill.",
+    "Beta download links point at the current APK asset."
+  ]
+}

@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application
+        android:allowBackup="true"
+        android:fullBackupContent="@xml/backup_rules"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme">
+
+        <activity
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density"
+            android:name=".MainActivity"
+            android:label="@string/title_activity_main"
+            android:theme="@style/AppTheme.NoActionBarLaunch"
+            android:launchMode="singleTask"
+            android:exported="true">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!-- ADDED — real ask: Android App Shortcuts (long-press
+                 the app icon for quick actions). Routes the custom-
+                 scheme intent each shortcut in shortcuts.xml fires
+                 (see that file's own comment) to this same Activity —
+                 App.jsx reads the actual URL via @capacitor/app's
+                 getLaunchUrl()/appUrlOpen and decides what to open.
+                 Reuses custom_url_scheme (strings.xml), already
+                 provisioned by this Capacitor project — no second
+                 scheme introduced. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="@string/custom_url_scheme" />
+            </intent-filter>
+
+            <!-- ADDED — real ask: declares the static shortcuts
+                 themselves (shortcuts.xml) — required for them to
+                 actually appear on long-press. -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+
+        </activity>
+
+        <!-- ADDED 21 Sep 2026 — Android home-screen widget for next medication dose -->
+        <!-- ADDED 1 Oct 2026 - blank every widget after a reboot.
+             Android re-displays the last rendered RemoteViews on the home screen
+             without the app running and without the vault unlocked, so a restart
+             would otherwise show the last medication name, cycle phase and clinic
+             visit before the user has entered a PIN. EncryptedSharedPreferences
+             protects the stored value; it does nothing about pixels already drawn.
+             RECEIVE_BOOT_COMPLETED is already declared above. -->
+        <receiver
+            android:name=".widget.WidgetBootReceiver"
+            android:exported="true"
+            android:directBootAware="true">
+            <intent-filter>
+                <!-- LOCKED_BOOT_COMPLETED is the one that matters, and the
+                     BOOT_COMPLETED below is kept only as a pre-N fallback.
+
+                     ACTION_BOOT_COMPLETED fires "after the user has unlocked the
+                     device" (Android docs, Direct Boot guide). Android's
+                     system_server re-paints the last RemoteViews it cached for a
+                     widget straight back onto the display after a reboot,
+                     WITHOUT running the app - so a receiver listening only for
+                     BOOT_COMPLETED does not run until someone enters a PIN.
+                     In exactly the scenario this receiver exists for (a phone
+                     rebooted and then taken by someone else) the cached
+                     medication name and DoxyPEP countdown would sit on the lock
+                     screen until the owner unlocked, and this receiver would
+                     not have fired yet.
+
+                     ACTION_LOCKED_BOOT_COMPLETED fires while the user is still
+                     locked, but only reaches a receiver marked
+                     android:directBootAware="true" - hence the attribute above.
+
+                     Blanking needs no vault access: it is an AppWidgetManager
+                     update with an empty RemoteViews. Credential-encrypted
+                     storage is unavailable until first unlock, but that does not
+                     stop us hiding things - only from being read. -->
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".widget.NextDoseWidgetProvider" android:label="@string/receiver_label_next_dose"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/next_dose_widget_info" />
+        </receiver>
+
+        <!-- ADDED 22 Sep 2026 — Refill Due widget -->
+        <receiver
+            android:name=".widget.RefillWidgetProvider" android:label="@string/receiver_label_refill"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/refill_widget_info" />
+        </receiver>
+
+        <!-- ADDED 22 Sep 2026 — Quick Add Encounter widget (deep link only) -->
+        <receiver
+            android:name=".widget.QuickAddEncounterWidgetProvider" android:label="@string/receiver_label_quick_add_encounter"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/quick_add_encounter_widget_info" />
+        </receiver>
+
+        <!-- ADDED 23 Sep 2026 — DoxyPEP Window widget -->
+        <receiver
+            android:name=".widget.DoxyPEPWidgetProvider" android:label="@string/receiver_label_doxy_pep"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/doxy_pep_widget_info" />
+        </receiver>
+
+        <!-- ADDED 23 Sep 2026 — Cycle/Fertility widget -->
+        <receiver
+            android:name=".widget.CycleWidgetProvider" android:label="@string/receiver_label_cycle"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/cycle_widget_info" />
+        </receiver>
+
+        <!-- ADDED 23 Sep 2026 — Last Test/Retest Due widget -->
+        <receiver
+            android:name=".widget.TestWidgetProvider" android:label="@string/receiver_label_test"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/test_widget_info" />
+        </receiver>
+
+        <!-- ADDED 23 Sep 2026 — Quick Add Contact widget (deep link only) -->
+        <receiver
+            android:name=".widget.QuickAddContactWidgetProvider" android:label="@string/receiver_label_quick_add_contact"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/quick_add_contact_widget_info" />
+        </receiver>
+
+        <!-- ADDED 23 Sep 2026 — Quick Add Medication widget (deep link only) -->
+        <receiver
+            android:name=".widget.QuickAddMedicationWidgetProvider" android:label="@string/receiver_label_quick_add_medication"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/quick_add_medication_widget_info" />
+        </receiver>
+
+        <!-- ADDED 23 Sep 2026 — Clinic Card widget (with Maps link, redacted sensitive fields) -->
+        <receiver
+                android:name=".widget.ClinicCardWidgetProvider" android:label="@string/receiver_label_clinic_card"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/clinic_card_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.LiveSessionWidgetProvider" android:label="Live session"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/live_session_widget_info" />
+        </receiver>
+
+        <!-- ADDED 14 Nov 2026 — Next vaccination widget -->
+        <receiver
+            android:name=".widget.VaccinationWidgetProvider" android:label="@string/receiver_label_vaccination"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/vaccination_widget_info" />
+        </receiver>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths"></meta-data>
+        </provider>
+    </application>
+
+    <!-- Permissions -->
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- ADDED — needed for @capacitor/filesystem's Directory.Documents
+         write (see fileExportHelper.js's export-a-copy-to-public-storage
+         fix) to actually work on older Android. Capped at maxSdkVersion
+         per Capacitor's own documented convention: WRITE_EXTERNAL_STORAGE
+         has no effect at all beyond API 28 (scoped storage replaces it),
+         and READ_EXTERNAL_STORAGE stops mattering once granular media
+         permissions arrive at API 33 — declaring either uncapped would
+         just be a stale, unused grant on modern Android, not a real
+         capability. Android 11+ (the realistic case for this app) writes
+         its own created files into Documents via MediaStore without
+         needing either permission. -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+    <!-- ADDED — real ask: "use current location" on Contacts/Encounters,
+         via @capacitor/geolocation. The plugin itself requires at least
+         ACCESS_COARSE_LOCATION declared here to even ask for the
+         runtime permission (confirmed via its own real error message,
+         same lesson as the Filesystem permissions above) — FINE is
+         also declared since Android 12+'s own system dialog already
+         lets the user choose "approximate" vs "precise" themselves at
+         grant time either way, so declaring both just means the choice
+         is genuinely theirs rather than this app pre-deciding it. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- ADDED — real ask: calendar sync ("kept separate/private"), via
+         @capacitor/calendar. Required for the plugin's own runtime
+         permission request to work at all, same lesson as every other
+         plugin above. Every event this app ever creates lives in its
+         own LOCAL-type calendar (confirmed directly against the
+         plugin's native source, see calendarSyncService.js's own
+         comment) — these permissions only ever reach that one private
+         calendar, never any pre-existing account-synced one. -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.WRITE_CALENDAR" />
+    <!-- ADDED 1 Sep 2026 — real ask: "notifications... not received
+         any ever yet... haven't been asked to grant access." Root
+         cause: @capacitor/local-notifications' own bundled manifest
+         DOES declare POST_NOTIFICATIONS (and SCHEDULE_EXACT_ALARM/
+         RECEIVE_BOOT_COMPLETED/WAKE_LOCK), meant to reach the final
+         build via standard Gradle manifest merging — but every OTHER
+         plugin needing a runtime permission in this exact project
+         (Filesystem/Geolocation/Calendar, see their own comments just
+         above) was found to need its permission explicitly declared
+         here too for the runtime request to actually work, not just
+         left to the merge. POST_NOTIFICATIONS was the one permission
+         that never got the same treatment — Android 13+ (this app
+         targets 36) requires it declared for requestPermissions() to
+         ever show the real system prompt at all; without it, the call
+         can resolve with no dialog ever appearing, which is exactly
+         what was reported. Declared explicitly now, closing the same
+         gap the app's own established pattern already existed to fix. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- ADDED 3 Sep 2026 — real ask: "still not showing notifications."
+         The plugin's own bundled manifest (confirmed by reading it
+         directly) DOES declare these three alongside POST_NOTIFICATIONS
+         above — SCHEDULE_EXACT_ALARM (needed for on-time dose/DoxyPEP/
+         clinic-visit reminders, not just POST_NOTIFICATIONS itself),
+         RECEIVE_BOOT_COMPLETED (so a scheduled alarm survives a phone
+         reboot instead of silently vanishing), and WAKE_LOCK (so the
+         device actually wakes to deliver it). POST_NOTIFICATIONS was
+         previously the only one of the four given this same explicit-
+         declaration treatment, on the reasoning that Gradle's manifest
+         merge alone wasn't reliably enough for this exact project — the
+         same reasoning applies equally to these three, so they get the
+         same treatment now rather than being left to the merge only. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+</manifest>

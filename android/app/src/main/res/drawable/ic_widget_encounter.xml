@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Quick Add: Pulse.
+
+     THE ICON IS THE APP'S OWN PHOSPHOR "Pulse" GLYPH, in white on the
+     module's disc - the owner asked for the phosphor icons (21 Oct). The path is
+     the real one out of @phosphor-icons/react 2.1.10, regular weight: the
+     module's own mark in the bottom nav.
+
+     THE GLYPH IS SCALED TO FIT AND CENTRED IN THE DISC, and that is the part
+     that had to be measured rather than assumed. A phosphor icon is drawn on a
+     256-unit grid and its mark is NOT centred in that grid - "Users" is a wide
+     pair of people whose ink sits 13 units right of centre and 26 below it, so
+     centring the GRID puts the people half outside the disc.
+
+     So the scale and the offset come from the glyph's own measured bounding
+     box: the path is walked (arcs sampled, because an arc's endpoints do not
+     bound it) and the mark is scaled to fit inside the disc with a margin, then
+     moved so the middle of the INK lands on the middle of the disc.
+
+     THE ADD BADGE IS SEPARATE, WHITE, AND TO THE LEFT of the disc (the owner's
+     instruction, 20 Oct: the plus was "compacted over" the module icon;
+     decompact it, put it to the left, and make it white). White because it sits
+     on the CARD's teal background rather than on the disc. It is on the disc's
+     centre line, so the pair is level.
+
+     The pair - plus, then disc - is centred as a unit by the layout. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="33dp"
+    android:height="22dp"
+    android:viewportWidth="256"
+    android:viewportHeight="170">
+    <!-- The add badge, in white.
+
+         THIN STICKS, not a block: the owner said the plus was "too bulky"
+         (21 Oct 2026). The old path was a 16-unit stem with a 28-unit bar,
+         which is 2.1dp of vertical arm and 3.6dp of horizontal arm - and
+         not even square. This is a symmetric cross: 44 units across, 8-unit
+         arms, about 1dp, on the same centre (44, 85) so the pair of
+         badge-and-disc still lines up. -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M40,63H48V81H66V89H48V107H40V89H22V81H40Z" />
+    <!-- The module disc. -->
+    <path
+        android:fillColor="#8D3B7A"
+        android:pathData="M160,15A70,70 0,1 0,160,155A70,70 0,1 0,160,15Z" />
+    <!-- Phosphor "Pulse", regular weight, in white, scaled to fit the disc
+         and centred on the ink's own middle. -->
+    <group
+        android:scaleX="0.5185"
+        android:scaleY="0.5185"
+        android:translateX="91.56"
+        android:translateY="19.49">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M240,128a8,8,0,0,1-8,8H204.94l-37.78,75.58A8,8,0,0,1,160,216h-.4a8,8,0,0,1-7.08-5.14L95.35,60.76,63.28,131.31A8,8,0,0,1,56,136H24a8,8,0,0,1,0-16H50.85L88.72,36.69a8,8,0,0,1,14.76.46l57.51,151,31.85-63.71A8,8,0,0,1,200,120h32A8,8,0,0,1,240,128Z" />
+    </group>
+</vector>

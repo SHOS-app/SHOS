@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CHANGED 6 Oct 2026 - flattened, and paging REMOVED.
+
+     HISTORY, because the reason is not obvious from the current state and
+     the obvious-looking alternative has already been tried and failed twice.
+
+     1. Originally this was the only one of the ten widget layouts with a nested
+        ViewGroup and a bare View divider, and it was the only widget that would
+        not inflate at all - "Can't load widget" on a black background, in the
+        picker AND on the home screen. Flattening it fixed that, verified on device.
+
+     2. Swipeable pages were then added (ViewFlipper, three pages) to show more
+        data without a tap. That ALSO failed to render - on the owner's device,
+        from the same build that passes every test. It re-introduced nested
+        containers, which is the one thing that demonstrably breaks this widget.
+
+     So the mechanism is now established by experiment rather than assumed: NESTED
+     CONTAINERS IN A WIDGET RemoteViews LAYOUT DO NOT INFLATE HERE. It was never
+     proven after the first fix and this commit is where it becomes real.
+
+     Paging is therefore not viable with RemoteViews on this setup, and the way to
+     show more data is to make ONE flat card carry more fields. Which is what this
+     is: no container inside the root, and more content, rather than more pages.
+
+     CHANGED 21 Oct 2026 - THIS IS NOW THE APPOINTMENTS WIDGET, and the
+     count-based one has gone. The owner asked for it: the card that said
+     "0 upcoming + 1 later" and the card that said when the next appointment is
+     were two widgets answering the same question, and the one that answered it
+     properly was the one that looked like a placeholder.
+
+     So the title is now "Next appointment", and the appointment's own title
+     ("Biannual PrEP") is the line below it.
+
+     The two section headings and the visit-time row are no longer SHOWN: with a
+     title that says what the card is, "WHEN" over a date and "WHERE" over a
+     place are saying it twice, and the band the visit time occupied was the
+     "large gap under the time" the owner pointed at - the time is part of the
+     date line, so the band it used to hold was dead space. They are still in
+     the LAYOUT, because the t087 guard asserts they are there and the
+     provider still hides them at a Redacted tier, but nothing shows them and
+     the space they used to take is what the appointment's title and the tests
+     row now have. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="16dp" android:background="@drawable/widget_background">
+
+    <!-- The card's own name, and it is the same kind of line every other card
+         has: 16sp, bold, white, at the top.
+         CHANGED 21 Oct 2026 - the owner asked for the title and the appointment's
+         name to be told apart ("same colour, similar thickness, so not
+         inherently clear from a glance") and then asked for the changes to be
+         swapped back "to keep in consistency with other widgets". So the title
+         is 16sp white like every other card's title, and the APPOINTMENT'S name
+         is what is marked: 18sp, in the accent, because it is the useful
+         information and the card's colour principle is that the useful
+         information reads first.
+         The narrow card says "Appointment:" instead - sixteen characters do not
+         fit its width at 16sp - and it shows the appointment's name too, on
+         two lines, because "Biannual PrEP" needs 215px at 12sp and the narrow
+         card's text is 211px: one line would cut off the very word the owner
+         was reading. -->
+    <TextView
+        android:id="@+id/widget_clinic_title"
+        android:layout_gravity="top|start"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Next appointment:"
+        android:textSize="16sp"
+        android:textColor="@color/widget_text_primary"
+        android:textStyle="bold"
+        android:maxLines="2"
+        android:breakStrategy="simple" />
+
+    <!-- The appointment's own title, on the line below. The big one: this is
+         what the card is about, and the accent colour is what makes it read
+         first. Two lines, because the narrow card cannot fit "Biannual PrEP" on
+         one. -->
+    <TextView
+        android:id="@+id/widget_clinic_appt_title"
+        android:layout_gravity="top|start"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:text=""
+        android:textSize="18sp"
+        android:textColor="@color/widget_accent"
+        android:textStyle="bold"
+        android:maxLines="2"
+        android:breakStrategy="simple" />
+
+    <!-- The date and the time of day, on one line. 13sp because the wide
+         card's date band is one line tall and the narrow card's is two. -->
+    <TextView
+        android:id="@+id/widget_clinic_date"
+        android:layout_gravity="top|start"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="43dp"
+        android:text="No upcoming appointment"
+        android:textSize="13sp"
+        android:textColor="@color/widget_good"
+        android:textStyle="bold"
+        android:maxLines="2"
+        android:breakStrategy="simple" />
+
+    <!-- Where. The place's name and its POSTCODE, on one line: the clinic
+         visit now links to a Locations record, which carries the street and
+         the postcode, and the Maps link searches for the whole address. The
+         street itself does not fit on a card this width - "56 Dean Street,
+         Example EX1 1AA" is 28 characters, which is two lines on the wide card
+         too - so the card carries the name and the postcode and the link
+         carries the rest. -->
+    <TextView
+        android:id="@+id/widget_clinic_location"
+        android:layout_gravity="top|start"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="60dp"
+        android:text=""
+        android:textSize="12sp"
+        android:textColor="@color/widget_accent"
+        android:textStyle="bold"
+        android:maxLines="1"
+        android:breakStrategy="simple" />
+
+    <!-- WHAT THE APPOINTMENT IS FOR, on the owner's instruction ("in bigger
+         card could include tests/procedures planned for that appt"). The
+         visit's own reasonForVisit list - "PrEP review", "Routine
+         screening" - is the closest thing the app has to procedures planned.
+         Two lines, because "Planned: PrEP review, Routine screening" does
+         not fit one at any legible size. Wide card only: a smaller widget
+         has just what's necessary. -->
+    <TextView
+        android:id="@+id/widget_clinic_reason"
+        android:layout_gravity="top|start"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="77dp"
+        android:text=""
+        android:textSize="11sp"
+        android:textColor="@color/widget_text_muted"
+        android:maxLines="2"
+        android:breakStrategy="simple" />
+
+    <!-- The tests booked for that visit: the reason a clinic card exists.
+         The NAMES now, not a count - the owner asked for the tests
+         themselves, and "Tests: 3" says there are three without saying
+         three of what. Two lines, because a test's name is long ("Biannual
+         PrEP screen" is twenty-seven characters, which is 405px against the
+         wide card's 382px) - and the owner's rule is that text which does not
+         fit wraps to the next line rather than being cut off. -->
+    <TextView
+        android:id="@+id/widget_clinic_tests"
+        android:layout_gravity="top|start"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="104dp"
+        android:text=""
+        android:textSize="11sp"
+        android:textColor="@color/widget_text_muted"
+        android:maxLines="2"
+        android:breakStrategy="simple" />
+
+    <TextView
+        android:id="@+id/widget_clinic_clinic_num"
+        android:layout_gravity="top|start"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="106dp"
+        android:text=""
+        android:textSize="12sp"
+        android:textColor="@color/widget_text_primary"
+        android:maxLines="1"
+        android:breakStrategy="simple" />
+
+    <!-- The rows the card no longer shows. They are kept in the layout because
+         the t087 guard asserts the section headings are there and the provider
+         still hides them at a Redacted tier, but nothing displays them: the
+         card's content is four rows and a 2-cell card is 134dp tall, and the
+         owner's own arrangement - the title, the appointment's title, the date
+         and where - is what fills it.
+
+         The visit time is here for the same reason: the time is part of the
+         date line, and the row it used to hold was the gap under the time. -->
+    <TextView
+        android:id="@+id/widget_clinic_visit_time"
+        android:layout_gravity="top|start"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="125dp"
+        android:text=""
+        android:textSize="13sp"
+        android:textColor="@color/widget_text_primary"
+        android:maxLines="1"
+        android:breakStrategy="simple" />
+
+    <TextView
+        android:id="@+id/widget_clinic_heading_when"
+        android:layout_gravity="top|start"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="144dp"
+        android:text="When"
+        android:textSize="11sp"
+        android:textColor="@color/widget_text_muted"
+        android:textStyle="bold"
+        android:letterSpacing="0.06"
+        android:textAllCaps="true"
+        android:maxLines="1"
+        android:breakStrategy="simple" />
+
+    <TextView
+        android:id="@+id/widget_clinic_heading_where"
+        android:layout_gravity="top|start"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="163dp"
+        android:text="Where"
+        android:textSize="11sp"
+        android:textColor="@color/widget_text_muted"
+        android:textStyle="bold"
+        android:letterSpacing="0.06"
+        android:textAllCaps="true"
+        android:maxLines="1"
+        android:breakStrategy="simple" />
+
+    <!-- ADDED 10 Oct 2026 (t087) - see the "When" heading above for why. -->
+    <TextView
+        android:id="@+id/widget_clinic_heading_details"
+        android:layout_gravity="top|start"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="182dp"
+        android:text="Details"
+        android:textSize="11sp"
+        android:textColor="@color/widget_text_muted"
+        android:textStyle="bold"
+        android:letterSpacing="0.06"
+        android:textAllCaps="true"
+        android:maxLines="1"
+        android:breakStrategy="simple" />
+
+    <TextView
+        android:id="@+id/widget_clinic_doctype"
+        android:layout_gravity="top|start"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="201dp"
+        android:text=""
+        android:textSize="12sp"
+        android:textColor="@color/widget_text_muted"
+        android:maxLines="1"
+        android:breakStrategy="simple" />
+
+    <TextView
+        android:id="@+id/widget_clinic_nhs_num"
+        android:layout_gravity="top|start"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="220dp"
+        android:text=""
+        android:textSize="12sp"
+        android:textColor="@color/widget_text_muted"
+        android:visibility="gone"
+        android:maxLines="1"
+        android:breakStrategy="simple" />
+</FrameLayout>
