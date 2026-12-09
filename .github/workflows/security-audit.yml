@@ -46,9 +46,10 @@ jobs:
       actions: read
       security-events: write
       contents: read
-    with:
-      scan-args: |-
-        --recursive ./
+    # No custom scan-args: the reusable workflow's defaults include the
+    # --output flag that writes results.json. Overriding it with only
+    # "--recursive ./" made the scanner exit 1 without writing results, so the
+    # reporter step failed even though the scan itself completed.
 
   gitleaks:
     runs-on: ubuntu-latest

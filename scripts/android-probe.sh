@@ -64,7 +64,7 @@ adb shell dumpsys package "$PKG" 2>/dev/null \
   | grep -iE 'versionName|versionCode|targetSdk|minSdk|firstInstallTime' | head -10 || true
 adb shell pm list packages 2>/dev/null | grep -qx "package:$PKG" \
   && check ok "package $PKG installed" || check no "package $PKG installed"
-VER=$(adb shell dumpsys package "$PKG" 2>/dev/null | grep -m1 versionName | tr -d '\r' | awk '{print $2}')
+VER=$(adb shell dumpsys package "$PKG" 2>/dev/null | tr -d '\r' | grep -m1 -o 'versionName=[^ ]*' | cut -d= -f2)
 [ "$VER" = "0.3.0" ] && check ok "versionName 0.3.0 (saw ${VER:-none})" \
   || check no "versionName 0.3.0 (saw ${VER:-none})"
 
@@ -119,7 +119,15 @@ echo "app pid: ${PID:-none}"
 [ -n "$PID" ] && adb shell cat /proc/net/unix 2>/dev/null | grep -i "webview_devtools_remote_${PID}" || true
 
 say "process alive?"
-PID=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')
+# One pidof sample is too brittle on a cold emulator: the app can still be
+# settling when the first sample is taken, and the BACK probe below then finds
+# it alive. Poll briefly before declaring a launch failure.
+PID=""
+for attempt in 1 2 3 4 5 6 7 8 9 10; do
+  PID=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')
+  [ -n "$PID" ] && break
+  sleep 2
+done
 echo "${PID:-PROCESS NOT RUNNING - the app died}"
 [ -n "$PID" ] && check ok "process alive after launch (pid $PID)" \
   || check no "process alive after launch"
