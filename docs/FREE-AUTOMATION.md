@@ -43,6 +43,21 @@ The three report-only jobs deliberately do not fail the build. A known
 dev-only advisory must not block a release; a human reads the report and
 chooses an upgrade.
 
+## Volume and quota guards added 9 Dec 2026
+
+- `timezoneTravel.test.js` pins the two properties the app is built on: the
+  wall-clock digits you typed never change when the device moves zones, and a
+  real 4-hour interval is still 4 real hours when the stored offset is used.
+- `backupService.test.js` now imports 10,000 records containing null, string
+  and nested-array elements and proves sanitisation removes only the bad ones.
+- `storageAdapter.test.js` injects a quota failure and proves the previous
+  ciphertext is untouched byte-for-byte while a clear banner message says the
+  NEW change was not saved. A quota failure is a lost new record, not
+  corruption of old records.
+- Settings → Developer Tools warns above 4 MB of SHOS storage, because the
+  export payload crosses the usual 5 MB ceiling at roughly 14,000 records and
+  encryption expands stored values further.
+
 ## What no free service can replace
 
 A simulated device cannot judge TalkBack speech, real OEM notch/battery

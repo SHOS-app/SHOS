@@ -234,8 +234,19 @@ export const localStorageAdapter = {
       return true;
     } catch (err) {
       console.error(`Storage save failed for "${key}":`, err);
+      // A quota failure is the one that matters at volume: the repository has
+      // already changed its in-memory array, so the screen shows a record that
+      // is NOT on disk. Say that plainly instead of showing a raw browser
+      // error the user cannot act on. The OLD value is untouched because
+      // setItem() failed atomically — this is a lost NEW record, not corruption.
+      const quotaFailure = err?.name === "QuotaExceededError"
+        || err?.name === "NS_ERROR_DOM_QUOTA_REACHED"
+        || /quota|exceeded/i.test(String(err?.message || ""));
+      const message = quotaFailure
+        ? `Storage is full — your latest change was NOT saved. Export a backup now, then remove large attachments or old records before adding more.`
+        : (err?.message || String(err));
       if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
-        window.dispatchEvent(new CustomEvent("shos:storage-save-failed", { detail: { key, message: err?.message || String(err) } }));
+        window.dispatchEvent(new CustomEvent("shos:storage-save-failed", { detail: { key, message } }));
       }
       return false;
     }

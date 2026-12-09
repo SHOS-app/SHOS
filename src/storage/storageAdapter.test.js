@@ -259,6 +259,31 @@ expect(wrote).toBe(true);
     expect(await localStorageAdapter.load(KEY, SEED)).toEqual(REAL);
   });
 
+  it("a quota failure keeps the old value intact and says the new one was not saved", async () => {
+    putRealData();
+    const previous = store.get(KEY);
+    const originalSet = localStorageMock.setItem;
+    localStorageMock.setItem = () => {
+      const err = new Error("exceeded the quota");
+      err.name = "QuotaExceededError";
+      throw err;
+    };
+    const seen = [];
+    const onFail = (event) => seen.push(event.detail);
+    window.addEventListener("shos:storage-save-failed", onFail);
+    try {
+      expect(await localStorageAdapter.save(KEY, [{ id: "new", name: "not persisted" }])).toBe(false);
+    } finally {
+      localStorageMock.setItem = originalSet;
+      window.removeEventListener("shos:storage-save-failed", onFail);
+    }
+    // The old ciphertext is still there byte-for-byte: no corruption.
+    expect(store.get(KEY)).toBe(previous);
+    expect(seen).toHaveLength(1);
+    expect(seen[0].key).toBe(KEY);
+    expect(seen[0].message).toMatch(/was NOT saved/);
+  });
+
   it("save() still dispatches shos:storage-save-failed on a genuine save failure", async () => {
     const seen = [];
     const onSave = (e) => seen.push(e.detail);

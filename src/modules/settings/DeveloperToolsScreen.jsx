@@ -439,6 +439,11 @@ export function DeveloperToolsScreen({ onClose }) {
           <span style={{ fontSize: TYPE.control.fontSize, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary }}>Local storage used{storageUsage.byKey.length > 0 ? (showStorageBreakdown ? " ▲" : " ▼") : ""}</span>
           <span style={{ fontSize: TYPE.control.fontSize, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary, fontWeight: 700, fontFamily: FONT_FAMILY }}>{formatBytes(storageUsage.totalBytes)}</span>
         </div>
+        {storageUsage.totalBytes > 4 * 1024 * 1024 && (
+          <div style={{ padding: "9px 0 3px", fontSize: 12, color: ACTION_TEXT_SAFE.red, lineHeight: 1.5 }}>
+            Storage is getting close to this device&apos;s limit. Export a backup and remove large attachments or old records before adding more — otherwise the next save may fail.
+          </div>
+        )}
         {showStorageBreakdown && (
           <div style={{ padding: "6px 0 9px" }}>
             {/* ADDED — real ask: which part is actually big, not just

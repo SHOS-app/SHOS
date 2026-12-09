@@ -209,6 +209,27 @@ describe("backup roundtrip", () => {
     }
   }, 60_000);
 
+  it("a 10,000-record import with malformed elements is sanitised, not corrupted", async () => {
+    // Fuzz at volume: a malformed array element used to crash the importer
+    // AFTER replaceAll had already reassigned the in-memory array. Sanitising
+    // must happen first, and valid records must survive at full scale.
+    const { buildBackup, parseBackupFile, restoreFromParsedBackup } = await freshBackup();
+    const original = await buildBackup();
+    const backup = JSON.parse(JSON.stringify(original));
+    const template = original.data.contacts[0] || { id: "seed", name: "Seed" };
+    backup.data.contacts = Array.from({ length: 10000 }, (_, i) => ({ ...template, id: `fuzz-${i}`, name: `Fuzz ${i}` }));
+    backup.data.contacts[10] = null;
+    backup.data.contacts[11] = "not a record";
+    backup.data.tests.push([{ id: "nested" }]);
+
+    const parsed = parseBackupFile(JSON.stringify(backup));
+    await expect(restoreFromParsedBackup(parsed, "replace")).resolves.toBeUndefined();
+    const after = await buildBackup();
+    expect(after.data.contacts.length).toBe(9998);
+    expect(after.data.tests.length).toBe(original.data.tests.length);
+    expect(after.data.contacts.every((r) => r && typeof r.id === "string")).toBe(true);
+  }, 120_000);
+
   it("date values survive export and import unchanged", async () => {
     // The user's complaint was "it wasn't the time I put in". SHOS stores
     // wall-clock digits with a deliberate trailing Z; export/import must copy
