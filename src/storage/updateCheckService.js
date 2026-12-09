@@ -1,5 +1,7 @@
 // updateCheckService.js
 //
+// Pseudonym cutover 9 Dec 2026: release lookups now use SHOS-app/SHOS.
+//
 // PLAIN-LANGUAGE PURPOSE
 // -----------------------
 // Real ask: "add a check for available updates / notify / auto
