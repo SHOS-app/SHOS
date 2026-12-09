@@ -72,3 +72,59 @@ of `2`, and `moduleBannerGuard.test.js` pins that value. The shared default
    lasts for the process; a fresh app start re-reads cleanly. `Reset all app
    data` still clears it immediately. The test that asserted self-healing
    now asserts the fail-closed behaviour instead.
+
+## Third review round — notifications and backup edge cases
+
+8. **Medication dose snoozes were cancelled by the next sync.** A snoozed
+   medication is hidden by `getDailyMedsState()`, so the sync saw nothing due
+   and cancelled the fixed id the snooze had just armed. Added
+   `hasActiveDoseSnooze()` (mirroring the refill guard) and the guard now
+   skips the cancel while a dose snooze is live.
+
+9. **DoxyPEP snoozes were overwritten by the next sync.** Added a persisted
+   `doxyPepSnoozedUntil` preference and `isDoxyPepSnoozed()`; the sync leaves
+   id 9001 alone while the snooze is live, and logging a dose clears it.
+   `handleSnoozeDoxy()` is now async so the flag is written before returning.
+
+10. **Pending snoozes survived the master switch and vacation pause.** Every
+    sync applies the global gate when scheduling, but a snoozed item returns
+    early on resync, so an alarm armed before the switch-off kept firing.
+    `cancelAllShosNotifications()` now clears all fixed-id alarms when the
+    master switch goes off or a pause starts; the safety check-in is excluded
+    because it deliberately bypasses global gates. Clinic slot toggles are
+    now honoured while a visit snooze is pending too.
+
+11. **Testing reminder used UTC midnight for a local day key.** Both the
+    overdue check and the schedule now use local day keys and a local
+    `T00:00:00` date, matching the due-state helper that was already fixed.
+
+12. **Date-filtered selective exports dropped every medication.**
+    `DATE_FIELD_BY_KEY` mapped medications to `createdAt`, which the record
+    shape does not have. Medications are now always included. Real UTC
+    `createdAt` values (contacts, episodes) are converted to the user's local
+    day instead of having their UTC day sliced.
+
+13. **Import seed migration ignored a hard-stop collision.**
+    `planSeedIdMigration()` reports `duplicateUserIds` for two real records
+    sharing one legacy seed id. `backupMigrations.js` now refuses the rewrite
+    instead of creating duplicate primary keys.
+
+`notificationSnoozeAndOnceGuard.test.js` now covers the two fixed-id snoozes
+it previously could not see; `backupService.test.js` asserts a date-filtered
+export keeps every medication, and that exact date strings survive a full
+export/import round trip.
+
+## Time capture and third-party imports
+
+- One pure module (`src/calculations/timezoneOverride.js`) owns the sign
+  convention between human `+HH:MM` text and JS's minutes-behind-UTC number.
+  `null` means automatic — use the device clock.
+- FHIR imports now capture the source offset separately from the wall-clock
+  digits (`fhirOffsetMinutes`). The displayed time is unchanged; elapsed-time
+  maths can use the real instant instead of the device's current zone.
+- A shared `TimezoneOverrideField` is on the dose-log correction sheet and the
+  encounter form — the two record types that feed elapsed-time maths. It is
+  per-record by design; a global override would break "8am local" or "every
+  4 hours" for the wrong records.
+- Settings → Notifications shows the device time zone and current offset as
+  read-only information. There is deliberately no global timezone picker.

@@ -18,6 +18,8 @@ const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\/\/[^\n]*/g, "
 const VACCINATION = code(read("src/calculations/vaccinationReminderSync.js"));
 const TESTING = code(read("src/calculations/testingReminderSync.js"));
 const CLINIC = code(read("src/calculations/clinicVisitReminderSync.js"));
+const MEDICATION = code(read("src/calculations/medicationReminderSync.js"));
+const DOXY = code(read("src/calculations/doxyPepSync.js"));
 
 function body(src, signature) {
   const at = src.indexOf(signature);
@@ -52,6 +54,21 @@ describe("snoozed reminders keep their alarm", () => {
       expect(b).toMatch(/return \{ scheduled: false, snoozed: true \};/);
     });
   }
+});
+
+describe("the two fixed-id snoozes the first guard could not see", () => {
+  it("medication sync leaves a pending dose snooze alone", () => {
+    const b = body(MEDICATION, "export async function syncMedicationReminders");
+    expect(b, "medication sync body found").not.toBe("");
+    expect(b).toContain("hasActiveDoseSnooze(medPrefs)");
+    expect(b).toMatch(/if \(!snoozed\) await cancelNotification\(NOTIFICATION_IDS\.medicationReminder\)/);
+  });
+
+  it("DoxyPEP sync leaves a pending snooze alone", () => {
+    const b = body(DOXY, "export async function syncDoxyPepAlert");
+    expect(b, "DoxyPEP sync body found").not.toBe("");
+    expect(b).toContain("isDoxyPepSnoozed(notifPrefs)");
+  });
 });
 
 describe("an overdue vaccination is announced once per process", () => {

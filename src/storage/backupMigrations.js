@@ -99,6 +99,16 @@ function migrateSeedIdsInBackup(data) {
 
   const plan = planSeedIdMigration(collections);
   if (!plan || plan.totalChanged === 0) return data;
+  // seedIdMigration treats a duplicate real-user id on one legacy seed id as
+  // a HARD STOP: re-keying both onto one new id would create duplicate primary
+  // keys and silently merge two people's records. The import path must honour
+  // the same stop instead of writing a collision the app cannot untangle.
+  if (plan.duplicateUserIds?.length) {
+    throw new Error(
+      `This backup has ${plan.duplicateUserIds.length} record(s) with the same identifier as another real record. ` +
+      "Import was stopped rather than merge two records into one."
+    );
+  }
 
   // `rewritten` is a Map keyed by collection name, and holds ONLY the
   // collections that changed - so every key in it must exist in `data`. A

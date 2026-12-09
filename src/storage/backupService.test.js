@@ -209,6 +209,43 @@ describe("backup roundtrip", () => {
     }
   }, 60_000);
 
+  it("date values survive export and import unchanged", async () => {
+    // The user's complaint was "it wasn't the time I put in". SHOS stores
+    // wall-clock digits with a deliberate trailing Z; export/import must copy
+    // those strings byte-for-byte. No timezone conversion belongs here — the
+    // only conversion is at the FHIR boundary (fhirImport.js) and at display.
+    const { buildBackup, parseBackupFile, restoreFromParsedBackup } = await freshBackup();
+    const before = await buildBackup();
+    const watched = ["encounters", "tests", "logs", "contacts"]
+      .map((key) => {
+        const field = key === "contacts" ? "createdAt" : "date";
+        return before.data[key]
+          .filter((r) => r && r[field])
+          .map((r) => ({ key, id: r.id, field, value: r[field] }));
+      })
+      .flat();
+    expect(watched.length).toBeGreaterThan(0);
+
+    const parsed = parseBackupFile(JSON.stringify(before));
+    await restoreFromParsedBackup(parsed, "replace");
+    const after = await buildBackup();
+    for (const item of watched) {
+      const record = after.data[item.key].find((r) => r && r.id === item.id);
+      expect(record?.[item.field], `${item.key}/${item.id} lost its exact date`).toBe(item.value);
+    }
+  }, 60_000);
+
+  it("a date-filtered export keeps every medication", async () => {
+    // Medications have no createdAt. The old DATE_FIELD_BY_KEY mapped them to
+    // it, and withinDateRange() drops records with a falsy field — so a
+    // selective date-filtered export silently omitted ALL medications.
+    const { buildBackup } = await freshBackup();
+    const all = await buildBackup();
+    const filtered = await buildBackup(["medications", "contacts"], { from: "2020-01-01", to: "2099-12-31" });
+    expect(filtered.data.medications.length).toBe(all.data.medications.length);
+    expect(filtered.data.medications.length).toBeGreaterThan(0);
+  }, 60_000);
+
   it("verifyBackupJson refuses a truncated export rather than reporting success", async () => {
     const { buildBackup, verifyBackupJson } = await freshBackup();
     const backup = await buildBackup();

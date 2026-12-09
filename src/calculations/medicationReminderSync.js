@@ -25,7 +25,7 @@
 // code paths needed since the calculation layer already treated both
 // uniformly.
 import { MedicationRepository } from "../repositories/medicationRepository";
-import { MedicationPreferencesRepository, isSkippedToday, isDoseSnoozed } from "../repositories/medicationPreferencesRepository";
+import { MedicationPreferencesRepository, isSkippedToday, isDoseSnoozed, hasActiveDoseSnooze } from "../repositories/medicationPreferencesRepository";
 import { LogRepository } from "../repositories/logRepository";
 import { lockoutEndsAt, getNextNotificationTime, latestLogOfType } from "./medicationCalculations";
 import { scheduleNotification, cancelNotification, registerNotificationActionTypes, NOTIFICATION_IDS, MEDICATION_ACTION_TYPE_ID, moduleSmallIconName } from "../storage/notificationService";
@@ -180,11 +180,14 @@ export async function syncMedicationReminders() {
     return { scheduled: true, upcoming: earliest };
   }
 
-  // No daily meds at all — nothing to schedule, and nothing stale
-  // should be left pending either.
-  await cancelNotification(NOTIFICATION_IDS.medicationReminder);
+  // No due/upcoming daily meds. A dose snooze deliberately removes its
+  // medication from the read above, so do NOT cancel the alarm it just armed
+  // under this same fixed id — the refill path has had this guard for months.
+  const medPrefs = await MedicationPreferencesRepository.getPreferences();
+  const snoozed = hasActiveDoseSnooze(medPrefs);
+  if (!snoozed) await cancelNotification(NOTIFICATION_IDS.medicationReminder);
   await updateRefillWidget();
-  return { scheduled: false };
+  return { scheduled: false, snoozed };
 }
 
 export async function updateRefillWidget() {

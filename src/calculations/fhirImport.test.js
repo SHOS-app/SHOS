@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseFhirBundle, fhirDateToFakeUtc, buildFhirImportPreview, MAX_FHIR_BYTES } from "./fhirImport.js";
+import { parseFhirBundle, fhirDateToFakeUtc, fhirOffsetMinutes, buildFhirImportPreview, MAX_FHIR_BYTES } from "./fhirImport.js";
 
 // Verbatim resources from the REAL public HL7 PHR IG Synthea HIV patient
 // bundle (Cyril535 Koepp521, 776 entries). The extra resources below are
@@ -50,7 +50,14 @@ describe("FHIR import second slice", () => {
     expect(parsed.otherCounts).toEqual([{ type: "Observation", count: 1 }]);
   });
 
-  it("keeps wall-clock digits, never shifting a real offset or a date-only value", () => {
+  it("captures the source offset separately from the displayed digits", () => {
+  expect(fhirOffsetMinutes("1963-05-04T23:10:44-05:00")).toBe(300);
+  expect(fhirOffsetMinutes("2026-08-01T09:00:00+02:00")).toBe(-120);
+  expect(fhirOffsetMinutes("2026-01-01T00:00:00Z")).toBe(0);
+  expect(fhirOffsetMinutes("1988-12-12")).toBeNull();
+});
+
+it("keeps wall-clock digits, never shifting a real offset or a date-only value", () => {
     expect(fhirDateToFakeUtc("1963-05-04T23:10:44-05:00")).toBe("1963-05-04T23:10:44.000Z");
     expect(fhirDateToFakeUtc("1988-12-12")).toBe("1988-12-12T00:00:00.000Z");
     expect(fhirDateToFakeUtc("")).toBeNull();

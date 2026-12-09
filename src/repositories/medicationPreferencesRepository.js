@@ -84,6 +84,13 @@ export function hasActiveRefillSnooze(prefs) {
   return Object.values(prefs.snoozedRefillUntil || {}).some((until) => until && new Date() < new Date(until));
 }
 
+// Same fact for DOSE snoozes. getDailyMedsState() hides a snoozed medication,
+// so the sync sees no due items and would otherwise cancel the very alarm the
+// snooze just armed under medicationReminder's fixed id.
+export function hasActiveDoseSnooze(prefs) {
+  return Object.values(prefs.snoozedDoseUntil || {}).some((until) => until && new Date() < new Date(until));
+}
+
 // CHANGED — real groundwork for encryption at rest (see CLAUDE.md's
 // Known Issues / the Notion Development log for the full plan): every
 // method below is now `async`, `await`ing storage.load()/save() even

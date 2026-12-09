@@ -36,6 +36,7 @@ import { syncDoxyPepAlert } from "../calculations/doxyPepSync";
 import { syncAllWidgets } from "../calculations/syncAllWidgets";
 import { nowAsDateTimeLocalString, nowAsStoredDateTime, formatStoredDate, formatStoredDateTime, inDaysAsStoredDate, currentTimezoneOffsetMinutes } from "../calculations/dateInputHelpers";
 import { fuzzyIncludes } from "../calculations/fuzzyMatch";
+import TimezoneOverrideField from "../components/TimezoneOverrideField";
 import { useLoadedState, useLoadedMemo } from "../calculations/loadedRepositoryState";
 import {
   EncounterRepository, DEFAULT_ENCOUNTER,
@@ -2525,7 +2526,7 @@ function EncounterEditSheet({ T, encounterId, initialSessionId = "", onClose, on
         record = { ...form, sessionId: session.id };
       }
       if (isNew) {
-        await EncounterRepository.create({ ...record, tzOffsetMinutes: currentTimezoneOffsetMinutes() });
+        await EncounterRepository.create({ ...record, tzOffsetMinutes: form.tzOffsetMinutes ?? currentTimezoneOffsetMinutes() });
       } else {
         // ADDED 19 Aug 2026 — real undo/redo: snapshot taken right
         // before the update actually happens, so undo has the genuine
@@ -2534,7 +2535,7 @@ function EncounterEditSheet({ T, encounterId, initialSessionId = "", onClose, on
         // and now EncounterRepository itself (Phase 2 encryption
         // groundwork), are all async — every step here awaited.
         await onBeforeEdit?.(encounterId);
-        await EncounterRepository.update(encounterId, { ...record, tzOffsetMinutes: currentTimezoneOffsetMinutes() });
+        await EncounterRepository.update(encounterId, { ...record, tzOffsetMinutes: form.tzOffsetMinutes ?? currentTimezoneOffsetMinutes() });
         await onAfterEdit?.(encounterId);
       }
       // ADDED 26 Aug 2026 — real ask: DoxyPEP 72h notification. A new or
@@ -2621,6 +2622,7 @@ function EncounterEditSheet({ T, encounterId, initialSessionId = "", onClose, on
         <SectionCard title={tr("encounters.overview", "Overview")} T={T}>
           <TextField label="Title" value={form.title} onChange={set("title")} T={T} placeholder={tr("encounters.titlePlaceholder", "e.g. Alex — coffee then back to theirs")} />
           <DateTimeField label={tr("encounters.dateTime", "Date & time")} value={form.date} onChange={set("date")} T={T} />
+        <TimezoneOverrideField value={form.tzOffsetMinutes ?? null} onChange={(v) => set("tzOffsetMinutes")(v)} T={T} />
           {/* ADDED — real ask: "optional end time for encounter (ie if
               multiday or particularly long)". `dateEnd` already existed
               on the data model (DEFAULT_ENCOUNTER) but had no UI

@@ -5,6 +5,7 @@ import { PlusIcon as Plus, WarningIcon as AlertTriangle, CheckIcon as Check, Arr
 // looks or behaves changes; this just moves WHERE the facts actually live.
 import { MedicationRepository, DOSE_UNIT_OPTIONS } from "../repositories/medicationRepository";
 import ConfirmDeleteCard from "../components/ConfirmDeleteCard";
+import TimezoneOverrideField from "../components/TimezoneOverrideField";
 import ModuleBanner from "../components/ModuleBanner";
 import EmptyState from "../components/EmptyState";
 import UndoToast from "../components/UndoToast";
@@ -914,6 +915,7 @@ function CorrectionSheet({ med, entry, onSave, onVoid, onClose, T }) {
   useEscapeToClose(onClose);
   const [amount, setAmount] = useState(Math.abs(entry.delta));
   const [date, setDate] = useState(entry.date);
+  const [tzOffset, setTzOffset] = useState(entry.tzOffsetMinutes ?? null);
   const [confirmVoid, setConfirmVoid] = useState(false);
   // ADDED — real gap found in a full-app audit: LogRepository already
   // modeled `reason` and `sideEffects` per entry (real ask from the
@@ -955,6 +957,7 @@ function CorrectionSheet({ med, entry, onSave, onVoid, onClose, T }) {
             just how much — the "forgot to log it at the time, adding it
             retroactively" case, where the actual dose time isn't "now". */}
         {!confirmVoid && <DateTimeField label="Date & time" value={date} onChange={setDate} T={T} />}
+        {!confirmVoid && <TimezoneOverrideField value={tzOffset} onChange={setTzOffset} T={T} />}
         {!confirmVoid && (entry.type === "dose" || entry.type === "waste") && (
           <>
             <div style={{ fontSize: 12, color: T.textSecondary, marginTop: 10, marginBottom: 4 }}>Reason (optional)</div>
@@ -980,7 +983,7 @@ function CorrectionSheet({ med, entry, onSave, onVoid, onClose, T }) {
           </>
         )}
         {!confirmVoid && (
-          <button onClick={() => onSave(amount, date, reason, sideEffects)} style={{ ...btnStyle(T.medsBlue, "filled", false), width: "100%", padding: 12, marginTop: 10, marginBottom: 10 }}>{tr("medication.saveCorrection", "Save correction")}</button>
+          <button onClick={() => onSave(amount, date, reason, sideEffects, tzOffset)} style={{ ...btnStyle(T.medsBlue, "filled", false), width: "100%", padding: 12, marginTop: 10, marginBottom: 10 }}>{tr("medication.saveCorrection", "Save correction")}</button>
         )}
         {!confirmVoid ? (
           <div role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} onClick={() => setConfirmVoid(true)} style={{ textAlign: "center", fontSize: TYPE.control.fontSize, color: T.actionRed, fontWeight: 600, cursor: "pointer", padding: 6}}>{tr("medication.voidEntry", "This entry was a mistake — void it")}</div>
@@ -2291,9 +2294,9 @@ export default function MedicationDashboard({ openAddOnMount = false, onConsumed
     refreshMeds();
     flashComplete(id, "requested");
   };
-  const saveCorrection = async (newAmount, newDate, reason, sideEffects) => {
+  const saveCorrection = async (newAmount, newDate, reason, sideEffects, tzOffset) => {
     const sign = correction.entry.delta < 0 ? -1 : 1;
-    await LogRepository.update(correction.entry.id, { delta: sign * newAmount, date: newDate, reason, sideEffects });
+    await LogRepository.update(correction.entry.id, { delta: sign * newAmount, date: newDate, reason, sideEffects, tzOffsetMinutes: tzOffset });
     refreshMeds();
     setCorrection(null);
   };

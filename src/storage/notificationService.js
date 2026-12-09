@@ -963,3 +963,18 @@ export async function cancelNotification(id) {
   }
   return true;
 }
+
+// Turning the master switch off (or starting a vacation pause) must clear
+// alarms that are ALREADY pending. Every sync honours the global gate when it
+// schedules, but a snoozed item makes its sync return early — so resyncAll()
+// never re-checks the gate and a snooze armed before the switch-off would
+// still fire. The safety check-in is excluded by design: it carries
+// bypassGlobalGates and must fire even when everything else is muted.
+export async function cancelAllShosNotifications() {
+  let cancelled = 0;
+  for (const [name, id] of Object.entries(NOTIFICATION_IDS)) {
+    if (name === "safetyShareCheckIn") continue;
+    if (await cancelNotification(id)) cancelled++;
+  }
+  return cancelled;
+}

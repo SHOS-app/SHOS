@@ -27,6 +27,21 @@ export function fhirDateToFakeUtc(value) {
   return `${m[1]}T${m[2] || "00"}:${m[3] || "00"}:${m[4] || "00"}.000Z`;
 }
 
+// The wall-clock digits above are what the user saw, so they stay unchanged.
+// The offset is a SEPARATE fact: without it, elapsed-time maths on an imported
+// record falls back to the device's current zone and can be hours wrong after
+// travel. JS convention is minutes BEHIND UTC (+02:00 -> -120).
+export function fhirOffsetMinutes(value) {
+  const text = String(value || "");
+  const z = /(?:Z|z)$/.exec(text);
+  if (z) return 0;
+  const m = /([+-])(\d{2}):?(\d{2})$/.exec(text);
+  if (!m) return null;
+  const magnitude = Number(m[2]) * 60 + Number(m[3]);
+  if (Number(m[2]) > 14 || Number(m[3]) > 59) return null;
+  return m[1] === "+" ? -magnitude : magnitude;
+}
+
 function codingOf(concept) {
   const coding = concept?.coding?.[0];
   return {
@@ -130,6 +145,7 @@ export function buildFhirImportPreview(text, existingMeds = [], existingVaccines
       if (!name) { skipped.push({ type: "MedicationRequest", reason: "No inline medication name or resolvable Medication resource" }); continue; }
       if (existingMedNames.has(name.toLowerCase())) { skipped.push({ type: "MedicationRequest", reason: "Name already in SHOS" }); continue; }
       const date = fhirDateToFakeUtc(r.authoredOn);
+      const sourceOffset = fhirOffsetMinutes(r.authoredOn);
       if (!date) { skipped.push({ type: "MedicationRequest", reason: "Missing authoredOn date" }); continue; }
       const key = `${code.system}#${code.code}|${date}|${r.id || ""}`;
       if (seenMeds.has(key)) { skipped.push({ type: "MedicationRequest", reason: "Duplicate prescription" }); continue; }
@@ -145,6 +161,7 @@ export function buildFhirImportPreview(text, existingMeds = [], existingVaccines
       const hasUnit = hasCountUnit;
       meds.push({
         name,
+        tzOffsetMinutes: sourceOffset,
         unit: hasUnit ? qty.unit : "",
         usagePattern: schedule.usagePattern,
         dosesPerDay: schedule.dosesPerDay,
@@ -171,6 +188,7 @@ export function buildFhirImportPreview(text, existingMeds = [], existingVaccines
         title: code.display,
         vaccine: code.display,
         date,
+        tzOffsetMinutes: fhirOffsetMinutes(r.occurrenceDateTime),
         notes: `Imported from FHIR (${code.system} ${code.code}${r.location?.display ? ` at ${r.location.display}` : ""}).`,
         symptomIds: [],
       });

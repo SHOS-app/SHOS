@@ -2448,7 +2448,7 @@ const [acknowledgedReminders, setAcknowledgedReminders] = useState([]);
             const result = await handleTakeDoxyDose();
             showNotifToast(result.medications.length ? `${result.medications.join(", ")} logged` : "Logged");
           } else if (action.actionId === DOXYPEP_ACTIONS.snooze) {
-            const result = handleSnoozeDoxy();
+            const result = await handleSnoozeDoxy();
             showNotifToast(`Snoozed ${result.minutes} min`);
           } else if (action.actionId === REFILL_ACTIONS.markRequested) onRefillRequested();
           else if (action.actionId === REFILL_ACTIONS.snooze) onRefillSnooze();

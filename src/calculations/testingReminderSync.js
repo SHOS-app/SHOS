@@ -4,6 +4,7 @@
 // makes the year the first thing that has to go.
 import {
   isDayKeyDue,
+  localDayKey,
   formatDayKey,
   formatStoredDate,
   formatDayKeyNoYear,
@@ -44,6 +45,14 @@ import { getWidgetBridge } from "./widgetBridge";
 import { redactedWidgetLine } from "./widgetPrivacy";
 
 
+// A "YYYY-MM-DD" day key is the USER'S calendar day. `new Date(dayKey)`
+// parses it as UTC midnight, which is the exact bug t037 fixed for the due
+// check below; the scheduler must use the same convention or it fires at
+// UTC midnight instead of the user's day.
+function localDateFromDayKey(dayKey) {
+  return new Date(`${dayKey}T00:00:00`);
+}
+
 // Pure "is a retest due right now" read, shared by syncTestingReminder
 // (decides whether to schedule) and App.jsx's in-app due-state banner.
 // Same suggestedRoutineRetestDate() source of truth as the schedule
@@ -61,7 +70,7 @@ export async function getTestingDueState() {
   // not from local midnight: in Sydney the reminder fired 11 hours early, in
   // New York 5 hours late. Compared as DAY KEYS instead, so it becomes due on
   // the user's own day.
-  const dueDate = new Date(suggested);
+  const dueDate = localDateFromDayKey(suggested);
   if (isTestingSnoozed(await NotificationPreferencesRepository.getPreferences())) return { due: false, dueDate };
   return { due: isDayKeyDue(suggested), dueDate };
 }
@@ -95,14 +104,15 @@ export async function syncTestingReminder() {
     return { scheduled: false };
   }
 
-  const dueDate = new Date(suggested);
-  if (dueDate <= new Date()) {
-    // Already past the suggested date by the time this ran — nothing
-    // to schedule for a deadline already in the past, same reasoning
-    // doxyPepSync.js uses for its own overdue case.
+  // Compare day KEYS, not UTC instants: `new Date("YYYY-MM-DD")` is UTC
+  // midnight, which made a reminder overdue from 00:00 UTC (10:00 in Sydney,
+  // 19:00 the previous evening in New York) and scheduled it at the wrong
+  // hour too. localDayKey()/localDateFromDayKey() keep both on the user's day.
+  if (suggested <= localDayKey()) {
     await cancelNotification(NOTIFICATION_IDS.testingReminder);
     return { scheduled: false, overdue: true };
   }
+  const dueDate = localDateFromDayKey(suggested);
 
   // ADDED 29 Sep 2026 (Phase 3 / A3) - device-silence, previously wired only for
   // medications.

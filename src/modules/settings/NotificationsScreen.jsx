@@ -10,6 +10,8 @@ import { useEscapeToClose } from "../../components/useEscapeToClose";
 import { useLoadedMemo } from "../../calculations/loadedRepositoryState";
 import { useIsDesktopWidth } from "../../calculations/responsive";
 import { NotificationPreferencesRepository, DEFAULT_NOTIFICATION_PREFERENCES, isPaused } from "../../repositories/notificationPreferencesRepository";
+import { currentTimezoneOffsetMinutes } from "../../calculations/dateInputHelpers";
+import { formatOffsetInput } from "../../calculations/timezoneOverride";
 import { getDeferredInstallPrompt, onInstallPromptAvailable, triggerInstallPrompt } from "../../storage/installPromptService";
 import { MedicationPreferencesRepository, DEFAULT_MEDICATION_PREFERENCES } from "../../repositories/medicationPreferencesRepository";
 // ADDED 28 Sep 2026 (Phase 3) - banner-suppression preferences live in the
@@ -18,7 +20,7 @@ import { MedicationPreferencesRepository, DEFAULT_MEDICATION_PREFERENCES } from 
 import { AppPreferencesRepository, DEFAULT_APP_PREFERENCES } from "../../repositories/appPreferencesRepository";
 import { ACK_SCOPE, normaliseAcknowledgements } from "../../calculations/reminderSuppression";
 import { syncDoxyPepAlert } from "../../calculations/doxyPepSync";
-import { checkNotificationPermission, requestNotificationPermission, sendTestNotification, TEST_NOTIFICATION_DELAY_MS, checkExactAlarmPermission, requestExactAlarmPermission, getNotificationPlatform, isIOS, isStandalone, checkNativeBridgeHealth } from "../../storage/notificationService";
+import { checkNotificationPermission, requestNotificationPermission, sendTestNotification, TEST_NOTIFICATION_DELAY_MS, checkExactAlarmPermission, requestExactAlarmPermission, getNotificationPlatform, isIOS, isStandalone, checkNativeBridgeHealth, cancelAllShosNotifications } from "../../storage/notificationService";
 import { syncMedicationReminders } from "../../calculations/medicationReminderSync";
 import { syncTestingReminder } from "../../calculations/testingReminderSync";
 import { syncRefillReminder } from "../../calculations/refillReminderSync";
@@ -396,7 +398,14 @@ export function NotificationsScreen({ onClose }) {
     syncVaccinationReminders();
   };
 
-  const toggleMaster = async () => { await NotificationPreferencesRepository.update({ masterEnabled: !notifPrefs.masterEnabled }); resyncAll(); refresh(); };
+  const toggleMaster = async () => {
+    const next = !notifPrefs.masterEnabled;
+    await NotificationPreferencesRepository.update({ masterEnabled: next });
+    // A pending snooze makes its sync return early, so resync alone cannot
+    // revoke an alarm armed before the switch went off.
+    if (!next) await cancelAllShosNotifications();
+    resyncAll(); refresh();
+  };
 
   // ADDED 3 Sep 2026 — real ask: quiet hours + vacation pause.
   const setQuietHours = async (changes) => { await NotificationPreferencesRepository.update(changes); resyncAll(); refresh(); };
@@ -405,6 +414,7 @@ export function NotificationsScreen({ onClose }) {
     const until = new Date();
     until.setDate(until.getDate() + days);
     await NotificationPreferencesRepository.update({ pausedUntil: until.toISOString() });
+    await cancelAllShosNotifications();
     resyncAll();
     refresh();
   };
@@ -543,6 +553,14 @@ export function NotificationsScreen({ onClose }) {
             any real reminder fires, regardless of type. */}
         <NotificationToggleRow darkMode={darkMode} label={t("notifications.allNotifications", "All notifications")} enabled={notifPrefs.masterEnabled} onToggle={toggleMaster}
           description="Turns every reminder type below on or off at once. Each toggle keeps its own setting for when this is back on. All reminders are on by default." />
+
+        {/* Read-only clock information. The app uses the device clock automatically;
+            an individual dose log or encounter can override its own offset if it
+            was recorded abroad or imported from a source with a bad offset. */}
+        <div style={{ fontSize: 11, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary, marginBottom: 12, lineHeight: 1.5 }}>
+          Device time zone: {Intl.DateTimeFormat().resolvedOptions().timeZone || "local"} ({formatOffsetInput(currentTimezoneOffsetMinutes())}).
+          New records capture this automatically. Edit a dose log or encounter to change it for that one record.
+        </div>
 
         {/* ADDED 3 Sep 2026 — real ask: "pause all reminders" vacation
             mode — a dated, self-expiring pause, distinct from the

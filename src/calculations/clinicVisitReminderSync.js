@@ -93,7 +93,14 @@ export async function syncClinicVisitReminders() {
   const prefs = await NotificationPreferencesRepository.getPreferences();
   // Both slots own their notification ids until the snooze alarm fires; a
   // later sync must not cancel or overwrite them.
-  if (isClinicVisitSnoozed(prefs)) return { scheduled: false, snoozed: true };
+  if (isClinicVisitSnoozed(prefs)) {
+    // The snooze owns both ids until it fires, but a user who switches a slot
+    // OFF during that window must not still get it. Only cancel the ones that
+    // were explicitly disabled; leave enabled snoozes alone.
+    if (!prefs.clinicVisitReminderAEnabled) await cancelNotification(NOTIFICATION_IDS.clinicVisitReminderA);
+    if (!prefs.clinicVisitReminderBEnabled) await cancelNotification(NOTIFICATION_IDS.clinicVisitReminderB);
+    return { scheduled: false, snoozed: true };
+  }
   const visit = await getSoonestBookedVisit();
 
   // ADDED 29 Sep 2026 (Phase 3 / A3) - device-silence, previously wired only for

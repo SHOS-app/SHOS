@@ -83,6 +83,10 @@ export const DEFAULT_NOTIFICATION_PREFERENCES = {
   // clinic-visit above. See vaccinationReminderSync.js.
   vaccinationReminderEnabled: true,
   vaccinationSnoozedUntil: null,
+  // DoxyPEP has a fixed notification id too. Without a persisted snooze fact,
+  // the next sync (Home mount, encounter save, 60s poll) rescheduled id 9001
+  // at the real deadline and overwrote the "remind in 30 min" alarm.
+  doxyPepSnoozedUntil: null,
 };
 
 // ADDED 3 Sep 2026 — real ask: quiet hours. Real, correct handling of
@@ -137,6 +141,10 @@ export function isClinicVisitSnoozed(prefs) {
 
 export function isVaccinationSnoozed(prefs) {
   return !!prefs.vaccinationSnoozedUntil && new Date() < new Date(prefs.vaccinationSnoozedUntil);
+}
+
+export function isDoxyPepSnoozed(prefs) {
+  return !!prefs.doxyPepSnoozedUntil && new Date() < new Date(prefs.doxyPepSnoozedUntil);
 }
 
 // ADDED 3 Sep 2026 — real ask: master switch checked before any

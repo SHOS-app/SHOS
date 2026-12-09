@@ -203,7 +203,11 @@ export const EXPORT_GROUPS = [
 // generated checklist, not a dated record).
 const DATE_FIELD_BY_KEY = {
   contacts: "createdAt",
-  medications: "createdAt",
+  // NO medications entry on purpose. DEFAULT_MEDICATION has no createdAt
+  // (verified in medicationRepository.js), and withinDateRange() rejects a
+  // record whose field is falsy — so a date-filtered selective export used
+  // to silently drop EVERY medication. A medication is long-lived reference
+  // data, not a dated event; include them all rather than lose them.
   logs: "date",
   encounters: "date",
   tests: "date",
@@ -218,12 +222,25 @@ const DATE_FIELD_BY_KEY = {
   vaginalHealth: "date",
 };
 
-function withinDateRange(records, field, dateRange) {
+// A few `createdAt` values are genuine observed instants (real ISO UTC);
+// every other stored date uses the fake-UTC convention where the first ten
+// characters ARE the user's local day. Slicing a real UTC instant therefore
+// shifts the selected day by up to one for anyone outside UTC.
+const REAL_UTC_DATE_KEYS = new Set(["contacts", "episodes"]);
+
+function dayKeyForFilter(value, realUtc) {
+  if (!realUtc) return String(value).slice(0, 10);
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return String(value).slice(0, 10);
+  return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, "0")}-${String(parsed.getDate()).padStart(2, "0")}`;
+}
+
+function withinDateRange(records, field, dateRange, realUtc = false) {
   if (!dateRange || (!dateRange.from && !dateRange.to)) return records;
   return records.filter((r) => {
     const value = r[field];
     if (!value) return false;
-    const day = String(value).slice(0, 10);
+    const day = dayKeyForFilter(value, realUtc);
     if (dateRange.from && day < dateRange.from) return false;
     if (dateRange.to && day > dateRange.to) return false;
     return true;
@@ -364,7 +381,9 @@ export async function buildBackup(includeKeys = null, dateRange = null, { redact
   if (hasDateRange) {
     data = Object.fromEntries(Object.entries(data).map(([k, v]) => {
       const field = DATE_FIELD_BY_KEY[k];
-      return field && Array.isArray(v) ? [k, withinDateRange(v, field, dateRange)] : [k, v];
+      return field && Array.isArray(v)
+        ? [k, withinDateRange(v, field, dateRange, REAL_UTC_DATE_KEYS.has(k))]
+        : [k, v];
     }));
   }
   return {

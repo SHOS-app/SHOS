@@ -16,7 +16,7 @@ import { MedicationRepository } from "../repositories/medicationRepository";
 import { LogRepository } from "../repositories/logRepository";
 import { getDoxyPepStatus, findDoxyPepMedication } from "./doxyPepCalculations";
 import { scheduleNotification, cancelNotification, registerNotificationActionTypes, NOTIFICATION_IDS, DOXYPEP_ACTION_TYPE_ID, moduleSmallIconName } from "../storage/notificationService";
-import { NotificationPreferencesRepository } from "../repositories/notificationPreferencesRepository";
+import { NotificationPreferencesRepository, isDoxyPepSnoozed } from "../repositories/notificationPreferencesRepository";
 import { ACCENTS } from "./designTokens";
 import { nowAsStoredDateTime, currentTimezoneOffsetMinutes } from "./dateInputHelpers";
 import { sendWidgetUpdate } from "./widgetBridgeUpdate";
@@ -29,7 +29,8 @@ import { getWidgetBridge } from "./widgetBridge";
 // unconditionally either way, since turning off the notification was
 // never a request to hide the in-app warning too.
 export async function syncDoxyPepAlert() {
-  const notifsEnabled = (await NotificationPreferencesRepository.getPreferences()).doxyPepAlertEnabled;
+  const notifPrefs = await NotificationPreferencesRepository.getPreferences();
+  const notifsEnabled = notifPrefs.doxyPepAlertEnabled;
   const doxyMed = findDoxyPepMedication(await MedicationRepository.getAll());
   // No DoxyPEP medication set up at all — nothing to track, and
   // nothing should be left scheduled from a stale earlier state.
@@ -69,6 +70,10 @@ export async function syncDoxyPepAlert() {
     await cancelNotification(NOTIFICATION_IDS.doxyPepAlert);
     return status;
   }
+
+  // Leave a snoozed alarm alone: the next sync must not replace id 9001 with
+  // the real deadline. The flag expires on its own after 30 minutes.
+  if (isDoxyPepSnoozed(notifPrefs)) return { ...status, snoozed: true };
 
   // ADDED — real ask: real Take dose/Remind in 30 action buttons,
   // same pattern as Medication's own dose reminders (see
@@ -253,11 +258,14 @@ export async function handleTakeDoxyDose() {
   const doxyMed = findDoxyPepMedication(await MedicationRepository.getAll());
   if (!doxyMed) return { medications: [] };
   await LogRepository.create({ medicationId: doxyMed.id, type: "dose", delta: -doxyMed.unitsPerDose, date: nowAsStoredDateTime(), tzOffsetMinutes: currentTimezoneOffsetMinutes() });
+  await NotificationPreferencesRepository.update({ doxyPepSnoozedUntil: null });
   syncDoxyPepAlert();
   return { medications: [doxyMed.name] };
 }
 
-export function handleSnoozeDoxy() {
+export async function handleSnoozeDoxy() {
+  const until = new Date(Date.now() + 30 * 60000).toISOString();
+  await NotificationPreferencesRepository.update({ doxyPepSnoozedUntil: until });
   scheduleNotification({
     id: NOTIFICATION_IDS.doxyPepAlert,
     title: "DoxyPEP dose due",
