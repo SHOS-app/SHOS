@@ -1267,7 +1267,7 @@ function HomeScreen({ onQuickAdd, onOpenSettings, onOpenSearch, onNavigateToReco
           <Syringe size={18} color={doxyStatus.overdue ? actionRedColor : medsBlue} style={{ marginTop: 1 }} />
           <div style={{ flex: 1 }}>
             <div style={{ fontSize: TYPE.control.fontSize, fontWeight: 700, color: doxyStatus.overdue ? actionRedColor : (darkMode ? DARK.textPrimary : NEUTRAL.textPrimary) }}>
-              {doxyStatus.overdue ? "DoxyPEP dose overdue" : "DoxyPEP dose due soon"}
+              {doxyStatus.overdue ? "DoxyPEP window passed" : "DoxyPEP window closing"}
             </div>
             <div style={{ fontSize: 12, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary, marginTop: 1 }}>
               {doxyStatus.overdue
@@ -1636,7 +1636,7 @@ function HomeScreen({ onQuickAdd, onOpenSettings, onOpenSearch, onNavigateToReco
             Medication module's lockout rule. A locked/nothing-due button is
             ghosted but still tappable so it can explain itself. */}
         {doxyMed && (
-          <QuickAddButton icon={Syringe} label="Take DoxyPEP now" color={medsBlue} onClick={() => logMedicationDose(doxyMed)} size="compact" muted={doxyLocked} />
+          <QuickAddButton icon={Syringe} label="Log a DoxyPEP dose" color={medsBlue} onClick={() => logMedicationDose(doxyMed)} size="compact" muted={doxyLocked} />
         )}
         {prepMed && (
           <QuickAddButton icon={Pill} label="Take PrEP now" color={medsBlue} onClick={() => logMedicationDose(prepMed)} size="compact" muted={prepLocked} />

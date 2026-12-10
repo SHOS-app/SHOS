@@ -133,3 +133,19 @@ export/import round trip.
   After a successful export a short `role="status"` notice repeats that warning
   and clears itself after 9 seconds. There is no confirmation dialog and no
   extra step to export.
+
+## Clinical wording and update check (9 Dec, option 2)
+
+- DoxyPEP copy now says "Always take as agreed with your medical team/doctor"
+  instead of telling the user to take a dose; the notification title is
+  "DoxyPEP timing check", the Home banner says "window passed/closing", and the
+  quick-add is "Log a DoxyPEP dose". The BASHH first-qualifying-activity
+  calculation, lockout and dose-logging behaviour are unchanged.
+- Retest notification says "Around 3 months since your last negative test —
+  discuss retest timing with your clinic." The 90-day interval is unchanged.
+- Repeated per-banner disclaimers were deliberately not added; the single
+  "not a medical device / not a diagnostic tool" line on the landing page is
+  the general statement.
+- The native update check now matches the "build from commit" phrase in the
+  release body instead of the old "Automated debug build" text, so it can see
+  the current `secure` release. Tests cover both old and new wording.

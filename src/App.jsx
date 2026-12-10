@@ -772,7 +772,7 @@ const ONBOARDING_SLIDES = [
   // them on from this slide. The app asks for permission when a reminder is
   // first set up, but saying so here avoids a user waiting for a prompt that
   // only appears later (and gives them an explicit Settings route).
-  { title: "DoxyPEP & reminders", body: "If it's relevant to you, SHOS can track the 72-hour DoxyPEP window after a qualifying activity, and remind you about daily medication doses — both real notifications, not just in-app banners. You'll be asked to allow notifications when a reminder is first set up, or you can enable them any time in Settings → Notifications." },
+  { title: "DoxyPEP & reminders", body: "If it's relevant to you, SHOS can show general information about the 72-hour DoxyPEP window after an activity you record, and remind you about doses you have set up. Always follow what you have agreed with your medical team. You'll be asked to allow notifications when a reminder is first set up, or you can enable them any time in Settings → Notifications." },
   // FIXED 27 Sep 2026 — said "Settings → Design", but no screen by that name
   // has existed since the 16 Sep global-settings reorg: the row is
   // "Colour scheme". A new user's very first instructions sent them to a

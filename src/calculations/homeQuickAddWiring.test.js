@@ -28,8 +28,8 @@ describe("Home quick-add ordering and labels", () => {
     expect(at('label="New encounter"')).toBeLessThan(at('label="New session"'));
     expect(at('label="New session"')).toBeLessThan(at('label="New contact"'));
     expect(at('label="New contact"')).toBeLessThan(at('tr("home.medications", "Medications")'));
-    expect(at('tr("home.medications", "Medications")')).toBeLessThan(at('label="Take DoxyPEP now"'));
-    expect(at('label="Take DoxyPEP now"')).toBeLessThan(at('label="Take PrEP now"'));
+    expect(at('tr("home.medications", "Medications")')).toBeLessThan(at('<QuickAddButton icon={Syringe} label="Log a DoxyPEP dose"'));
+    expect(at('<QuickAddButton icon={Syringe} label="Log a DoxyPEP dose"')).toBeLessThan(at('label="Take PrEP now"'));
     expect(at('label="Take PrEP now"')).toBeLessThan(at('label="Log all due routine meds"'));
     expect(at('label="Log all due routine meds"')).toBeLessThan(at('tr("home.healthcare", "Healthcare")'));
   });

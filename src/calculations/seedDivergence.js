@@ -88,6 +88,10 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "gender": "",
       "piercings": "",
       "tattoos": "",
+      "ethnicity": "",
+      "build": "",
+      "height": "",
+      "weight": "",
       "hivStatus": null,
       "hivStatusInformedDate": "",
       "age": 31,
@@ -167,6 +171,10 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "gender": "",
       "piercings": "",
       "tattoos": "",
+      "ethnicity": "",
+      "build": "",
+      "height": "",
+      "weight": "",
       "hivStatus": null,
       "hivStatusInformedDate": "",
       "age": 32,
@@ -248,6 +256,10 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "gender": "",
       "piercings": "",
       "tattoos": "",
+      "ethnicity": "",
+      "build": "",
+      "height": "",
+      "weight": "",
       "hivStatus": null,
       "hivStatusInformedDate": "",
       "age": 29,
@@ -329,6 +341,10 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "gender": "",
       "piercings": "",
       "tattoos": "",
+      "ethnicity": "",
+      "build": "",
+      "height": "",
+      "weight": "",
       "hivStatus": null,
       "hivStatusInformedDate": "",
       "age": null,
@@ -404,6 +420,10 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "gender": "Male",
       "piercings": "",
       "tattoos": "",
+      "ethnicity": "",
+      "build": "",
+      "height": "",
+      "weight": "",
       "hivStatus": null,
       "hivStatusInformedDate": "",
       "age": 34,
@@ -483,7 +503,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "markedComplete": false,
       "favourited": false,
       "id": "contact_005",
-      "createdAt": "2026-10-06T08:00:00.000Z",
+      "createdAt": "2026-10-30T09:00:00.000Z",
       "isArchived": false
     },
     {
@@ -494,6 +514,10 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "gender": "Trans-female",
       "piercings": "",
       "tattoos": "",
+      "ethnicity": "",
+      "build": "",
+      "height": "",
+      "weight": "",
       "hivStatus": null,
       "hivStatusInformedDate": "",
       "age": 29,
@@ -577,7 +601,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "markedComplete": false,
       "favourited": false,
       "id": "contact_006",
-      "createdAt": "2026-10-22T08:00:00.000Z",
+      "createdAt": "2026-11-15T09:00:00.000Z",
       "isArchived": false
     },
     {
@@ -588,6 +612,10 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "gender": "Female",
       "piercings": "",
       "tattoos": "",
+      "ethnicity": "",
+      "build": "",
+      "height": "",
+      "weight": "",
       "hivStatus": null,
       "hivStatusInformedDate": "",
       "age": 26,
@@ -667,7 +695,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "markedComplete": false,
       "favourited": false,
       "id": "contact_007",
-      "createdAt": "2026-11-06T09:00:00.000Z",
+      "createdAt": "2026-11-30T09:00:00.000Z",
       "isArchived": false
     },
     {
@@ -678,6 +706,10 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "gender": "Female",
       "piercings": "",
       "tattoos": "",
+      "ethnicity": "",
+      "build": "",
+      "height": "",
+      "weight": "",
       "hivStatus": null,
       "hivStatusInformedDate": "",
       "age": 31,
@@ -769,7 +801,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "markedComplete": false,
       "favourited": false,
       "id": "contact_008",
-      "createdAt": "2026-07-26T08:00:00.000Z",
+      "createdAt": "2026-08-20T08:00:00.000Z",
       "isArchived": false
     },
     {
@@ -780,6 +812,10 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "gender": "Non-binary",
       "piercings": "",
       "tattoos": "",
+      "ethnicity": "",
+      "build": "",
+      "height": "",
+      "weight": "",
       "hivStatus": null,
       "hivStatusInformedDate": "",
       "age": 24,
@@ -884,7 +920,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "markedComplete": false,
       "favourited": false,
       "id": "contact_009",
-      "createdAt": "2026-11-09T09:00:00.000Z",
+      "createdAt": "2026-12-03T09:00:00.000Z",
       "isArchived": false
     },
     {
@@ -895,6 +931,10 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "gender": "",
       "piercings": "",
       "tattoos": "",
+      "ethnicity": "",
+      "build": "",
+      "height": "",
+      "weight": "",
       "hivStatus": null,
       "hivStatusInformedDate": "",
       "age": 30,
@@ -976,7 +1016,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "markedComplete": false,
       "favourited": false,
       "id": "contact_010",
-      "createdAt": "2026-11-12T09:00:00.000Z",
+      "createdAt": "2026-12-06T09:00:00.000Z",
       "isArchived": false
     },
     {
@@ -987,6 +1027,10 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "gender": "Trans-male",
       "piercings": "",
       "tattoos": "",
+      "ethnicity": "",
+      "build": "",
+      "height": "",
+      "weight": "",
       "hivStatus": null,
       "hivStatusInformedDate": "",
       "age": 38,
@@ -1078,7 +1122,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "markedComplete": false,
       "favourited": false,
       "id": "contact_011",
-      "createdAt": "2026-09-06T08:00:00.000Z",
+      "createdAt": "2026-10-01T08:00:00.000Z",
       "isArchived": false
     },
     {
@@ -1089,6 +1133,10 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "gender": "Male",
       "piercings": "",
       "tattoos": "",
+      "ethnicity": "",
+      "build": "",
+      "height": "",
+      "weight": "",
       "hivStatus": null,
       "hivStatusInformedDate": "",
       "age": 45,
@@ -1187,7 +1235,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "markedComplete": false,
       "favourited": false,
       "id": "contact_012",
-      "createdAt": "2026-04-29T08:00:00.000Z",
+      "createdAt": "2026-05-24T08:00:00.000Z",
       "isArchived": false
     },
     {
@@ -1198,6 +1246,10 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "gender": "Non-binary",
       "piercings": "",
       "tattoos": "",
+      "ethnicity": "",
+      "build": "",
+      "height": "",
+      "weight": "",
       "hivStatus": null,
       "hivStatusInformedDate": "",
       "age": 27,
@@ -1264,7 +1316,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "markedComplete": false,
       "favourited": true,
       "id": "contact_013",
-      "createdAt": "2026-10-31T09:00:00.000Z",
+      "createdAt": "2026-11-24T09:00:00.000Z",
       "isArchived": false
     },
     {
@@ -1275,6 +1327,10 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "gender": "",
       "piercings": "",
       "tattoos": "",
+      "ethnicity": "",
+      "build": "",
+      "height": "",
+      "weight": "",
       "hivStatus": null,
       "hivStatusInformedDate": "",
       "age": null,
@@ -1339,7 +1395,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "markedComplete": true,
       "favourited": false,
       "id": "contact_014",
-      "createdAt": "2026-11-13T09:00:00.000Z",
+      "createdAt": "2026-12-07T09:00:00.000Z",
       "isArchived": false
     },
     {
@@ -1350,6 +1406,10 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "gender": "Male",
       "piercings": "",
       "tattoos": "",
+      "ethnicity": "",
+      "build": "",
+      "height": "",
+      "weight": "",
       "hivStatus": null,
       "hivStatusInformedDate": "",
       "age": null,
@@ -1414,7 +1474,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "markedComplete": false,
       "favourited": false,
       "id": "contact_015",
-      "createdAt": "2026-01-19T09:00:00.000Z",
+      "createdAt": "2026-02-12T09:00:00.000Z",
       "isArchived": true
     },
     {
@@ -1425,6 +1485,10 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "gender": "Female",
       "piercings": "",
       "tattoos": "",
+      "ethnicity": "",
+      "build": "",
+      "height": "",
+      "weight": "",
       "hivStatus": null,
       "hivStatusInformedDate": "",
       "age": 33,
@@ -1495,7 +1559,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "markedComplete": false,
       "favourited": false,
       "id": "contact_016",
-      "createdAt": "2026-10-01T08:00:00.000Z",
+      "createdAt": "2026-10-25T09:00:00.000Z",
       "isArchived": false
     }
   ],
@@ -1511,6 +1575,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
         "seed_contact_9001"
       ],
       "locationId": "",
+      "temporaryLocation": "",
       "myPosition": [],
       "kinksInvolved": [],
       "myRole": "Switch",
@@ -1525,7 +1590,10 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "notes": "Second time meeting up.",
       "enjoymentRating": 85,
       "symptomsNoted": [],
+      "protectionFailure": [],
+      "aftercare": [],
       "sessionId": "",
+      "sessionNote": "",
       "loadsCount": 0,
       "fistCount": 0,
       "activityDetails": [],
@@ -1545,6 +1613,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
         "seed_contact_9003"
       ],
       "locationId": "",
+      "temporaryLocation": "",
       "myPosition": [],
       "kinksInvolved": [],
       "myRole": "Dom, Switch",
@@ -1559,7 +1628,10 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "notes": "",
       "enjoymentRating": 70,
       "symptomsNoted": [],
+      "protectionFailure": [],
+      "aftercare": [],
       "sessionId": "",
+      "sessionNote": "",
       "loadsCount": 0,
       "fistCount": 0,
       "activityDetails": [],
@@ -1570,7 +1642,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
     {
       "isDemo": true,
       "title": "F. Mercury — his place",
-      "date": "2026-11-01T22:30:00.000Z",
+      "date": "2026-11-25T22:30:00.000Z",
       "dateEnd": "",
       "isDateTime": true,
       "encounterType": "Hookup",
@@ -1578,6 +1650,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
         "seed_contact_9005"
       ],
       "locationId": "",
+      "temporaryLocation": "",
       "myPosition": [
         "Oral - giving",
         "Anal - receiving"
@@ -1595,18 +1668,21 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "notes": "",
       "enjoymentRating": 90,
       "symptomsNoted": [],
+      "protectionFailure": [],
+      "aftercare": [],
       "sessionId": "",
+      "sessionNote": "",
       "loadsCount": 0,
       "fistCount": 0,
       "activityDetails": [],
       "id": "encounter_003",
-      "createdAt": "2026-11-01T23:00:00.000Z",
+      "createdAt": "2026-11-25T23:00:00.000Z",
       "isArchived": false
     },
     {
       "isDemo": true,
       "title": "Sylvie — drinks then hers",
-      "date": "2026-11-09T21:00:00.000Z",
+      "date": "2026-12-03T21:00:00.000Z",
       "dateEnd": "",
       "isDateTime": true,
       "encounterType": "Date/Chill",
@@ -1614,6 +1690,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
         "seed_contact_9006"
       ],
       "locationId": "",
+      "temporaryLocation": "",
       "myPosition": [],
       "kinksInvolved": [],
       "myRole": "Switch",
@@ -1630,18 +1707,21 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "notes": "",
       "enjoymentRating": 80,
       "symptomsNoted": [],
+      "protectionFailure": [],
+      "aftercare": [],
       "sessionId": "",
+      "sessionNote": "",
       "loadsCount": 0,
       "fistCount": 0,
       "activityDetails": [],
       "id": "encounter_004",
-      "createdAt": "2026-11-09T22:00:00.000Z",
+      "createdAt": "2026-12-03T22:00:00.000Z",
       "isArchived": false
     },
     {
       "isDemo": true,
       "title": "Grace — first date",
-      "date": "2026-11-13T19:00:00.000Z",
+      "date": "2026-12-07T19:00:00.000Z",
       "dateEnd": "",
       "isDateTime": true,
       "encounterType": "Date/Chill",
@@ -1649,6 +1729,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
         "seed_contact_9007"
       ],
       "locationId": "",
+      "temporaryLocation": "",
       "myPosition": [],
       "kinksInvolved": [],
       "myRole": "",
@@ -1663,18 +1744,21 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "notes": "Good first date, meeting again next week.",
       "enjoymentRating": 75,
       "symptomsNoted": [],
+      "protectionFailure": [],
+      "aftercare": [],
       "sessionId": "",
+      "sessionNote": "",
       "loadsCount": 0,
       "fistCount": 0,
       "activityDetails": [],
       "id": "encounter_005",
-      "createdAt": "2026-11-13T21:00:00.000Z",
+      "createdAt": "2026-12-07T21:00:00.000Z",
       "isArchived": false
     },
     {
       "isDemo": true,
       "title": "Morgan — first date",
-      "date": "2026-07-27T18:30:00.000Z",
+      "date": "2026-08-21T18:30:00.000Z",
       "dateEnd": "",
       "isDateTime": true,
       "encounterType": "Date/Chill",
@@ -1682,6 +1766,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
         "seed_contact_9008"
       ],
       "locationId": "",
+      "temporaryLocation": "",
       "myPosition": [],
       "kinksInvolved": [],
       "myRole": "Switch",
@@ -1698,18 +1783,21 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "notes": "Really clicked — seeing her again.",
       "enjoymentRating": 88,
       "symptomsNoted": [],
+      "protectionFailure": [],
+      "aftercare": [],
       "sessionId": "",
+      "sessionNote": "",
       "loadsCount": 0,
       "fistCount": 0,
       "activityDetails": [],
       "id": "encounter_006",
-      "createdAt": "2026-07-27T21:00:00.000Z",
+      "createdAt": "2026-08-21T21:00:00.000Z",
       "isArchived": false
     },
     {
       "isDemo": true,
       "title": "Morgan — hers, exclusive now",
-      "date": "2026-08-11T19:00:00.000Z",
+      "date": "2026-09-05T19:00:00.000Z",
       "dateEnd": "",
       "isDateTime": true,
       "encounterType": "Date/Chill",
@@ -1717,6 +1805,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
         "seed_contact_9008"
       ],
       "locationId": "",
+      "temporaryLocation": "",
       "myPosition": [],
       "kinksInvolved": [],
       "myRole": "Switch",
@@ -1731,18 +1820,21 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "notes": "Decided to be exclusive — stopping the pill, not using condoms going forward.",
       "enjoymentRating": 92,
       "symptomsNoted": [],
+      "protectionFailure": [],
+      "aftercare": [],
       "sessionId": "",
+      "sessionNote": "",
       "loadsCount": 0,
       "fistCount": 0,
       "activityDetails": [],
       "id": "encounter_007",
-      "createdAt": "2026-08-11T21:30:00.000Z",
+      "createdAt": "2026-09-05T21:30:00.000Z",
       "isArchived": false
     },
     {
       "isDemo": true,
       "title": "Morgan — weekend away",
-      "date": "2026-08-25T17:00:00.000Z",
+      "date": "2026-09-19T17:00:00.000Z",
       "dateEnd": "",
       "isDateTime": true,
       "encounterType": "Date/Chill",
@@ -1750,6 +1842,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
         "seed_contact_9008"
       ],
       "locationId": "",
+      "temporaryLocation": "",
       "myPosition": [],
       "kinksInvolved": [],
       "myRole": "Switch",
@@ -1764,18 +1857,21 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "notes": "",
       "enjoymentRating": 95,
       "symptomsNoted": [],
+      "protectionFailure": [],
+      "aftercare": [],
       "sessionId": "",
+      "sessionNote": "",
       "loadsCount": 0,
       "fistCount": 0,
       "activityDetails": [],
       "id": "encounter_008",
-      "createdAt": "2026-08-25T22:00:00.000Z",
+      "createdAt": "2026-09-19T22:00:00.000Z",
       "isArchived": false
     },
     {
       "isDemo": true,
       "title": "Morgan — hers",
-      "date": "2026-10-13T19:00:00.000Z",
+      "date": "2026-11-06T20:00:00.000Z",
       "dateEnd": "",
       "isDateTime": true,
       "encounterType": "Date/Chill",
@@ -1783,6 +1879,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
         "seed_contact_9008"
       ],
       "locationId": "",
+      "temporaryLocation": "",
       "myPosition": [],
       "kinksInvolved": [],
       "myRole": "Switch",
@@ -1797,18 +1894,21 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "notes": "First time together again since the miscarriage — took it slow.",
       "enjoymentRating": 80,
       "symptomsNoted": [],
+      "protectionFailure": [],
+      "aftercare": [],
       "sessionId": "",
+      "sessionNote": "",
       "loadsCount": 0,
       "fistCount": 0,
       "activityDetails": [],
       "id": "encounter_009",
-      "createdAt": "2026-10-13T21:00:00.000Z",
+      "createdAt": "2026-11-06T22:00:00.000Z",
       "isArchived": false
     },
     {
       "isDemo": true,
       "title": "Morgan — mine",
-      "date": "2026-11-04T20:30:00.000Z",
+      "date": "2026-11-28T20:30:00.000Z",
       "dateEnd": "",
       "isDateTime": true,
       "encounterType": "Date/Chill",
@@ -1816,6 +1916,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
         "seed_contact_9008"
       ],
       "locationId": "",
+      "temporaryLocation": "",
       "myPosition": [],
       "kinksInvolved": [],
       "myRole": "Switch",
@@ -1830,18 +1931,21 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "notes": "",
       "enjoymentRating": 90,
       "symptomsNoted": [],
+      "protectionFailure": [],
+      "aftercare": [],
       "sessionId": "",
+      "sessionNote": "",
       "loadsCount": 0,
       "fistCount": 0,
       "activityDetails": [],
       "id": "encounter_010",
-      "createdAt": "2026-11-04T22:00:00.000Z",
+      "createdAt": "2026-11-28T22:00:00.000Z",
       "isArchived": false
     },
     {
       "isDemo": true,
       "title": "Jordan — his place",
-      "date": "2026-09-06T20:00:00.000Z",
+      "date": "2026-10-01T20:00:00.000Z",
       "dateEnd": "",
       "isDateTime": true,
       "encounterType": "Hookup",
@@ -1849,6 +1953,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
         "seed_contact_9002"
       ],
       "locationId": "",
+      "temporaryLocation": "",
       "myPosition": [
         "Anal - giving"
       ],
@@ -1867,18 +1972,21 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "notes": "",
       "enjoymentRating": 85,
       "symptomsNoted": [],
+      "protectionFailure": [],
+      "aftercare": [],
       "sessionId": "",
+      "sessionNote": "",
       "loadsCount": 0,
       "fistCount": 0,
       "activityDetails": [],
       "id": "encounter_011",
-      "createdAt": "2026-09-06T22:00:00.000Z",
+      "createdAt": "2026-10-01T22:00:00.000Z",
       "isArchived": false
     },
     {
       "isDemo": true,
       "title": "Sauna trip",
-      "date": "2026-10-01T15:00:00.000Z",
+      "date": "2026-10-25T16:00:00.000Z",
       "dateEnd": "",
       "isDateTime": true,
       "encounterType": "Sauna",
@@ -1886,6 +1994,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
         "seed_contact_9003"
       ],
       "locationId": "",
+      "temporaryLocation": "",
       "myPosition": [],
       "kinksInvolved": [],
       "myRole": "Switch",
@@ -1902,18 +2011,21 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "notes": "",
       "enjoymentRating": 72,
       "symptomsNoted": [],
+      "protectionFailure": [],
+      "aftercare": [],
       "sessionId": "",
+      "sessionNote": "",
       "loadsCount": 0,
       "fistCount": 0,
       "activityDetails": [],
       "id": "encounter_012",
-      "createdAt": "2026-10-01T17:00:00.000Z",
+      "createdAt": "2026-10-25T18:00:00.000Z",
       "isArchived": false
     },
     {
       "isDemo": true,
       "title": "Priya — birthday drinks then mine",
-      "date": "2026-11-10T22:00:00.000Z",
+      "date": "2026-12-04T22:00:00.000Z",
       "dateEnd": "",
       "isDateTime": true,
       "encounterType": "Hookup",
@@ -1921,6 +2033,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
         "seed_contact_9009"
       ],
       "locationId": "",
+      "temporaryLocation": "",
       "myPosition": [],
       "kinksInvolved": [
         {
@@ -1946,18 +2059,21 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "notes": "",
       "enjoymentRating": 88,
       "symptomsNoted": [],
+      "protectionFailure": [],
+      "aftercare": [],
       "sessionId": "",
+      "sessionNote": "",
       "loadsCount": 0,
       "fistCount": 0,
       "activityDetails": [],
       "id": "encounter_013",
-      "createdAt": "2026-11-10T23:30:00.000Z",
+      "createdAt": "2026-12-04T23:30:00.000Z",
       "isArchived": false
     },
     {
       "isDemo": true,
       "title": "Devon — app hookup, his place",
-      "date": "2026-09-11T19:00:00.000Z",
+      "date": "2026-10-06T19:00:00.000Z",
       "dateEnd": "",
       "isDateTime": true,
       "encounterType": "Hookup",
@@ -1965,6 +2081,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
         "seed_contact_9011"
       ],
       "locationId": "",
+      "temporaryLocation": "",
       "myPosition": [],
       "kinksInvolved": [],
       "myRole": "",
@@ -1979,18 +2096,21 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "notes": "",
       "enjoymentRating": 78,
       "symptomsNoted": [],
+      "protectionFailure": [],
+      "aftercare": [],
       "sessionId": "",
+      "sessionNote": "",
       "loadsCount": 0,
       "fistCount": 0,
       "activityDetails": [],
       "id": "encounter_014",
-      "createdAt": "2026-09-11T21:00:00.000Z",
+      "createdAt": "2026-10-06T21:00:00.000Z",
       "isArchived": false
     },
     {
       "isDemo": true,
       "title": "Kai — his flat",
-      "date": "2026-05-04T20:00:00.000Z",
+      "date": "2026-05-29T20:00:00.000Z",
       "dateEnd": "",
       "isDateTime": true,
       "encounterType": "Hookup",
@@ -1998,6 +2118,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
         "seed_contact_9012"
       ],
       "locationId": "",
+      "temporaryLocation": "",
       "myPosition": [
         "Anal - receiving"
       ],
@@ -2021,18 +2142,21 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "notes": "Not really my thing, won't repeat.",
       "enjoymentRating": 60,
       "symptomsNoted": [],
+      "protectionFailure": [],
+      "aftercare": [],
       "sessionId": "",
+      "sessionNote": "",
       "loadsCount": 0,
       "fistCount": 0,
       "activityDetails": [],
       "id": "encounter_015",
-      "createdAt": "2026-05-04T22:00:00.000Z",
+      "createdAt": "2026-05-29T22:00:00.000Z",
       "isArchived": false
     },
     {
       "isDemo": true,
       "title": "Ash — mine, regular thing",
-      "date": "2026-11-05T20:00:00.000Z",
+      "date": "2026-11-29T20:00:00.000Z",
       "dateEnd": "",
       "isDateTime": true,
       "encounterType": "Date/Chill",
@@ -2040,6 +2164,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
         "seed_contact_9013"
       ],
       "locationId": "",
+      "temporaryLocation": "",
       "myPosition": [],
       "kinksInvolved": [],
       "myRole": "Switch",
@@ -2056,18 +2181,21 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "notes": "",
       "enjoymentRating": 93,
       "symptomsNoted": [],
+      "protectionFailure": [],
+      "aftercare": [],
       "sessionId": "",
+      "sessionNote": "",
       "loadsCount": 0,
       "fistCount": 0,
       "activityDetails": [],
       "id": "encounter_016",
-      "createdAt": "2026-11-05T22:30:00.000Z",
+      "createdAt": "2026-11-29T22:30:00.000Z",
       "isArchived": false
     },
     {
       "isDemo": true,
       "title": "Nat — coffee date",
-      "date": "2026-10-06T14:00:00.000Z",
+      "date": "2026-10-30T15:00:00.000Z",
       "dateEnd": "",
       "isDateTime": true,
       "encounterType": "Date/Chill",
@@ -2075,6 +2203,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
         "seed_contact_9016"
       ],
       "locationId": "",
+      "temporaryLocation": "",
       "myPosition": [],
       "kinksInvolved": [],
       "myRole": "",
@@ -2089,18 +2218,21 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "notes": "",
       "enjoymentRating": 65,
       "symptomsNoted": [],
+      "protectionFailure": [],
+      "aftercare": [],
       "sessionId": "",
+      "sessionNote": "",
       "loadsCount": 0,
       "fistCount": 0,
       "activityDetails": [],
       "id": "encounter_017",
-      "createdAt": "2026-10-06T16:00:00.000Z",
+      "createdAt": "2026-10-30T17:00:00.000Z",
       "isArchived": false
     },
     {
       "isDemo": true,
       "title": "Birthday party afters",
-      "date": "2026-10-26T23:00:00.000Z",
+      "date": "2026-11-19T23:00:00.000Z",
       "dateEnd": "",
       "isDateTime": true,
       "encounterType": "Group",
@@ -2110,6 +2242,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
         "seed_contact_9016"
       ],
       "locationId": "",
+      "temporaryLocation": "",
       "myPosition": [],
       "kinksInvolved": [
         {
@@ -2129,12 +2262,15 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "notes": "Ended up back at Ash's after the party.",
       "enjoymentRating": 82,
       "symptomsNoted": [],
+      "protectionFailure": [],
+      "aftercare": [],
       "sessionId": "",
+      "sessionNote": "",
       "loadsCount": 0,
       "fistCount": 0,
       "activityDetails": [],
       "id": "encounter_018",
-      "createdAt": "2026-10-26T23:45:00.000Z",
+      "createdAt": "2026-11-19T23:45:00.000Z",
       "isArchived": false
     }
   ],
@@ -2143,8 +2279,9 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "isDemo": true,
       "title": "Symptomatic screen — Gonorrhoea positive",
       "reason": "",
-      "date": "2026-11-06T10:00:00.000Z",
-      "resultDate": "2026-11-08T10:00:00.000Z",
+      "symptomsReported": "",
+      "date": "2026-11-30T10:00:00.000Z",
+      "resultDate": "2026-12-02T10:00:00.000Z",
       "setting": "clinicSymptomatic",
       "sampleType": [
         "Urine",
@@ -2163,7 +2300,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
         "result_001"
       ],
       "mostRecent": false,
-      "followUpActionedDate": "2026-11-07T10:00:00.000Z",
+      "followUpActionedDate": "2026-12-01T10:00:00.000Z",
       "chaseDates": [],
       "writtenPlan": "",
       "notes": "Discharge + discomfort a few days after an encounter. Positive for Gonorrhoea, negative for everything else screened.",
@@ -2186,8 +2323,9 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "isDemo": true,
       "title": "Test of cure — Gonorrhoea",
       "reason": "",
-      "date": "2026-11-13T10:00:00.000Z",
-      "resultDate": "2026-11-14T10:00:00.000Z",
+      "symptomsReported": "",
+      "date": "2026-12-07T10:00:00.000Z",
+      "resultDate": "2026-12-08T10:00:00.000Z",
       "setting": "clinicRoutine",
       "sampleType": [
         "Urine",
@@ -2224,8 +2362,9 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "isDemo": true,
       "title": "Routine PrEP monitoring screen",
       "reason": "",
-      "date": "2026-08-07T09:00:00.000Z",
-      "resultDate": "2026-08-10T09:00:00.000Z",
+      "symptomsReported": "",
+      "date": "2026-09-01T09:00:00.000Z",
+      "resultDate": "2026-09-04T09:00:00.000Z",
       "setting": "clinicRoutine",
       "sampleType": [
         "Blood",
@@ -2263,8 +2402,9 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "isDemo": true,
       "title": "Pre-relationship screen",
       "reason": "",
-      "date": "2026-07-25T09:00:00.000Z",
-      "resultDate": "2026-07-28T09:00:00.000Z",
+      "symptomsReported": "",
+      "date": "2026-08-19T09:00:00.000Z",
+      "resultDate": "2026-08-22T09:00:00.000Z",
       "setting": "clinicRoutine",
       "sampleType": [
         "Blood",
@@ -2302,7 +2442,8 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "isDemo": true,
       "title": "Home kit STI screen",
       "reason": "",
-      "date": "2026-11-12T10:00:00.000Z",
+      "symptomsReported": "",
+      "date": "2026-12-06T10:00:00.000Z",
       "resultDate": null,
       "setting": "home",
       "sampleType": [
@@ -2341,8 +2482,9 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "isDemo": true,
       "title": "Symptomatic screen — Chlamydia positive",
       "reason": "",
-      "date": "2026-05-03T09:00:00.000Z",
-      "resultDate": "2026-05-06T09:00:00.000Z",
+      "symptomsReported": "",
+      "date": "2026-05-28T09:00:00.000Z",
+      "resultDate": "2026-05-31T09:00:00.000Z",
       "setting": "clinicSymptomatic",
       "sampleType": [
         "Urine"
@@ -2383,8 +2525,9 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "isDemo": true,
       "title": "Routine annual screen",
       "reason": "",
-      "date": "2026-06-08T09:00:00.000Z",
-      "resultDate": "2026-06-13T09:00:00.000Z",
+      "symptomsReported": "",
+      "date": "2026-07-03T09:00:00.000Z",
+      "resultDate": "2026-07-08T09:00:00.000Z",
       "setting": "clinicRoutine",
       "sampleType": [
         "Blood",
@@ -2586,7 +2729,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
     {
       "isDemo": true,
       "title": "Treatment — Gonorrhoea",
-      "date": "2026-11-08T14:00:00.000Z",
+      "date": "2026-12-02T14:00:00.000Z",
       "location": "56 Dean Street",
       "locationId": "",
       "clinician": [
@@ -2629,7 +2772,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
     {
       "isDemo": true,
       "title": "Early pregnancy scan",
-      "date": "2026-09-06T13:00:00.000Z",
+      "date": "2026-10-01T13:00:00.000Z",
       "location": "Local hospital — antenatal unit",
       "locationId": "",
       "clinician": [
@@ -2659,7 +2802,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
     {
       "isDemo": true,
       "title": "Miscarriage aftercare",
-      "date": "2026-09-26T13:00:00.000Z",
+      "date": "2026-10-21T13:00:00.000Z",
       "location": "Local hospital — antenatal unit",
       "locationId": "",
       "clinician": [
@@ -2689,7 +2832,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
     {
       "isDemo": true,
       "title": "Treatment — Chlamydia",
-      "date": "2026-05-03T13:00:00.000Z",
+      "date": "2026-05-28T13:00:00.000Z",
       "location": "56 Dean Street",
       "locationId": "",
       "clinician": [
@@ -2699,7 +2842,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
         "Treatment"
       ],
       "isFutureAppointment": true,
-      "nextReviewDate": "2026-05-24T13:00:00.000Z",
+      "nextReviewDate": "2026-06-18T13:00:00.000Z",
       "followUpType": "Test of cure",
       "clinicalImpression": "",
       "clinicalNotes": "Confirmed Chlamydia on symptomatic screen. Doxycycline course given. TOC advised in 3 weeks.",
@@ -2721,7 +2864,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
     {
       "isDemo": true,
       "title": "Routine annual screen",
-      "date": "2026-06-08T13:00:00.000Z",
+      "date": "2026-07-03T13:00:00.000Z",
       "location": "56 Dean Street",
       "locationId": "",
       "clinician": [
@@ -2766,7 +2909,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
     {
       "isDemo": true,
       "title": "IUD insertion",
-      "date": "2026-09-01T13:00:00.000Z",
+      "date": "2026-09-26T13:00:00.000Z",
       "location": "56 Dean Street",
       "locationId": "",
       "clinician": [
@@ -2803,13 +2946,13 @@ export const RAW_LEGACY_SEED_ARRAYS = {
         "High-risk status"
       ],
       "time": null,
-      "date": "2026-11-14T11:00:00.000Z",
+      "date": "2026-12-08T11:00:00.000Z",
       "notes": "Offered given recent Gonorrhoea diagnosis and ongoing risk.",
       "symptomIds": [],
       "doses": [
         {
           "doseNumber": 1,
-          "date": "2026-11-14T11:00:00.000Z",
+          "date": "2026-12-08T11:00:00.000Z",
           "provider": "56 Dean Street",
           "injectionSite": "Deltoid",
           "notes": "Offered given recent Gonorrhoea diagnosis and ongoing risk."
@@ -2826,13 +2969,13 @@ export const RAW_LEGACY_SEED_ARRAYS = {
         "Routine"
       ],
       "time": null,
-      "date": "2026-08-07T10:00:00.000Z",
+      "date": "2026-09-01T10:00:00.000Z",
       "notes": "Routine MenB vaccination, offered opportunistically at a clinic visit.",
       "symptomIds": [],
       "doses": [
         {
           "doseNumber": 1,
-          "date": "2026-08-07T10:00:00.000Z",
+          "date": "2026-09-01T10:00:00.000Z",
           "provider": "56 Dean Street",
           "injectionSite": "Deltoid",
           "notes": "Routine MenB vaccination, offered opportunistically at a clinic visit."
@@ -2849,13 +2992,13 @@ export const RAW_LEGACY_SEED_ARRAYS = {
         "Routine"
       ],
       "time": null,
-      "date": "2026-06-08T10:00:00.000Z",
+      "date": "2026-07-03T10:00:00.000Z",
       "notes": "First of a 3-dose Twinrix course, offered at the routine annual screen.",
       "symptomIds": [],
       "doses": [
         {
           "doseNumber": 1,
-          "date": "2026-06-08T10:00:00.000Z",
+          "date": "2026-07-03T10:00:00.000Z",
           "provider": "56 Dean Street",
           "injectionSite": "Deltoid",
           "notes": "First of a 3-dose Twinrix course, offered at the routine annual screen."
@@ -2872,14 +3015,14 @@ export const RAW_LEGACY_SEED_ARRAYS = {
         "Routine"
       ],
       "time": null,
-      "date": "2026-07-08T10:00:00.000Z",
+      "date": "2026-08-02T10:00:00.000Z",
       "notes": "Second dose, on schedule. Third and final dose due at the 6-month mark.",
       "symptomIds": [],
       "doses": [
         {
           "doseNumber": 2,
-          "date": "2026-07-08T10:00:00.000Z",
-          "nextDue": "2026-12-05",
+          "date": "2026-08-02T10:00:00.000Z",
+          "nextDue": "2026-12-29",
           "provider": "56 Dean Street",
           "injectionSite": "Gluteal",
           "notes": "Second dose, on schedule. Third and final dose due at the 6-month mark."
@@ -2896,8 +3039,8 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "symptomIds": [
         "symptom_cat_001"
       ],
-      "dateStarted": "2026-11-04T08:00:00.000Z",
-      "dateResolved": "2026-11-12T08:00:00.000Z",
+      "dateStarted": "2026-11-28T08:00:00.000Z",
+      "dateResolved": "2026-12-06T08:00:00.000Z",
       "severity": "Moderate",
       "relatedEncounterIds": [
         "seed_encounter_9003"
@@ -2918,8 +3061,8 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "symptomIds": [
         "symptom_cat_001"
       ],
-      "dateStarted": "2026-05-01T07:00:00.000Z",
-      "dateResolved": "2026-05-09T07:00:00.000Z",
+      "dateStarted": "2026-05-26T07:00:00.000Z",
+      "dateResolved": "2026-06-03T07:00:00.000Z",
       "severity": "Mild",
       "relatedEncounterIds": [
         "seed_encounter_9015"
@@ -2940,7 +3083,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "symptomIds": [
         "symptom_cat_001"
       ],
-      "dateStarted": "2026-11-13T08:00:00.000Z",
+      "dateStarted": "2026-12-07T08:00:00.000Z",
       "dateResolved": null,
       "severity": "Mild",
       "relatedEncounterIds": [],
@@ -2957,7 +3100,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
     {
       "isDemo": true,
       "type": "CD4 count",
-      "date": "2026-10-16T08:00:00.000Z",
+      "date": "2026-11-09T09:00:00.000Z",
       "value": 620,
       "unit": "cells/µL",
       "enteredValue": 620,
@@ -2975,7 +3118,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
     {
       "isDemo": true,
       "type": "Weight",
-      "date": "2026-11-01T09:00:00.000Z",
+      "date": "2026-11-25T09:00:00.000Z",
       "value": 68.04,
       "unit": "kg",
       "enteredValue": 150,
@@ -2993,7 +3136,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
     {
       "isDemo": true,
       "type": "Blood pressure",
-      "date": "2026-11-01T09:00:00.000Z",
+      "date": "2026-11-25T09:00:00.000Z",
       "value": null,
       "unit": "mmHg",
       "enteredValue": null,
@@ -3011,7 +3154,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
     {
       "isDemo": true,
       "type": "Weight",
-      "date": "2026-11-13T09:00:00.000Z",
+      "date": "2026-12-07T09:00:00.000Z",
       "value": 67.5,
       "unit": "kg",
       "enteredValue": 67.5,
@@ -3029,7 +3172,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
     {
       "isDemo": true,
       "type": "CD4 count",
-      "date": "2026-07-18T08:00:00.000Z",
+      "date": "2026-08-12T08:00:00.000Z",
       "value": 590,
       "unit": "cells/µL",
       "enteredValue": 590,
@@ -3047,7 +3190,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
     {
       "isDemo": true,
       "type": "Blood glucose",
-      "date": "2026-11-10T09:00:00.000Z",
+      "date": "2026-12-04T09:00:00.000Z",
       "value": 5.4,
       "unit": "mmol/L",
       "enteredValue": 5.4,
@@ -3170,12 +3313,12 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "symptomLogIds": [
         "seed_symlog_9001"
       ],
-      "resolvedDate": "2026-11-14T19:40:51.518Z",
+      "resolvedDate": "2026-12-08T23:53:17.420Z",
       "resolution": "Treated — course complete",
       "notes": "TOC negative — resolved. Partner notification checklist used for encounters since the exposure date.",
       "isArchived": false,
       "id": "episode_001",
-      "createdAt": "2026-11-06T19:40:51.518Z"
+      "createdAt": "2026-11-30T23:53:17.420Z"
     }
   ],
   "Logs": [
@@ -3188,7 +3331,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "medicationId": "seed_med_9001",
       "type": "refill",
       "delta": 30,
-      "date": "2026-11-07T09:30:00.000Z",
+      "date": "2026-12-01T09:30:00.000Z",
       "voided": false
     },
     {
@@ -3200,7 +3343,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "medicationId": "seed_med_9001",
       "type": "dose",
       "delta": -1,
-      "date": "2026-11-12T08:30:00.000Z",
+      "date": "2026-12-06T08:30:00.000Z",
       "voided": false
     },
     {
@@ -3212,7 +3355,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "medicationId": "seed_med_9001",
       "type": "dose",
       "delta": -1,
-      "date": "2026-11-13T08:30:00.000Z",
+      "date": "2026-12-07T08:30:00.000Z",
       "voided": false
     },
     {
@@ -3224,7 +3367,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "medicationId": "seed_med_9001",
       "type": "dose",
       "delta": -1,
-      "date": "2026-11-12T08:30:00.000Z",
+      "date": "2026-12-06T08:30:00.000Z",
       "voided": false
     },
     {
@@ -3236,7 +3379,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "medicationId": "seed_med_9001",
       "type": "dose",
       "delta": -1,
-      "date": "2026-11-11T08:30:00.000Z",
+      "date": "2026-12-05T08:30:00.000Z",
       "voided": false
     },
     {
@@ -3248,7 +3391,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "medicationId": "seed_med_9001",
       "type": "dose",
       "delta": -1,
-      "date": "2026-11-10T08:30:00.000Z",
+      "date": "2026-12-04T08:30:00.000Z",
       "voided": false
     },
     {
@@ -3260,7 +3403,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "medicationId": "seed_med_9001",
       "type": "dose",
       "delta": -1,
-      "date": "2026-11-09T08:30:00.000Z",
+      "date": "2026-12-03T08:30:00.000Z",
       "voided": false
     },
     {
@@ -3272,7 +3415,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "medicationId": "seed_med_9002",
       "type": "refill",
       "delta": 16,
-      "date": "2026-10-26T09:30:00.000Z",
+      "date": "2026-11-19T09:30:00.000Z",
       "voided": false
     },
     {
@@ -3284,7 +3427,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "medicationId": "seed_med_9002",
       "type": "dose",
       "delta": -6,
-      "date": "2026-11-10T22:30:00.000Z",
+      "date": "2026-12-04T22:30:00.000Z",
       "voided": false
     },
     {
@@ -3296,7 +3439,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "medicationId": "seed_med_9003",
       "type": "refill",
       "delta": 90,
-      "date": "2026-09-16T08:30:00.000Z",
+      "date": "2026-10-11T08:30:00.000Z",
       "voided": false
     },
     {
@@ -3308,7 +3451,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "medicationId": "seed_med_9003",
       "type": "dose",
       "delta": -30,
-      "date": "2026-10-16T07:30:00.000Z",
+      "date": "2026-11-09T08:30:00.000Z",
       "voided": false
     },
     {
@@ -3320,7 +3463,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "medicationId": "seed_med_9003",
       "type": "dose",
       "delta": -14,
-      "date": "2026-11-14T20:30:00.000Z",
+      "date": "2026-12-08T20:30:00.000Z",
       "voided": false
     },
     {
@@ -3332,7 +3475,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "medicationId": "seed_med_9004",
       "type": "dose",
       "delta": -1,
-      "date": "2026-11-13T14:30:00.000Z",
+      "date": "2026-12-07T14:30:00.000Z",
       "voided": false
     },
     {
@@ -3344,15 +3487,16 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "medicationId": "seed_med_9005",
       "type": "dose",
       "delta": -21,
-      "date": "2026-10-01T08:30:00.000Z",
+      "date": "2026-10-25T09:30:00.000Z",
       "voided": false
     }
   ],
   "Cycles": [
     {
       "isDemo": true,
-      "startDate": "2026-09-18",
-      "endDate": "2026-09-23",
+      "startDate": "2026-10-12",
+      "endDate": "2026-10-17",
+      "endDateApproximate": false,
       "flow": "Medium",
       "clotSize": "",
       "painLevel": null,
@@ -3364,12 +3508,13 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "notes": "",
       "isArchived": false,
       "id": "cycle_001",
-      "createdAt": "2026-11-15T19:40:51.827Z"
+      "createdAt": "2026-12-09T23:53:17.755Z"
     },
     {
       "isDemo": true,
-      "startDate": "2026-10-16",
-      "endDate": "2026-10-20",
+      "startDate": "2026-11-09",
+      "endDate": "2026-11-13",
+      "endDateApproximate": false,
       "flow": "Heavy",
       "clotSize": "",
       "painLevel": null,
@@ -3381,12 +3526,13 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "notes": "",
       "isArchived": false,
       "id": "cycle_002",
-      "createdAt": "2026-11-15T19:40:51.827Z"
+      "createdAt": "2026-12-09T23:53:17.755Z"
     },
     {
       "isDemo": true,
-      "startDate": "2026-11-14",
+      "startDate": "2026-12-08",
       "endDate": null,
+      "endDateApproximate": false,
       "flow": "Light",
       "clotSize": "",
       "painLevel": null,
@@ -3398,7 +3544,7 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "notes": "Ongoing.",
       "isArchived": false,
       "id": "cycle_003",
-      "createdAt": "2026-11-15T19:40:51.827Z"
+      "createdAt": "2026-12-09T23:53:17.755Z"
     }
   ],
   "Contraception": [
@@ -3406,8 +3552,8 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "isDemo": true,
       "method": "Combined pill",
       "formulation": "Pill/Tablet",
-      "startDate": "2025-10-11",
-      "endDate": "2026-08-12",
+      "startDate": "2025-11-04",
+      "endDate": "2026-09-05",
       "intervalDays": null,
       "nextDueDate": null,
       "linkedClinicVisitId": null,
@@ -3416,29 +3562,29 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "notes": "Stopped when the relationship with Morgan became exclusive.",
       "isArchived": false,
       "id": "contra_001",
-      "createdAt": "2026-11-15T19:40:51.379Z"
+      "createdAt": "2026-12-09T23:53:17.263Z"
     },
     {
       "isDemo": true,
       "method": "Depot",
       "formulation": "Injection",
-      "startDate": "2026-10-01",
+      "startDate": "2026-10-25",
       "endDate": null,
       "intervalDays": 84,
-      "nextDueDate": "2026-12-24",
+      "nextDueDate": "2027-01-17",
       "linkedClinicVisitId": null,
       "reasonStopped": "",
       "sideEffectIds": [],
       "notes": "Started after the miscarriage — wanted something more reliable than the pill.",
       "isArchived": false,
       "id": "contra_002",
-      "createdAt": "2026-11-15T19:40:51.381Z"
+      "createdAt": "2026-12-09T23:53:17.264Z"
     },
     {
       "isDemo": true,
       "method": "IUD (hormonal)",
       "formulation": "IUD/Implant",
-      "startDate": "2026-09-01",
+      "startDate": "2026-09-25",
       "endDate": null,
       "intervalDays": null,
       "nextDueDate": null,
@@ -3448,14 +3594,18 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "notes": "Testosterone alone isn't reliable contraception — opted for a hormonal IUD as well.",
       "isArchived": false,
       "id": "contra_003",
-      "createdAt": "2026-11-15T19:40:51.381Z"
+      "createdAt": "2026-12-09T23:53:17.264Z"
     }
   ],
   "Pregnancy": [
     {
       "isDemo": true,
-      "testDate": "2026-10-06",
+      "testDate": "2026-10-30",
       "testResult": "Negative",
+      "testId": null,
+      "sampleType": "Urine",
+      "hcgValue": null,
+      "brand": "",
       "estimatedDueDate": null,
       "gestationalWeeks": null,
       "trimester": null,
@@ -3463,28 +3613,26 @@ export const RAW_LEGACY_SEED_ARRAYS = {
       "status": "",
       "outcomeDate": null,
       "sensitive": false,
-      "sampleType": "Urine",
-      "hcgValue": null,
-      "brand": "",
       "notes": "Precautionary test.",
       "isArchived": false,
       "id": "pregnancy_001",
-      "createdAt": "2026-11-15T19:40:51.846Z"
+      "createdAt": "2026-12-09T23:53:17.776Z"
     },
     {
       "isDemo": true,
-      "testDate": "2026-09-01",
+      "testDate": "2026-09-25",
       "testResult": "Positive",
-      "estimatedDueDate": "2027-05-04",
+      "testId": null,
+      "sampleType": "Urine",
+      "hcgValue": null,
+      "brand": "",
+      "estimatedDueDate": "2027-05-28",
       "gestationalWeeks": null,
       "trimester": null,
       "contraceptionId": null,
       "status": "Miscarriage",
-      "outcomeDate": "2026-09-23",
+      "outcomeDate": "2026-10-17",
       "sensitive": true,
-      "sampleType": "Urine",
-      "hcgValue": null,
-      "brand": "",
       "notes": "Found out at 5 weeks. Miscarried naturally at home, confirmed at follow-up.",
       "isArchived": false,
       "id": "pregnancy_002"
@@ -3639,7 +3787,7 @@ function projectDate(value, anchor) {
  * the live seed arrays against these rows on every run, and a wrong epoch turns
  * every date-bearing record diverged, so the suite goes red immediately.
  */
-export const SNAPSHOT_TAKEN_AT = "2026-11-15";
+export const SNAPSHOT_TAKEN_AT = "2026-12-09";
 
 /** Today, as the fake-UTC date string the rest of this module compares. */
 function todayAsStoredDate() {

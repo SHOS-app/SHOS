@@ -88,7 +88,7 @@ export async function syncDoxyPepAlert() {
   // no-op reschedule to the same time — still safe/idempotent).
   await scheduleNotification({
     id: NOTIFICATION_IDS.doxyPepAlert,
-    title: "DoxyPEP dose due",
+    title: "DoxyPEP timing check",
     // FIXED 13 Oct 2026 (owner) - "last qualifying activity" said the OPPOSITE
     // of what this app does. getDoxyPepStatus anchors the deadline to the
     // EARLIEST qualifying encounter since the last dose
@@ -103,7 +103,7 @@ export async function syncDoxyPepAlert() {
     // reading the app invites a dose later than the guidance allows for the
     // earlier exposure. Corrected to FIRST, which is what the code has always
     // done.
-    body: "It's been close to 72 hours since your FIRST qualifying activity — take your DoxyPEP dose if you haven't already.",
+    body: "Around 72 hours from the first qualifying activity you recorded. Always take as agreed with your medical team/doctor.",
     at: status.deadline,
     actionTypeId: DOXYPEP_ACTION_TYPE_ID,
     kind: "DoxyPEP reminder",
@@ -268,7 +268,7 @@ export async function handleSnoozeDoxy() {
   await NotificationPreferencesRepository.update({ doxyPepSnoozedUntil: until });
   scheduleNotification({
     id: NOTIFICATION_IDS.doxyPepAlert,
-    title: "DoxyPEP dose due",
+    title: "DoxyPEP timing check",
     body: "Reminder snoozed",
     at: new Date(Date.now() + 30 * 60000),
     actionTypeId: DOXYPEP_ACTION_TYPE_ID,

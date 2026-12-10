@@ -2,7 +2,7 @@
 // window-countdown banner at the top of Home showed the timer but its only
 // action was navigating to the medication record. It now offers a direct
 // "Log dose" button that reuses the SAME locked-out-aware write as the
-// "Take DoxyPEP now" quick-add (no new write path), and can never be a no-op
+// "Log a DoxyPEP dose" quick-add (no new write path), and can never be a no-op
 // because it only renders when a DoxyPEP medication actually exists.
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";

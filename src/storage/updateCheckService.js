@@ -25,7 +25,9 @@
 // HOW "is there an update" IS DECIDED: every real release build (both
 // the CI workflow and this repo's own convention) stamps the exact
 // commit it was built from into the GitHub Release's own body text
-// ("Automated debug build from commit <sha>..."). That's compared
+// ("Privately signed alpha build from commit <sha>..." today). Only the
+// commit phrase is matched, so release copy can change without breaking
+// the check again.
 // against __BUILD_SHA__ — the same real build identifier baked into
 // this exact build by vite.config.js (see its own comment) and shown
 // on the About screen. No separate version-number scheme to keep in
@@ -65,7 +67,7 @@ export async function checkForUpdate() {
     const res = await fetch(RELEASE_API_URL, { headers: { Accept: "application/vnd.github+json" } });
     if (!res.ok) return { updateAvailable: false };
     const release = await res.json();
-    const match = /Automated debug build from commit ([0-9a-f]{7,40})/.exec(release.body || "");
+    const match = /build from commit ([0-9a-f]{7,40})/i.exec(release.body || "");
     if (!match) return { updateAvailable: false };
     const latestSha = match[1];
     // The release always stamps the FULL sha; __BUILD_SHA__ is the

@@ -144,7 +144,7 @@ export async function syncTestingReminder() {
   await scheduleNotification({
     id: NOTIFICATION_IDS.testingReminder,
     title: "Testing due",
-    body: "Routine retest suggested around now — 3 months after your last negative test.",
+    body: "Around 3 months since your last negative test - discuss retest timing with your clinic.",
     at: dueDate,
     actionTypeId: TESTING_ACTION_TYPE_ID,
     kind: "Testing reminder",
