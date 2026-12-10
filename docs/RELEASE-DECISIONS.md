@@ -4,7 +4,10 @@
 (and was widened on 9 Dec for web postcode/error reporting), version accuracy is
 aligned, and the private release keystore was generated and is in use. §1–§6 are
 the dated record of that work; §7 is the current signing state. The open work is
-now Google Play: account category, AAB/Play App Signing and Data Safety.
+now Google Play: account category, AAB/Play App Signing and Data Safety. A
+manual-only AAB workflow (`play-aab.yml`) now builds with a separate upload key;
+the existing private key is intended to be enrolled as the Play app-signing key
+so current `secure` installs can update. The `secure` APK path is untouched.
 
 ## 1. Release signing — historical problem, resolved 9 Dec 2026 (see §7)
 
