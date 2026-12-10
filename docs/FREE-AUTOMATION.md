@@ -107,3 +107,10 @@ A simulated device cannot judge TalkBack speech, real OEM notch/battery
 behaviour, or how a particular launcher places widgets. Google's free
 Accessibility Scanner still needs someone holding the phone. Those checks
 remain in `docs/DEVICE-TEST-CHECKLIST.md` and need the owner.
+
+The CVD-safe palette already exists and is documented in
+`src/repositories/moduleColorRepository.js:60-124` (Okabe-Ito-derived hues,
+darkened against protanopia/deuteranopia/tritanopia simulation; Home moved to
+violet to avoid the warm confusion cluster). `paletteContrast.test.js` and
+`bannerSurfaceContrast.test.js` guard it. A full screenshot matrix across light,
+dark, simulated colourblind vision and custom overrides is still owed.

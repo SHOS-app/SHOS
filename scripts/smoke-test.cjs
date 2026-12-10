@@ -1158,12 +1158,17 @@ async function testInteractiveTour(browser) {
   // Complete onboarding for real (Next through every slide, "No" on any
   // question) rather than Skip — only a genuine completion auto-offers
   // the tour.
-  for (let i = 0; i < 8; i++) {
+  // 10 Dec: the one-time consent slide has only "I understand and agree" and
+  // the menstrual question says "Not for me", not "No". The old loop stopped on
+  // the consent slide, so onboarding never completed and the tour never offered.
+  for (let i = 0; i < 14; i++) {
     const finish = page.locator("text=Get started").first();
     if (await finish.count()) { await finish.click({ timeout: 2000 }).catch(() => {}); break; }
+    const agree = page.getByRole("button", { name: "I understand and agree" });
+    if (await agree.count()) { await agree.click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(300); continue; }
     const next = page.locator("text=Next").first();
     if (await next.count()) { await next.click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(300); continue; }
-    const no = page.locator("text=No").first();
+    const no = page.locator("text=Not for me").first();
     if (await no.count()) { await no.click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(300); continue; }
     break;
   }
