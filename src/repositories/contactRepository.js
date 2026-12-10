@@ -1,3 +1,4 @@
+import { daysAgoAsStored, daysAgoAsStoredDate } from "../calculations/seedDates";
 // contactRepository.js
 //
 // CHANGES THIS ROUND (the user's feedback):
@@ -323,12 +324,7 @@ export const DEFAULT_CONTACT = {
 // stale — same daysAgo approach logRepository.js's own seed data
 // already uses, copied here rather than shared across files (this
 // project's own established per-file convention).
-function daysAgo(n, hour = 9, minute = 0) {
-  const d = new Date();
-  d.setUTCDate(d.getUTCDate() - n);
-  d.setHours(hour, minute, 0, 0);
-  return d.toISOString();
-}
+function daysAgo(n, hour = 9, minute = 0) { return daysAgoAsStored(n, hour, minute); }
 
 function makeDemoAvatar({ background, skin, hair, shirt, hairPath }) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="64" fill="${background}"/><path d="M31 58c0-26 13-41 33-41s33 15 33 41v18c-9 10-20 15-33 15S40 86 31 76Z" fill="${hair}"/><path d="M12 128c3-29 22-44 52-44s49 15 52 44" fill="${shirt}"/><ellipse cx="64" cy="58" rx="29" ry="35" fill="${skin}"/><path d="${hairPath}" fill="${hair}"/><circle cx="52" cy="59" r="2.4" fill="#302923"/><circle cx="76" cy="59" r="2.4" fill="#302923"/><path d="M56 74c5 4 11 4 16 0" fill="none" stroke="#8b4f42" stroke-width="2.5" stroke-linecap="round"/></svg>`;

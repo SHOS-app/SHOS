@@ -108,6 +108,11 @@ export const DEFAULT_APP_PREFERENCES = {
   // backups are unrecoverable, so the confirmation is required before use.
   autoBackupPasswordSetAt: null,
   autoBackupPasswordRecorded: false,
+  // One-time explicit consent for local processing of special-category data
+  // and the four disclosed outbound call types. Version 0 means not given;
+  // bump the version when the wording changes so users are asked again.
+  dataProcessingConsentVersion: 0,
+  dataProcessingConsentAt: null,
   // ADDED — real ask: remember the last folder chosen for any manual
   // export (Settings > Backup & Export > "Export backup to a folder…"),
   // so repeated exports don't force re-picking and re-granting Android

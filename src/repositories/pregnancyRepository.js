@@ -1,3 +1,4 @@
+import { daysAgoAsStored, daysAgoAsStoredDate } from "../calculations/seedDates";
 // pregnancyRepository.js
 //
 // PLAIN-LANGUAGE PURPOSE
@@ -97,11 +98,7 @@ export const DEFAULT_PREGNANCY = {
 // off by default — the masking behaviour itself is proven correct by
 // this repository's own logic (see shapeForSave), not by shipping a
 // synthetic distressing entry to demonstrate it.
-function daysAgo(n) {
-  const d = new Date();
-  d.setUTCDate(d.getUTCDate() - n);
-  return d.toISOString().slice(0, 10);
-}
+function daysAgo(n) { return daysAgoAsStoredDate(n); }
 function addDays(n, isoDate) {
   const d = new Date(isoDate);
   d.setUTCDate(d.getUTCDate() + n);

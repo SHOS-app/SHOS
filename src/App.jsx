@@ -747,6 +747,22 @@ function AppLockPrompt({ onDismiss, onDismissForever, onOpenSettings }) {
 // guided setup before letting the person actually use anything.
 const ONBOARDING_SLIDES = [
   { title: "Welcome to SHOS", body: "Your own sexual health record — contacts, encounters, testing, medication, and clinic visits, all in one private place on this device. Health records stay here; network features are disclosed in Settings > Data & network." },
+  // One-time explicit consent (10 Dec 2026). Stored with a version so a
+  // future change to this wording can ask again. Only an affirmative tap
+  // records consent; skipping this screen is not a consent. The developer
+  // still never receives the records — this covers local processing and the
+  // disclosed outbound calls, not a server-side collection.
+  {
+    type: "question",
+    onlyYes: true,
+    yesLabel: "I understand and agree",
+    title: "Your data, your choice",
+    body: "SHOS stores health and sexual-health records on this device, encrypted where the app writes them. A few technical calls leave it: address lookup (your real GPS only if you tap 'use current location'), a release check to GitHub, and an optional error report you set up yourself. The developer never receives your records. Agree only if you are comfortable with that.",
+    onAnswer: () => AppPreferencesRepository.update({
+      dataProcessingConsentVersion: 1,
+      dataProcessingConsentAt: new Date().toISOString(),
+    }),
+  },
   // ADDED — real ask, from a competitive-research finding: onboarding
   // was purely informational slides with no path that actually
   // reconfigures anything, unlike comparable apps whose onboarding
@@ -850,12 +866,14 @@ function OnboardingScreen({ onFinish }) {
       </div>
       {isQuestion ? (
         <div style={{ display: "flex", gap: 10, padding: "0 24px 32px" }}>
-          <button onClick={() => answer(false)} style={{ flex: 1, padding: "14px 0", borderRadius: 999, border: "1px solid rgba(255,255,255,0.5)", background: "transparent", color: "#FFFFFF", fontWeight: 600, fontSize: 14, cursor: "pointer" }}>
-            Not for me
-          </button>
+          {!slide.onlyYes && (
+            <button onClick={() => answer(false)} style={{ flex: 1, padding: "14px 0", borderRadius: 999, border: "1px solid rgba(255,255,255,0.5)", background: "transparent", color: "#FFFFFF", fontWeight: 600, fontSize: 14, cursor: "pointer" }}>
+              {slide.noLabel || "Not for me"}
+            </button>
+          )}
           <button onClick={() => answer(true)}
             style={{ flex: 1, padding: "14px 0", borderRadius: 999, border: "none", background: "#FFFFFF", color: ACCENTS.home, fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
-            Yes, turn it on
+            {slide.yesLabel || "Yes, turn it on"}
           </button>
         </div>
       ) : (

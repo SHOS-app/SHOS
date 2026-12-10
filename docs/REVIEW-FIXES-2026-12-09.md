@@ -149,3 +149,28 @@ export/import round trip.
 - The native update check now matches the "build from commit" phrase in the
   release body instead of the old "Automated debug build" text, so it can see
   the current `secure` release. Tests cover both old and new wording.
+
+## One-time consent and Play preparation (10 Dec)
+
+- Onboarding asks once for explicit agreement to local processing of
+  special-category data and the disclosed outbound calls. Only an affirmative
+  tap records it; the preference stores a version and timestamp so changed
+  wording can ask again. Default version is 0.
+- The privacy policy explains that resetting all app data removes both the
+  records and the stored agreement, after which the app asks again.
+- A manual-only AAB workflow builds with a separate Play upload key. The
+  existing private key remains the intended Play app-signing key so current
+  `secure` installs can update; the `secure` APK path is untouched.
+- Private drafts in SHOS-artifacts: Play Support account question, Data Safety
+  answers, and Play signing steps. Nothing has been submitted.
+
+## Seed-date root cause (10 Dec)
+
+Regenerating the frozen snapshot alone was not enough: the next day's full gate
+failed the same way. Root cause: eleven seed helpers built dates from UTC days
+but applied local hours and then `.toISOString()`, while the snapshot compares
+against local `todayAsStoredDate()`. A device whose local day differs from UTC
+gets one-day drift, so untouched demo records look "real" and Clear Sample Data
+keeps a demo medication. All eleven helpers now use one shared
+`daysAgoAsStored` helper in fake-UTC wall-clock form, and the snapshot was
+regenerated from the corrected data. Seed/clear-data tests pass.

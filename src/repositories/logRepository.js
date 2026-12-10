@@ -1,3 +1,4 @@
+import { daysAgoAsStored, daysAgoAsStoredDate } from "../calculations/seedDates";
 // logRepository.js
 //
 // PLAIN-LANGUAGE PURPOSE
@@ -51,12 +52,7 @@ const DEFAULT_LOG_ENTRY = { isDemo: false, reason: [], sideEffects: [], notes: "
 // recent when this file is loaded, rather than hard-coding stale dates.
 // ---------------------------------------------------------------------
 
-function daysAgo(n, hour = 9, minute = 30) {
-  const d = new Date();
-  d.setUTCDate(d.getUTCDate() - n);
-  d.setHours(hour, minute, 0, 0);
-  return d.toISOString();
-}
+function daysAgo(n, hour = 9, minute = 30) { return daysAgoAsStored(n, hour, minute); }
 
 let seedLogs = [
   // PrEP (seed_med_9001)

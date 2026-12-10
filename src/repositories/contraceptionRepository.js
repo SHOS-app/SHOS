@@ -1,3 +1,4 @@
+import { daysAgoAsStored, daysAgoAsStoredDate } from "../calculations/seedDates";
 // contraceptionRepository.js
 //
 // PLAIN-LANGUAGE PURPOSE
@@ -53,11 +54,7 @@ export const DEFAULT_CONTRACEPTION_ENTRY = {
 // one currently active with a real interval/next-due, so the
 // "Currently active" vs "History" split and the overdue-highlight
 // logic both have something real to show on a fresh install.
-function daysAgo(n) {
-  const d = new Date();
-  d.setUTCDate(d.getUTCDate() - n);
-  return d.toISOString().slice(0, 10);
-}
+function daysAgo(n) { return daysAgoAsStoredDate(n); }
 function addDays(dateStr, n) {
   const d = new Date(dateStr);
   d.setUTCDate(d.getUTCDate() + n);

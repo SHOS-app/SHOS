@@ -1,3 +1,4 @@
+import { daysAgoAsStored, daysAgoAsStoredDate } from "../calculations/seedDates";
 // vaccinationRepository.js
 //
 // Real live Notion schema, fetched fresh this session — 11 fields:
@@ -67,12 +68,7 @@ export const DEFAULT_VACCINATION = {
 // UK sexual health services offering 4CMenB for high-risk gonorrhoea
 // cross-protection, not invented for this example). Relative date,
 // after the treatment/TOC visit above.
-function daysAgo(n, hour = 11, minute = 0) {
-  const d = new Date();
-  d.setUTCDate(d.getUTCDate() - n);
-  d.setHours(hour, minute, 0, 0);
-  return d.toISOString();
-}
+function daysAgo(n, hour = 11, minute = 0) { return daysAgoAsStored(n, hour, minute); }
 
 // `nextDue` is a plain "YYYY-MM-DD" calendar date - an <input type="date">
 // value - NOT this app's fake-UTC full-datetime convention that every other

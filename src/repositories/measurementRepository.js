@@ -1,3 +1,4 @@
+import { daysAgoAsStored, daysAgoAsStoredDate } from "../calculations/seedDates";
 // measurementRepository.js
 //
 // PLAIN-LANGUAGE PURPOSE
@@ -236,12 +237,7 @@ export const DEFAULT_MEASUREMENT = {
   isArchived: false,
 };
 
-function daysAgo(n, hour = 9, minute = 0) {
-  const d = new Date();
-  d.setUTCDate(d.getUTCDate() - n);
-  d.setHours(hour, minute, 0, 0);
-  return d.toISOString();
-}
+function daysAgo(n, hour = 9, minute = 0) { return daysAgoAsStored(n, hour, minute); }
 
 // ADDED — a couple more real example entries beyond the original one,
 // so the group-by-type view and the trend/unit-conversion machinery

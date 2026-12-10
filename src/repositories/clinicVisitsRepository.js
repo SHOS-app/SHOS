@@ -1,3 +1,4 @@
+import { daysAgoAsStored, daysAgoAsStoredDate } from "../calculations/seedDates";
 // clinicVisitsRepository.js
 //
 // Real Notion schema (Clinic Visits database, fetched live 19 Aug 2026
@@ -210,12 +211,7 @@ export { generateAdHocMedId };
 // health clinic name, per the user's own "use like London clinic" ask.
 // Relative date, same daysAgo approach used throughout this session's
 // other seed data.
-function daysAgo(n, hour = 14, minute = 0) {
-  const d = new Date();
-  d.setUTCDate(d.getUTCDate() - n);
-  d.setHours(hour, minute, 0, 0);
-  return d.toISOString();
-}
+function daysAgo(n, hour = 14, minute = 0) { return daysAgoAsStored(n, hour, minute); }
 
 let seedVisits = [
   {

@@ -1,3 +1,4 @@
+import { daysAgoAsStored, daysAgoAsStoredDate } from "../calculations/seedDates";
 // symptomLogRepository.js
 //
 // Real live Notion schema, fetched fresh this session (Symptoms
@@ -65,12 +66,7 @@ export const DEFAULT_SYMPTOM_ENTRY = {
 // this is the symptom-onset half of the example Timeline episode (see
 // episodeRepository.js's own seed). Same daysAgo approach used
 // throughout the other repositories' seed data this session.
-function daysAgo(n, hour = 8, minute = 0) {
-  const d = new Date();
-  d.setUTCDate(d.getUTCDate() - n);
-  d.setHours(hour, minute, 0, 0);
-  return d.toISOString();
-}
+function daysAgo(n, hour = 8, minute = 0) { return daysAgoAsStored(n, hour, minute); }
 
 let seedEntries = [
   {

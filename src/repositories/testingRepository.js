@@ -1,3 +1,4 @@
+import { daysAgoAsStored, daysAgoAsStoredDate } from "../calculations/seedDates";
 // testingRepository.js
 //
 // Real Notion schema (Testing database, fetched live 19 Aug 2026 —
@@ -163,12 +164,7 @@ function generateAttachmentId() {
 // is fully protective against Gonorrhoea specifically — clinically
 // accurate, not a gap in the example). Relative dates, same daysAgo
 // approach used throughout this session's other seed data.
-function daysAgo(n, hour = 10, minute = 0) {
-  const d = new Date();
-  d.setUTCDate(d.getUTCDate() - n);
-  d.setHours(hour, minute, 0, 0);
-  return d.toISOString();
-}
+function daysAgo(n, hour = 10, minute = 0) { return daysAgoAsStored(n, hour, minute); }
 
 let seedTests = [
   {

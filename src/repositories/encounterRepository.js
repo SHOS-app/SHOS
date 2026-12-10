@@ -1,3 +1,4 @@
+import { daysAgoAsStored, daysAgoAsStoredDate } from "../calculations/seedDates";
 // encounterRepository.js
 //
 // PLAIN-LANGUAGE PURPOSE
@@ -215,12 +216,7 @@ export const DEFAULT_ENCOUNTER = {
 // dates rather than the hardcoded ones below, which drift stale as
 // real time passes. Same daysAgo approach as logRepository.js/
 // contactRepository.js's own seed data.
-function daysAgo(n, hour = 19, minute = 0) {
-  const d = new Date();
-  d.setUTCDate(d.getUTCDate() - n);
-  d.setHours(hour, minute, 0, 0);
-  return d.toISOString();
-}
+function daysAgo(n, hour = 19, minute = 0) { return daysAgoAsStored(n, hour, minute); }
 
 let seedEncounters = [
   {
