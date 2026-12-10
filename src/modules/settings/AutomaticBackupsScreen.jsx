@@ -139,16 +139,19 @@ export function AutomaticBackupsScreen({ onClose }) {
         <div style={{ background: darkMode ? DARK.surface : NEUTRAL.surface, border: "1px solid " + (darkMode ? DARK.border : NEUTRAL.border), borderRadius: RADIUS.md, padding: 16 }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 4 }}>
             <span style={{ fontSize: TYPE.control.fontSize, fontWeight: 600, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary }}>{t("autoBackup.title", "Automatic backups")}</span>
-            <div onClick={toggleAutoExport} role="switch" tabIndex={0} aria-checked={prefs.autoExportEnabled} aria-label={t("autoBackup.title", "Automatic backups")}
-              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleAutoExport(); } }}
-              style={{ width: 44, height: 26, borderRadius: 999, background: prefs.autoExportEnabled ? ACCENTS.home : (darkMode ? DARK.border : NEUTRAL.border), position: "relative", cursor: "pointer", transition: reducedMotion ? "none" : "background 0.15s", flexShrink: 0 }}>
-              <div style={{ width: 20, height: 20, borderRadius: "50%", background: "#FFFFFF", boxShadow: "0 1px 2px rgba(0,0,0,.4)", position: "absolute", top: 3, left: prefs.autoExportEnabled ? 21 : 3, transition: reducedMotion ? "none" : "left 0.15s" }} />
+            <div onClick={folderPickerAvailable ? toggleAutoExport : undefined} role="switch" tabIndex={folderPickerAvailable ? 0 : -1}
+              aria-checked={folderPickerAvailable ? prefs.autoExportEnabled : false} aria-disabled={!folderPickerAvailable}
+              aria-label={t("autoBackup.title", "Automatic backups")}
+              onKeyDown={(e) => { if (folderPickerAvailable && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toggleAutoExport(); } }}
+              style={{ width: 44, height: 26, borderRadius: 999, background: folderPickerAvailable && prefs.autoExportEnabled ? ACCENTS.home : (darkMode ? DARK.border : NEUTRAL.border), position: "relative", cursor: folderPickerAvailable ? "pointer" : "default", opacity: folderPickerAvailable ? 1 : 0.5, transition: reducedMotion ? "none" : "background 0.15s", flexShrink: 0 }}>
+              <div style={{ width: 20, height: 20, borderRadius: "50%", background: "#FFFFFF", boxShadow: "0 1px 2px rgba(0,0,0,.4)", position: "absolute", top: 3, left: folderPickerAvailable && prefs.autoExportEnabled ? 21 : 3, transition: reducedMotion ? "none" : "left 0.15s" }} />
             </div>
           </div>
           <div style={{ fontSize: 11, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary, marginBottom: prefs.autoExportEnabled ? 12 : 0 }}>
-            Writes a full backup {prefs.autoExportFolder ? "to your chosen folder" : "straight to your phone's Documents folder"} on its own, on
-            whatever schedule you pick below - no need to remember to tap Export. Runs on the
-            schedule you choose, even if nothing new was added since the last backup.
+            Writes an ENCRYPTED backup to the folder you pick below, on whatever schedule you
+            choose — even if nothing new was added. The old silent plain copy in Documents was
+            removed. Without a chosen folder nothing is written. Web/PWA cannot run automatic
+            backups; use Export encrypted backup there.
           {lastBackupInfo.lastAt && (
             <div style={{ fontSize: 11, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary, marginTop: 8 }}>
               Last backup: {new Date(lastBackupInfo.lastAt).toLocaleDateString()} ({lastBackupInfo.daysSince} days ago)

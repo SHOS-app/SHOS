@@ -88,6 +88,19 @@ chooses an upgrade.
   is no password rotation in v1: older backup files keep the password they
   were written with.
 
+## Fresh human-eye pass (10 Dec)
+
+Current build screenshots were taken from the running web app and inspected
+directly (the vision agent's model was unavailable). Onboarding consent, Home,
+Contacts, Healthcare, Settings, Backup & Export and Automatic backups were
+reviewed. Two copy/state defects were found and fixed: the Automatic backups
+screen still described a plain Documents copy, and on web/PWA the toggle
+appeared on although no folder picker exists. It is now disabled and greyed
+there, with an explicit note that web uses manual encrypted export. The
+remaining visual outlier is the Home status-card grid leaving one card alone
+in a second row; no functional risk. Full notes are private in
+`SHOS-artifacts/visual-qa/visual-critique-9dec.md`.
+
 ## What no free service can replace
 
 A simulated device cannot judge TalkBack speech, real OEM notch/battery
