@@ -272,10 +272,21 @@ function getOrderedTabs(tabOrder) {
 // EXACT SAME override key + companion each module's own screen
 // already uses, not a second set of colours to keep in sync by hand.
 const TAB_DARK_COMPANIONS = { activity: ["encounters", "#D370C7"], medication: ["medication", "#5B85F5"], healthcare: ["healthcare", ACCENTS.healthcare] };
+// FIXED 10 Dec 2026 — TABS is a module-level array, so `tab.accent` is a
+// STRING COPY of ACCENTS.* taken before applyRealAccentOverrides() ever ran.
+// Light mode returned that stale copy directly and dark mode derived from
+// it, so a custom or CVD-safe palette never reached the bottom nav even
+// though every screen underneath it used the live value. Read the live
+// ACCENTS entry by the SAME override key each module uses. `tab.accent`
+// stays for the decoy screen only, which deliberately shows default
+// colours under duress (it must not disclose personalisation).
+const TAB_ACCENT_KEYS = { activity: "encounters" };
 function resolveTabAccent(tab, darkMode) {
-  if (!darkMode) return tab.accent;
-  const [overrideKey, companion] = TAB_DARK_COMPANIONS[tab.key] || [tab.key, undefined];
-  return resolveDarkAccent(overrideKey, tab.accent, companion);
+  const overrideKey = TAB_ACCENT_KEYS[tab.key] || tab.key;
+  const liveAccent = ACCENTS[overrideKey] ?? tab.accent;
+  if (!darkMode) return liveAccent;
+  const companion = TAB_DARK_COMPANIONS[tab.key]?.[1];
+  return resolveDarkAccent(overrideKey, liveAccent, companion);
 }
 
 // ADDED 19 Aug 2026 — real Home screen: a genuine summary of recent

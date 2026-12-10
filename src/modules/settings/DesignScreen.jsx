@@ -392,7 +392,7 @@ export function DesignScreen({ onClose }) {
               (via real colour-blindness simulation, not just standard vision) to stay
               distinguishable and legible under protanopia, deuteranopia, AND
               tritanopia at once — one balanced set covering all three, not tuned to
-              any single type. Turning it off resets those 7 colours back to their
+              any single type. Turning it off resets those 8 colours back to their
               regular defaults, and every colour stays yours to fine-tune by hand
               below either way.
             </div>

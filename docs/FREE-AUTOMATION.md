@@ -112,5 +112,18 @@ The CVD-safe palette already exists and is documented in
 `src/repositories/moduleColorRepository.js:60-124` (Okabe-Ito-derived hues,
 darkened against protanopia/deuteranopia/tritanopia simulation; Home moved to
 violet to avoid the warm confusion cluster). `paletteContrast.test.js` and
-`bannerSurfaceContrast.test.js` guard it. A full screenshot matrix across light,
-dark, simulated colourblind vision and custom overrides is still owed.
+`bannerSurfaceContrast.test.js` guard it.
+
+A 390x844 screenshot matrix was captured on 10 Dec 2026 across light, dark,
+in-app CVD preset, deliberately poor custom colours, and CSS-simulated
+deuteranopia/protanopia (70 screens). The private script is
+`SHOS-artifacts/visual-qa/capture-matrix-10dec.cjs`. It found two real defects,
+both now fixed: `applyRealAccentOverrides()` never populated the `overrides`
+map that `resolveDarkAccent()` checks, so dark mode ignored the CVD/custom
+colours of every module with a hand-picked companion; and the bottom nav used
+a module-load string copy of the accent, so it never followed a custom palette.
+Guards: `darkAccentOverrideGuard.test.js`, `navAccentLiveGuard.test.js`.
+Remaining limitation: a very light custom accent still gets white text on its
+filled banner, which can be low-contrast; the app does not (yet) pick a dark
+foreground from the accent's luminance. That is a user-chosen colour, not a
+default-palette defect.

@@ -343,7 +343,17 @@ export const ACTION_TEXT_SAFE = {
 // reassignment wouldn't reach any module that already imported the
 // original object reference.
 export function applyRealAccentOverrides(realOverrides) {
-  Object.assign(ACCENTS, DEFAULT_ACCENTS, realOverrides);
+  // FIXED 10 Dec 2026 — `overrides` below is the map resolveDarkAccent()
+  // actually reads to decide "did the user customise this colour?". It was
+  // never populated: this function only reassigned ACCENTS/ACTION, so that
+  // test was always false and dark mode silently kept every hand-picked
+  // companion forever. The result was real and visible: with the CVD-safe
+  // preset on, dark-mode Medication/Healthcare/Encounters never took the
+  // preset's colours at all (see the 10 Dec screenshot matrix). Populate
+  // the same map here so the documented "keep the approved default until
+  // the user actually customises it" behaviour is the one that runs.
+  overrides = { ...(realOverrides || {}) };
+  Object.assign(ACCENTS, DEFAULT_ACCENTS, overrides);
   Object.assign(ACTION, DEFAULT_ACTION_COLORS, {
     red: realOverrides.actionRed || DEFAULT_ACTION_COLORS.red,
     green: realOverrides.actionGreen || DEFAULT_ACTION_COLORS.green,
