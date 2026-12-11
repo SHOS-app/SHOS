@@ -92,7 +92,7 @@ import { exportRecordAsFile } from "../storage/recordExportService";
 // contactRepository.js into the real in-app editable option list
 // system already used elsewhere (Vaccine, Reason for visit, etc.).
 import { CustomOptionListsRepository } from "../repositories/customOptionListsRepository";
-import { getKnownCities, getKnownValues, getCompletenessScore, isContactIncomplete, getMissingRequiredContactFields, getContactableVia, normalizeTag, extractKinkRoleFromText, hasPhysicalDetail, mergeCummerRow, travelsByCar, displayableAge, dedupeContactMethods, extractUkPostcode, toggleMultiSelectValue } from "../calculations/contactCalculations";
+import { getKnownCities, getKnownValues, getCompletenessScore, isContactIncomplete, getMissingRequiredContactFields, getMissingKeyContactFields, getContactableVia, normalizeTag, extractKinkRoleFromText, hasPhysicalDetail, mergeCummerRow, travelsByCar, displayableAge, dedupeContactMethods, extractUkPostcode, toggleMultiSelectValue } from "../calculations/contactCalculations";
 import { collapseChips } from "../calculations/chipVisibility";
 import { formatAvailabilitySummary, getContactTimeZone, getDeviceTimeZone, hasWeeklyAvailability, isContactAvailableAt, isContactAvailableSoon, isValidAvailabilityWindow, isValidTimeZone, localDateTimeInputValue } from "../calculations/contactAvailability";
 import { useEscapeToClose } from "../components/useEscapeToClose";
@@ -3527,8 +3527,11 @@ function ContactsList({ contacts, onOpen, onAdd, T, sortBy, setSortBy, query, se
       // first, on top of whatever sort mode is active — checked before
       // any of the normal sort logic below, not a replacement for it.
       if (a.favourited !== b.favourited) return a.favourited ? -1 : 1;
+      // 11 Dec (owner): "Newest/Oldest contact" means when the RECORD was
+      // entered (createdAt), which may have nothing to do with any encounter.
       if (sortBy === "newest") return new Date(b.createdAt) - new Date(a.createdAt);
       if (sortBy === "oldest") return new Date(a.createdAt) - new Date(b.createdAt);
+      if (sortBy === "nameDesc") return displayName(b).localeCompare(displayName(a));
       // CHANGED 18 Nov 2026 (owner clarification) — no default sort change;
       // this only affects the "Incomplete" sort chip. The old comparator used
       // getCompletenessScore(), which counts EVERY field (mandatory and
@@ -3542,6 +3545,12 @@ function ContactsList({ contacts, onOpen, onAdd, T, sortBy, setSortBy, query, se
         const aMissing = getMissingRequiredContactFields(a).length;
         const bMissing = getMissingRequiredContactFields(b).length;
         if (aMissing !== bMissing) return bMissing - aMissing;
+        // Then key-but-not-mandatory gaps, then the overall completeness
+        // score as the final tie-breaker (same ordering as before, but the
+        // middle step is now explicit and named).
+        const aKey = getMissingKeyContactFields(a).length;
+        const bKey = getMissingKeyContactFields(b).length;
+        if (aKey !== bKey) return bKey - aKey;
         return getCompletenessScore(a) - getCompletenessScore(b);
       }
       // ADDED — real ask: "orderable also by last encounter." Reuses
@@ -3550,13 +3559,20 @@ function ContactsList({ contacts, onOpen, onAdd, T, sortBy, setSortBy, query, se
       // new way to sort by a fact the app already derives. Contacts
       // with no encounters at all sort to the very end regardless of
       // direction, since "no last encounter" isn't really "oldest".
-      if (sortBy === "lastEncounter") {
-        const aLast = (encounterSummaries.get(a.id) || EMPTY_ENCOUNTER_SUMMARY).lastInteraction;
-        const bLast = (encounterSummaries.get(b.id) || EMPTY_ENCOUNTER_SUMMARY).lastInteraction;
-        if (!aLast && !bLast) return 0;
-        if (!aLast) return 1;
-        if (!bLast) return -1;
-        return new Date(bLast) - new Date(aLast);
+      // 11 Dec (owner): both directions use ENCOUNTER dates from the
+      // derived summary — never the contact's createdAt. Contacts with no
+      // encounters go to the end in either direction.
+      const encounterDate = (contact, field) => (encounterSummaries.get(contact.id) || EMPTY_ENCOUNTER_SUMMARY)[field];
+      if (sortBy === "lastEncounter" || sortBy === "firstEncounter") {
+        const field = sortBy === "lastEncounter" ? "lastInteraction" : "firstInteraction";
+        const aDate = encounterDate(a, field);
+        const bDate = encounterDate(b, field);
+        if (!aDate && !bDate) return 0;
+        if (!aDate) return 1;
+        if (!bDate) return -1;
+        return sortBy === "lastEncounter"
+          ? new Date(bDate) - new Date(aDate)
+          : new Date(aDate) - new Date(bDate);
       }
       return displayName(a).localeCompare(displayName(b));
     });
@@ -3868,26 +3884,20 @@ function ContactsList({ contacts, onOpen, onAdd, T, sortBy, setSortBy, query, se
           for this narrower fix; see CLAUDE.md's Known Issues for the
           honest, not-yet-done accessibility work this surfaced. */}
       <div role="group" aria-label="Sort contacts" tabIndex={0} style={{ display: "flex", gap: 8, padding: "0 16px 14px", overflowX: "auto" }}>
+        {/* 11 Dec (owner) — four named sorts, each toggling on a second
+            tap. Encounter sorts read ENCOUNTER dates; "Newest/Oldest
+            contact" reads when the record was entered. */}
         {[
-          { key: "name", label: "A–Z" },
-          { key: "lastEncounter", label: "Last encounter" },
-          { key: "incomplete", label: "Incomplete" },
+          { key: "name", active: sortBy === "name" || sortBy === "nameDesc", label: sortBy === "nameDesc" ? "Z–A" : "A–Z", next: sortBy === "name" ? "nameDesc" : "name", aria: sortBy === "nameDesc" ? "Sort by name Z to A" : "Sort by name A to Z" },
+          { key: "lastEncounter", active: sortBy === "lastEncounter" || sortBy === "firstEncounter", label: sortBy === "firstEncounter" ? "First encounter" : "Last encounter", next: sortBy === "lastEncounter" ? "firstEncounter" : "lastEncounter", aria: sortBy === "firstEncounter" ? "Sort by first encounter" : "Sort by last encounter" },
+          { key: "newest", active: sortBy === "newest" || sortBy === "oldest", label: sortBy === "oldest" ? "Oldest contact" : "Newest contact", next: sortBy === "newest" ? "oldest" : "newest", aria: sortBy === "oldest" ? "Sort by oldest contact record first" : "Sort by newest contact record first" },
+          { key: "incomplete", active: sortBy === "incomplete", label: "Incomplete", next: sortBy === "incomplete" ? "lastEncounter" : "incomplete", aria: "Sort by incomplete details" },
         ].map((opt) => (
-          <div key={opt.key} onClick={() => setSortBy(opt.key)} role="button" tabIndex={0} aria-pressed={sortBy === opt.key} aria-label={opt.label || opt.key} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSortBy(opt.key); } }}
-            style={{ padding: "6px 12px", borderRadius: radius.full, fontSize: TYPE.control.fontSize, fontWeight: 600, whiteSpace: "nowrap", cursor: "pointer", border: `1px solid ${sortBy === opt.key ? T.contactsTeal : T.border}`, color: sortBy === opt.key ? T.contactsTealText : T.textSecondary}}>
+          <div key={opt.key} onClick={() => setSortBy(opt.next)} role="button" tabIndex={0} aria-pressed={opt.active} aria-label={opt.aria} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSortBy(opt.next); } }}
+            style={{ padding: "6px 12px", borderRadius: radius.full, fontSize: TYPE.control.fontSize, fontWeight: 600, whiteSpace: "nowrap", cursor: "pointer", border: `1px solid ${opt.active ? T.contactsTeal : T.border}`, color: opt.active ? T.contactsTealText : T.textSecondary }}>
             {opt.label}
           </div>
         ))}
-        {/* 3-state date sort toggle: off → newest → oldest → off */}
-        <div onClick={() => {
-          if (sortBy === "newest") setSortBy("oldest");
-          else if (sortBy === "oldest") setSortBy("name");
-          else setSortBy("newest");
-        }} role="button" tabIndex={0} aria-pressed={sortBy === "newest" || sortBy === "oldest"} aria-label={sortBy === "newest" ? "Sort by date newest first" : sortBy === "oldest" ? "Sort by date oldest first" : "Sort by date"}
-          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (sortBy === "newest") setSortBy("oldest"); else if (sortBy === "oldest") setSortBy("name"); else setSortBy("newest"); } }}
-          style={{ padding: "6px 12px", borderRadius: radius.full, fontSize: TYPE.control.fontSize, fontWeight: 600, whiteSpace: "nowrap", cursor: "pointer", border: `1px solid ${sortBy === "newest" || sortBy === "oldest" ? T.contactsTeal : T.border}`, color: sortBy === "newest" || sortBy === "oldest" ? T.contactsTealText : T.textSecondary, display: "flex", alignItems: "center", gap: 4 }}>
-          {sortBy === "newest" ? "↓ Newest" : sortBy === "oldest" ? "↑ Oldest" : "Date"}
-        </div>
       </div>
 
       {filtered.length === 0 ? (

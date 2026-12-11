@@ -168,6 +168,18 @@ export function getMissingRequiredContactFields(contact) {
   return missing;
 }
 
+// ADDED 11 Dec (owner) — the "Incomplete" SORT should rank by mandatory
+// gaps first, then by KEY-but-not-mandatory gaps. These are facts that are
+// genuinely useful to have about a contact, but deliberately still optional
+// (privacy: no phone/email/address here — people may reasonably leave those
+// blank, so they must not drive an "incomplete" ranking).
+const KEY_CONTACT_FIELDS = ["contactableVia", "relationshipType", "howDidWeMeet", "knownPrepDoxy", "lastTestedDate"];
+
+export function getMissingKeyContactFields(contact) {
+  if (!contact || contact.markedComplete) return [];
+  return KEY_CONTACT_FIELDS.filter((key) => !isFilled(contact[key]));
+}
+
 export function isContactIncomplete(contact) {
   return getMissingRequiredContactFields(contact).length > 0;
 }

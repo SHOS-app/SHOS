@@ -93,6 +93,7 @@ import { useEscapeToClose } from "../components/useEscapeToClose";
 import { useOverlayBackHandler } from "../components/useOverlayBackHandler";
 import { useIsDesktopWidth } from "../calculations/responsive";
 import { groupConsecutive, monthLabel } from "../calculations/dateGrouping";
+import { groupPositiveTests, groupSites } from "../calculations/testingResultGrouping";
 import { daysSinceStoredDay } from "../calculations/dateInputHelpers";
 import SectionCard from "../components/SectionCard.jsx";
 
@@ -1685,6 +1686,12 @@ function TestingLanding({ onOpen, onAdd, T, tests, rankById, refresh, deleteToas
   // ADDED 26 Aug 2026 — real ask: long-press multi-select, rolled out
   // to every module.
   const [selectMode, setSelectMode] = useState(false);
+  // 11 Dec — display-only grouping of same-day, same-organism positives.
+  // Select mode stays one-row-per-record so the checkboxes keep their
+  // existing one-to-one meaning.
+  const entries = useMemo(() => selectMode
+    ? sorted.map((t) => ({ key: t.id, tests: [t], single: true }))
+    : groupPositiveTests(sorted, resultNameById), [sorted, selectMode, resultNameById]);
   const [selectedIds, setSelectedIds] = useState([]);
   const [confirmingBulkDelete, setConfirmingBulkDelete] = useState(false);
   const toggleSelected = (id) => setSelectedIds((ids) => ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]);
@@ -1804,6 +1811,15 @@ function TestingLanding({ onOpen, onAdd, T, tests, rankById, refresh, deleteToas
         </div>
       </div>
 
+      {/* 11 Dec — shared row props so a grouped and a single entry get
+          exactly the same open/select/long-press behaviour. */}
+      {(() => {
+        const rowProps = { tests, rankById, resultNameById, T, selectMode, selectedIds, toggleSelected, onOpen, startPress, cancelPress, handleTouchMove };
+        const renderEntry = (entry) => entry.single
+          ? <TestRow key={entry.key} {...rowProps} t={entry.tests[0]} />
+          : <PositiveGroupRow key={entry.key} entry={entry} rowProps={rowProps} />;
+        return (
+      <>
       {/* FIXED 16 Sep 2026 — real report: same "cards read as mobile-
           width content stretched into a wide row" gap already fixed
           on Contacts/Encounters — see Contacts' own comment for the
@@ -1821,13 +1837,11 @@ function TestingLanding({ onOpen, onAdd, T, tests, rankById, refresh, deleteToas
           {/* ADDED — real ask: desktop grid grouped consecutively by
               month, see dateGrouping.js — `sorted` is already newest-
               first, so this is a plain contiguous grouping. */}
-          {groupConsecutive(sorted, (t) => monthLabel(t.date)).map((group) => (
+          {groupConsecutive(entries, (e) => monthLabel(e.tests[0].date)).map((group) => (
             <div key={group.key} style={{ marginBottom: 16 }}>
               <div style={{ ...TYPE.sectionLabel, color: T.textSecondary, marginBottom: 8 }}>{group.key}</div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(380px, 1fr))", gap: 10 }}>
-                {group.items.map((t) => (
-                  <TestRow key={t.id} t={t} tests={tests} rankById={rankById} resultNameById={resultNameById} T={T} selectMode={selectMode} selectedIds={selectedIds} toggleSelected={toggleSelected} onOpen={onOpen} startPress={startPress} cancelPress={cancelPress} handleTouchMove={handleTouchMove} />
-                ))}
+                {group.items.map(renderEntry)}
               </div>
             </div>
           ))}
@@ -1840,11 +1854,12 @@ function TestingLanding({ onOpen, onAdd, T, tests, rankById, refresh, deleteToas
               message={query.trim() ? tr("testing.noTestsMatchSearch", "No tests match your search.") : tr("testing.emptyList", "No tests logged yet. Tap + to add one.")}
             />
           )}
-          {sorted.map((t) => (
-            <TestRow key={t.id} t={t} tests={tests} rankById={rankById} resultNameById={resultNameById} T={T} selectMode={selectMode} selectedIds={selectedIds} toggleSelected={toggleSelected} onOpen={onOpen} startPress={startPress} cancelPress={cancelPress} handleTouchMove={handleTouchMove} />
-          ))}
+          {entries.map(renderEntry)}
         </div>
       )}
+      </>
+        );
+      })()}
       {/* ADDED 26 Aug 2026 — real ask: undo for delete. */}
       {deleteToast && (
         <UndoToast
@@ -1909,6 +1924,47 @@ function TestRow({ t, tests, rankById, resultNameById, T, selectMode, selectedId
         <div style={{ fontSize: 12, color: isOlder ? T.textDisabled : T.textSecondary, marginLeft: 16, marginTop: 2, fontStyle: "italic", opacity: isOlder ? 0.5 : 1 }}>{tr("testing.noResultRecorded", "No result recorded yet")}</div>
       ) : null}
       </div>
+    </div>
+  );
+}
+
+// 11 Dec (owner) — one row for several positive site results on the same
+// day for the same organism. The records are NOT merged: the row is a
+// collapsed view, and each original TestRow is available on tap.
+function PositiveGroupRow({ entry, rowProps }) {
+  const { t: tr } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const tests = entry.tests;
+  const first = tests[0];
+  const sites = groupSites(tests);
+  const label = sites.length > 0 ? sites.join(", ") : tr("testing.groupedSitesFallback", "multiple sites");
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+      <div role="button" tabIndex={0} aria-expanded={open} aria-label={tr("testing.showGroupedResults", "Show {count} positive site results", { count: tests.length })}
+        onClick={() => setOpen((v) => !v)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen((v) => !v); } }}
+        style={{ background: rowProps.T.surface, border: `1px solid ${rowProps.T.actionRed}`, borderRadius: radius.md, padding: 14, cursor: "pointer", display: "flex", alignItems: "center", gap: 10 }}>
+        <span style={{ width: 8, height: 8, borderRadius: radius.full, background: rowProps.T.actionRed, flexShrink: 0 }} />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontSize: 15, fontWeight: 600, color: rowProps.T.textPrimary }}>
+            {first.title || tr("testing.untitledTest", "Untitled test")}
+            <span style={{ fontSize: 10, fontWeight: 700, color: rowProps.T.actionRed, border: `1px solid ${rowProps.T.actionRed}`, borderRadius: 999, padding: "2px 6px", marginLeft: 8, whiteSpace: "nowrap" }}>
+              {tr("testing.siteCount", "{count} sites", { count: tests.length })}
+            </span>
+          </div>
+          <div style={{ fontSize: 12, color: rowProps.T.textSecondary, marginTop: 2, fontFamily: FONT_FAMILY }}>{formatDate(first.date)}</div>
+          <div style={{ fontSize: 12, color: rowProps.T.actionRed, marginTop: 2, fontWeight: 700 }}>
+            {tr("testing.positiveAtSites", "Positive — {sites}", { sites: label })}
+          </div>
+          <span style={{ fontSize: 11, color: rowProps.T.textSecondary, textDecoration: "underline", display: "inline-block", marginTop: 6, minHeight: 20 }}>
+            {open ? tr("testing.hideGroupedResults", "Hide individual results") : tr("testing.showGroupedResultsShort", "Show individual results")}
+          </span>
+        </div>
+      </div>
+      {open && tests.map((t) => (
+        <div key={t.id} style={{ paddingLeft: 16 }}>
+          <TestRow {...rowProps} t={t} />
+        </div>
+      ))}
     </div>
   );
 }

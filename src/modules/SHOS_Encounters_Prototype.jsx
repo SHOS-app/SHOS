@@ -273,7 +273,7 @@ function KinkDetailEditor({ detail, kinkName, role = "", contacts, onChange, T, 
     <div style={{ marginTop: 8, padding: 10, border: `1px solid ${T.border}`, borderRadius: radius.sm, background: T.surfaceVariant }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
         <div style={{ fontSize: TYPE.control.fontSize, fontWeight: 700, color: T.textPrimary }}>{kinkName || "Activity details"}</div>
-        <div role="button" tabIndex={0} aria-expanded={open} onClick={() => setOpen((value) => !value)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen((value) => !value); } }} style={{ fontSize: 11, color: T.contactsTeal, cursor: "pointer", textDecoration: "underline", minHeight: 44, display: "flex", alignItems: "center" }}>
+        <div role="button" tabIndex={0} aria-expanded={open} onClick={() => setOpen((value) => !value)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen((value) => !value); } }} style={{ fontSize: 11, color: T.encountersPink, cursor: "pointer", textDecoration: "underline", minHeight: 44, display: "flex", alignItems: "center" }}>
           {open ? "Hide details" : "Add details"}
         </div>
       </div>
@@ -653,7 +653,7 @@ function RegistryTagPicker({ label, value, onChange, T, registry, placeholder, e
             Protection's "No barrier method"). Rendered as a dashed outline so
             it never reads as a stored selection the user could un-tap. */}
         {derivedChips.map((chip) => (
-          <div key={chip.label} style={{ padding: "4px 9px", borderRadius: radius.full, fontSize: 12, fontWeight: 700, border: `1px dashed ${ACTION.amber}`, color: ACTION_TEXT_SAFE.amber, background: `${ACTION.amber}12` }}>
+          <div key={chip.label} style={{ padding: "4px 9px", borderRadius: radius.full, fontSize: 12, fontWeight: 700, border: `1px dashed ${ACTION.amber}`, color: ACTION_TEXT_SAFE.amber, background: `${ACTION.amber}12`, display: "flex", alignItems: "center", justifyContent: "center", lineHeight: 1.2 }}>
               {chip.label}
           </div>
         ))}
@@ -2121,7 +2121,7 @@ function ActivityDetails({ T, encounterId, onBack, onEdit, onNavigateToRecord, t
                 // single long list.
                 <div key={id} onClick={() => onNavigateToRecord?.("contacts", id)} role={onNavigateToRecord ? "button" : undefined} tabIndex={onNavigateToRecord ? 0 : undefined} aria-label={`Open linked contact: ${anonymise ? ANONYMISED : contactName(contacts, id)}`} onKeyDown={onNavigateToRecord ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onNavigateToRecord("contacts", id); } } : undefined}
                   style={{ padding: "8px 10px", border: `1px solid ${T.border}`, borderRadius: radius.sm, background: T.surfaceVariant, fontSize: TYPE.control.fontSize, color: T.encountersPink, fontWeight: 600, cursor: onNavigateToRecord ? "pointer" : "default", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 8 }}>
-                  <div style={{ width: 24, height: 24, borderRadius: radius.full, background: T.contactsTeal, color: "#FFFFFF", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 700, flexShrink: 0 }}>
+                  <div style={{ width: 24, height: 24, borderRadius: radius.full, background: T.encountersPink, color: "#FFFFFF", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 700, flexShrink: 0 }}>
                     {(anonymise ? ANONYMISED : contactName(contacts, id)).split(" ").map((p) => p[0]).filter(Boolean).join("").slice(0, 2).toUpperCase()}
                   </div>
                   {anonymise ? ANONYMISED : contactName(contacts, id)}
@@ -2683,12 +2683,9 @@ function EncounterEditSheet({ T, encounterId, initialSessionId = "", onClose, on
             <TextField label={tr("encounters.sessionOther", "Session (other — not listed)")} value={form.sessionNote} onChange={set("sessionNote")} T={T} placeholder="Brief note if this does not match a saved session" />
           )}
           <TextField label={tr("encounters.enjoymentRating", "Enjoyment rating (0–100)")} value={form.enjoymentRating} onChange={set("enjoymentRating")} T={T} type="number" />
-          {/* 19 Nov — separate axes from the 0-100 number above: what
-              protection FAILED (condom or medication) and what aftercare
-              happened. Kissing/cuddling/groping already live in myPosition;
-              these capture the rest without overloading the rating. */}
-          <MultiSelectChips label={tr("encounters.protectionFailure", "Contraceptive failure")} value={form.protectionFailure || []} onChange={set("protectionFailure")} options={PROTECTION_FAILURE_OPTIONS} T={T} />
-          <MultiSelectChips label={tr("encounters.aftercare", "Aftercare / how it felt")} value={form.aftercare || []} onChange={set("aftercare")} options={AFTERCARE_OPTIONS} T={T} />
+          {/* 11 Dec (owner): these two belonged with protection, not with
+              the rating on Basics. Moved into the Activity & protection
+              tab's Protection & medication context card below. */}
         </SectionCard>
 
         {/* CHANGED 26 Aug 2026 — real ask: "who and where" together —
@@ -2706,7 +2703,14 @@ function EncounterEditSheet({ T, encounterId, initialSessionId = "", onClose, on
           <label htmlFor="encounter-temp-location" style={{ display: "block", fontSize: 12, fontWeight: 700, color: T.textSecondary, marginBottom: 4 }}>
             {tr("encounters.tempLocation", "Temporary location")}
           </label>
-          <input id="encounter-temp-location" value={form.temporaryLocation || ""} onChange={set("temporaryLocation")}
+          {/* FIXED 11 Dec — `set(key)` stores whatever it is GIVEN. A raw
+              <input> hands it the whole InputEvent, so the field showed
+              "[object Object]", could not be edited, and the event object
+              rode along into the saved encounter — which then broke backup
+              export's structuredClone() with "InputEvent could not be
+              cloned". Extract the value at the boundary, like every other
+              raw textarea in this file already does. */}
+          <input id="encounter-temp-location" value={form.temporaryLocation || ""} onChange={(e) => set("temporaryLocation")(e.target.value)}
             placeholder={tr("encounters.tempLocationPlaceholder", "Hotel name or room — not saved as a place")} aria-label={tr("encounters.tempLocation", "Temporary location")}
             style={{ width: "100%", boxSizing: "border-box", padding: "8px 12px", borderRadius: radius.sm, border: `1px solid ${T.border}`, background: T.bg, color: T.textPrimary, fontFamily: FONT_FAMILY, fontSize: TYPE.control.fontSize, minHeight: 44 }} />
           <div style={{ fontSize: 11, color: T.textDisabled, marginTop: 4 }}>
@@ -2793,6 +2797,11 @@ function EncounterEditSheet({ T, encounterId, initialSessionId = "", onClose, on
               DoxyPEP, from your medication log: {protectionHints.doxyPep.value} — {protectionHints.doxyPep.reason}. It is worked out from your dose log rather than asked, so it stays right as you log doses.
             </div>
           )}
+          {/* 11 Dec (owner) — moved here from Basics: contraceptive failure
+              is a protection fact, and aftercare belongs beside it rather
+              than next to the enjoyment rating. Same fields, same storage. */}
+          <MultiSelectChips label={tr("encounters.protectionFailure", "Contraceptive failure")} value={form.protectionFailure || []} onChange={set("protectionFailure")} options={PROTECTION_FAILURE_OPTIONS} T={T} />
+          <MultiSelectChips label={tr("encounters.aftercare", "Aftercare / how it felt")} value={form.aftercare || []} onChange={set("aftercare")} options={AFTERCARE_OPTIONS} T={T} />
         </SectionCard>
         </div>
 

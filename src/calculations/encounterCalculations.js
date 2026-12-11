@@ -82,6 +82,18 @@ export function lastInteraction(encounters, contactId) {
   return dates.length === 0 ? null : dates[0];
 }
 
+// Mirror of lastInteraction(), earliest date first. Added 11 Dec so the
+// Contacts "First encounter" sort uses real encounter dates, never the
+// contact's createdAt (which is when the RECORD was typed in, not when
+// anyone met).
+export function firstInteraction(encounters, contactId) {
+  const dates = encountersForContact(encounters, contactId)
+    .map((e) => e.date)
+    .filter(Boolean)
+    .sort((a, b) => new Date(a) - new Date(b));
+  return dates.length === 0 ? null : dates[0];
+}
+
 // Convenience bundle — the four numbers together, for the Contact
 // Profile Timeline section in one call rather than four.
 export function contactEncounterSummary(encounters, contactId) {
@@ -94,6 +106,7 @@ export function contactEncounterSummary(encounters, contactId) {
     ratedCount: ratedEncounters.length,
     firstRatedEnjoyment: ratedEncounters[0]?.enjoymentRating ?? null,
     highestEnjoyment: highestEnjoyment(encounters, contactId),
+    firstInteraction: firstInteraction(encounters, contactId),
     lastInteraction: lastInteraction(encounters, contactId),
   };
 }
@@ -133,6 +146,7 @@ export function contactEncounterSummaries(encounters) {
       ratedCount: bucket.ratings.length,
       firstRatedEnjoyment: bucket.ratedDates.sort((a, b) => a.date.localeCompare(b.date))[0]?.rating ?? null,
       highestEnjoyment: bucket.ratings.length === 0 ? null : Math.max(...bucket.ratings),
+      firstInteraction: bucket.dates.length === 0 ? null : bucket.dates.slice().sort((a, b) => new Date(a) - new Date(b))[0],
       lastInteraction: bucket.dates.length === 0 ? null : bucket.dates.slice().sort((a, b) => new Date(b) - new Date(a))[0],
     });
   }
@@ -145,7 +159,7 @@ import { storedDayKey, localDayKey, calendarDaysBetween } from "./dateInputHelpe
 // exactly what contactEncounterSummary(encounters, contactId) returns
 // for such a contact, so callers reading from contactEncounterSummaries()
 // can fall back to this without a special case.
-export const EMPTY_ENCOUNTER_SUMMARY = { count: 0, averageEnjoyment: null, ratedCount: 0, firstRatedEnjoyment: null, highestEnjoyment: null, lastInteraction: null };
+export const EMPTY_ENCOUNTER_SUMMARY = { count: 0, averageEnjoyment: null, ratedCount: 0, firstRatedEnjoyment: null, highestEnjoyment: null, firstInteraction: null, lastInteraction: null };
 
 // Relative-date formatting for the Contact Card's "Last Encounter"
 // field (B1) and Timeline — "3 weeks ago" style, matching the
