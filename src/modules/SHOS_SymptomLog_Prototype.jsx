@@ -5,6 +5,7 @@ import ConfirmDeleteCard from "../components/ConfirmDeleteCard";
 import EmptyState from "../components/EmptyState";
 import UndoToast from "../components/UndoToast";
 import SymptomSelfCareNote from "../components/SymptomSelfCareNote";
+import StatusPill from "../components/StatusPill";
 import { TrashRepository } from "../repositories/trashRepository";
 import { exportRecordAsFile } from "../storage/recordExportService";
 import { SymptomsRegistry } from "../registries/symptomsRegistry";
@@ -673,6 +674,9 @@ function SymptomLogLanding({ onOpen, onAdd, T, entries, refresh, deleteToast, un
         </div>
         <div style={{ fontSize: 12, color: rowT.textSecondary, marginLeft: 16, marginTop: 2, fontFamily: FONT_FAMILY }}>
           {symptomName ? `${symptomName} · ` : ""}{formatDate(e.dateStarted)}{e.severity ? ` · ${e.severity}` : ""}
+        </div>
+        <div style={{ marginLeft: 16, marginTop: 4 }}>
+          <StatusPill T={rowT} tone={isActive ? "bad" : "good"} label={isActive ? "Active" : "Resolved"} />
         </div>
         {/* ADDED 6 Oct 2026 (t081) - a fade alone would convey this state
             VISUALLY only, which this app's own accessibility work treats as a

@@ -17,10 +17,13 @@ describe("older Testing results remain explicit", () => {
     expect(translations.testing.olderTest).toBe("Older test");
   });
 
-  it("keeps the result's positive/negative colour at full opacity", () => {
-    const resultBlock = testRow.match(/resultNames\.length > 0\s*\?\s*\([\s\S]*?\{resultNames\.join\(", "\)\}<\/div>/)?.[0];
+  it("keeps the result's positive/negative state explicit at full opacity", () => {
+    // 11 Dec: the result is now a StatusPill (word + tone), not bare
+    // coloured text. The guard's intent — explicit state, no fading —
+    // stays the same, so check the tone selection instead of a hex colour.
+    const resultBlock = testRow.match(/resultNames\.length > 0\s*\?\s*\([\s\S]*?<StatusPill[\s\S]*?\/>/)?.[0];
     expect(resultBlock, "could not find the visible TestRow result block").toBeTruthy();
-    expect(resultBlock).toMatch(/color:\s*isPositive\s*\?\s*T\.actionRed/);
+    expect(resultBlock).toMatch(/tone=\{isPositive \? "bad" : isNegative \? "good" : "warn"\}/);
     expect(resultBlock).not.toMatch(/opacity\s*:/);
   });
 

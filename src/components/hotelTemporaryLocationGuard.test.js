@@ -36,7 +36,10 @@ describe("hotel encounters and one-off temporary locations", () => {
   it("the form owns the field and never routes it through the location picker", () => {
     expect(ENC).toMatch(/id="encounter-temp-location"/);
     expect(ENC).toMatch(/value=\{form\.temporaryLocation \|\| ""\}/);
-    expect(ENC).toMatch(/onChange=\{set\("temporaryLocation"\)\}/);
+    // 11 Dec: a raw <input> must hand `set()` the STRING, not the
+    // InputEvent. The old assertion locked in the "[object Object]" bug
+    // that also broke backup export's structuredClone().
+    expect(ENC).toMatch(/onChange=\{\(e\) => set\("temporaryLocation"\)\(e\.target\.value\)\}/);
   });
 
   it("card and detail both render it through the shared masking helper", () => {

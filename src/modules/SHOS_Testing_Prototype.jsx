@@ -6,6 +6,7 @@ import { optionValue, optionLabel } from "../calculations/optionShape";
 import ConfirmDeleteCard from "../components/ConfirmDeleteCard";
 import EmptyState from "../components/EmptyState";
 import UndoToast from "../components/UndoToast";
+import StatusPill from "../components/StatusPill";
 import { useLoadedState, useLoadedMemo } from "../calculations/loadedRepositoryState";
 // FIXED 10 Sep 2026 — real bug found by adding ESLint to the project:
 // findClosestMatch (the "did you mean?" typo-suggestion check, used
@@ -1919,7 +1920,9 @@ function TestRow({ t, tests, rankById, resultNameById, T, selectMode, selectedId
       {resultPending ? (
         <div style={{ fontSize: 12, color: isOlder ? T.textDisabled : T.textSecondary, marginLeft: 16, marginTop: 2, fontStyle: "italic", opacity: isOlder ? 0.5 : 1 }}>{tr("testing.pendingExpected", "Pending — expected {date}", { date: formatDate(t.resultDate) })}</div>
       ) : resultNames.length > 0 ? (
-        <div style={{ fontSize: 12, color: isPositive ? T.actionRed : isNegative ? T.actionGreenText : T.goldText, marginLeft: 16, marginTop: 2, fontWeight: isPositive || isNegative ? 700 : 400 }}>{resultNames.join(", ")}</div>
+        <div style={{ marginLeft: 16, marginTop: 4 }}>
+          <StatusPill T={T} tone={isPositive ? "bad" : isNegative ? "good" : "warn"} label={resultNames.join(", ")} />
+        </div>
       ) : t.resultDate && new Date(t.resultDate) <= new Date() ? (
         <div style={{ fontSize: 12, color: isOlder ? T.textDisabled : T.textSecondary, marginLeft: 16, marginTop: 2, fontStyle: "italic", opacity: isOlder ? 0.5 : 1 }}>{tr("testing.noResultRecorded", "No result recorded yet")}</div>
       ) : null}
@@ -1952,8 +1955,8 @@ function PositiveGroupRow({ entry, rowProps }) {
             </span>
           </div>
           <div style={{ fontSize: 12, color: rowProps.T.textSecondary, marginTop: 2, fontFamily: FONT_FAMILY }}>{formatDate(first.date)}</div>
-          <div style={{ fontSize: 12, color: rowProps.T.actionRed, marginTop: 2, fontWeight: 700 }}>
-            {tr("testing.positiveAtSites", "Positive — {sites}", { sites: label })}
+          <div style={{ marginTop: 4 }}>
+            <StatusPill T={rowProps.T} tone="bad" label={tr("testing.positiveAtSites", "Positive — {sites}", { sites: label })} />
           </div>
           <span style={{ fontSize: 11, color: rowProps.T.textSecondary, textDecoration: "underline", display: "inline-block", marginTop: 6, minHeight: 20 }}>
             {open ? tr("testing.hideGroupedResults", "Hide individual results") : tr("testing.showGroupedResultsShort", "Show individual results")}

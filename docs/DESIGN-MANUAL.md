@@ -20,6 +20,8 @@ The source of truth for colours, type, radius, and fonts is `src/calculations/de
 5. **Shared components win.** If a presentational pattern appears in three or more modules, consolidate it before adding a fourth copy.
 6. **Exceptions are named.** A deliberate deviation is documented here or in the relevant component. An undocumented deviation is drift.
 7. **Solid surfaces only.** All cards, sheets, and containers use opaque solid backgrounds (NEUTRAL.surface / NEUTRAL_DARK.surface) with 1px borders. There is no glassmorphism, backdrop blur, or translucent layering in the design system. Earlier audit notes referenced "frosted glass" aspirationally; the actual implementation is solid surfaces with subtle borders and accent outlines. Do not introduce translucency.
+8. **Status is a word, not just a colour (11 Dec 2026).** Use `src/components/StatusPill.jsx` for at-a-glance state in lists: uppercase text plus an optional Phosphor icon, toned good/warn/bad/neutral. The dot is decorative alongside it, never the only signal. `role="status"` only when the value changes without the user acting. No emoji as status icons — they are user data (Contacts rating) and screen readers announce the emoji name. Static pills in Testing results, Vaccinations and Symptom Log use the shared component; Home's rings already carry their state word in the caption.
+9. **Warn about pale custom colours (11 Dec 2026).** `designTokens.js` exports `whiteTextContrast()` / `darkenForWhiteText()`. Colour scheme shows a warning when a chosen accent would carry white text below 4.5:1 and offers a darker version of the same hue; it never changes the user's choice without a tap.
 
 ![Colour roles](design-manual/color-roles.svg)
 

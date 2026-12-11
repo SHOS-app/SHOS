@@ -4,6 +4,7 @@ import { VaccinationRepository, DEFAULT_VACCINATION } from "../repositories/vacc
 import ConfirmDeleteCard from "../components/ConfirmDeleteCard";
 import EmptyState from "../components/EmptyState";
 import UndoToast from "../components/UndoToast";
+import StatusPill from "../components/StatusPill";
 import { TrashRepository } from "../repositories/trashRepository";
 import { exportRecordAsFile } from "../storage/recordExportService";
 // ADDED 19 Aug 2026 — VACCINE_OPTIONS/REASON_OPTIONS/INJECTION_SITE_OPTIONS
@@ -1059,8 +1060,11 @@ function VaccinationRow({ v, T, tr, selectMode, selectedIds, toggleSelected, onO
       </div>
       <div style={{ fontSize: 12, color: T.textSecondary, marginLeft: 16, marginTop: 2, fontFamily: FONT_FAMILY }}>{formatDate(v.date)}</div>
       {rowNextDue && (
-        <div style={{ fontSize: 12, color: overdue ? T.actionRed : T.textSecondary, marginLeft: 16, marginTop: 2, fontWeight: overdue ? 700 : 400 }}>
-          {overdue ? tr("vaccinations.overdueSince", "Overdue since") : tr("vaccinations.nextDue", "Next due")} {formatDate(rowNextDue)}
+        <div style={{ display: "flex", alignItems: "center", gap: 6, marginLeft: 16, marginTop: 4 }}>
+          <StatusPill T={T} tone={overdue ? "bad" : "good"} label={overdue ? "Overdue" : "Up to date"} />
+          <span style={{ fontSize: 12, color: T.textSecondary }}>
+            {overdue ? tr("vaccinations.overdueSince", "Overdue since") : tr("vaccinations.nextDue", "Next due")} {formatDate(rowNextDue)}
+          </span>
         </div>
       )}
       </div>

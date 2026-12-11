@@ -435,6 +435,38 @@ export function deriveDarkAccent(hex) {
   return hslToHex(h, targetS, Math.max(l, 62));
 }
 
+// ADDED 11 Dec (owner) — a user can pick a very light accent and the app
+// still paints WHITE text on the filled banner/FAB. Warn in Colour scheme
+// rather than silently changing their choice, and offer a darker version
+// of the SAME hue that does clear WCAG AA for white text. Uses the exact
+// WCAG relative-luminance formula, the same one the axe gate uses.
+export function contrastRatio(a, b) {
+  const lum = (hex) => {
+    const m = /^#?([a-f\d]{6})$/i.exec(hex);
+    if (!m) return null;
+    const [r, g, bl] = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16) / 255)
+      .map((v) => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const la = lum(a), lb = lum(b);
+  if (la == null || lb == null) return null;
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+export function whiteTextContrast(hex) {
+  return contrastRatio("#FFFFFF", hex);
+}
+
+export function darkenForWhiteText(hex, target = 4.5) {
+  const { h, s, l } = hexToHsl(hex);
+  if (whiteTextContrast(hex) >= target) return hex;
+  for (let lightness = Math.floor(l) - 2; lightness >= 8; lightness -= 2) {
+    const candidate = hslToHex(h, s, lightness);
+    if (whiteTextContrast(candidate) >= target) return candidate;
+  }
+  return hslToHex(h, s, 8);
+}
+
 // The actual per-module fix built on top of deriveDarkAccent(): keeps
 // a module's EXISTING hand-picked dark-mode default exactly as-is
 // (e.g. Encounters' own recently-chosen "#D370C7" neon plum, or

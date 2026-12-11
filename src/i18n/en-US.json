@@ -1044,7 +1044,9 @@
     "cvdPalette": "Colour-blind friendly palette",
     "resetToDefault": "Reset to default",
     "colourScheme": "Colour scheme",
-    "customiseColour": "Customise {label} colour"
+    "customiseColour": "Customise {label} colour",
+    "lowContrastWarning": "White text on this colour can be hard to read in light mode.",
+    "useContrastSafe": "Use a darker version of this colour"
   },
   "stats": {
     "moreInfo": "More information",
