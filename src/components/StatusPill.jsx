@@ -14,10 +14,14 @@ export default function StatusPill({ label, tone = "neutral", icon: Icon, T, liv
   const goodText = pick("actionGreenText", ACTION_TEXT_SAFE.green);
   const warn = pick("goldText", ACTION.gold);
   const bad = pick("actionRed", ACTION.red);
+  // A11y 11 Dec: raw actionRed on its own 1A tint is only ~3.97:1 at
+  // 10px bold. Use the darker text-safe stand-in designed for exactly
+  // this text-on-own-tint pattern (same fix the badges already use).
+  const badText = pick("actionRedText", ACTION_TEXT_SAFE.red);
   const tones = {
     good: { fg: goodText, bg: `${good}1A`, border: good },
     warn: { fg: warn, bg: `${warn}1A`, border: warn },
-    bad: { fg: bad, bg: `${bad}1A`, border: bad },
+    bad: { fg: badText, bg: `${bad}1A`, border: bad },
     neutral: { fg: pick("textSecondary", NEUTRAL.textSecondary), bg: pick("surface", NEUTRAL.surface), border: pick("border", NEUTRAL.border) },
   };
   const p = tones[tone] || tones.neutral;

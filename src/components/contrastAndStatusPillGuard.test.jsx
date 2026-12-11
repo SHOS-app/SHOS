@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { contrastRatio, whiteTextContrast, darkenForWhiteText } from "../calculations/designTokens";
+import { ACTION, ACTION_TEXT_SAFE, contrastRatio, whiteTextContrast, darkenForWhiteText } from "../calculations/designTokens";
 import StatusPill from "./StatusPill";
 
 const T = {
@@ -35,6 +35,16 @@ describe("contrast-safe custom colours", () => {
 });
 
 describe("StatusPill", () => {
+  it("uses a text-safe red on its red tint (axe 11 Dec finding)", () => {
+    const tint = (() => {
+      const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+      const fg = rgb(ACTION.red), a = 0x1A / 255;
+      return "#" + fg.map((v) => Math.round(v * a + 255 * (1 - a)).toString(16).padStart(2, "0")).join("");
+    })();
+    expect(contrastRatio(ACTION_TEXT_SAFE.red, tint)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(ACTION.red, tint)).toBeLessThan(4.5);
+  });
+
   it("shows the state as a visible word, not an emoji", () => {
     render(<StatusPill T={T} tone="bad" label="Positive" />);
     expect(screen.getByText("Positive")).toBeTruthy();
