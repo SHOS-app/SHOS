@@ -128,6 +128,14 @@ Colour scheme now warns when a chosen accent would carry white text below
 without a tap. The app still does not globally pick a dark foreground from an
 accent's luminance.
 
+An appropriateness review of proposed new features (13 Dec) concluded that an
+outbound-log screen, a one-page clinic summary and quick-capture text parsing
+would duplicate what already exists (privacy policy + Data & network, the
+multi-page Clinic Card PDF, and registry pickers + quick-add). Instead of adding
+screens, `src/storage/outboundPrivacyGuard.test.js` hardens the existing
+promise: it proves the real outbound call sites still exist and asserts that no
+request URL, user-set endpoint, coordinate or postcode is stored or logged.
+
 On 13 Dec the accepted 38 `nested-interactive` findings were fixed (Encounter
 status dot is a non-focusable image; Home rows use a real button with the info
 affordance outside it). The full axe sweep is clean at both viewports and
