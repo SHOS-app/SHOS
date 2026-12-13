@@ -1070,12 +1070,30 @@ function HomeScreen({ onQuickAdd, onOpenSettings, onOpenSearch, onNavigateToReco
     : null;
   const contraOverdue = contraDaysUntilDue != null && contraDaysUntilDue < 0;
 
-  const SummaryRow = ({ label, value, onClick, moduleColor }) => (
-    <div onClick={onClick} role={onClick ? "button" : undefined} tabIndex={onClick ? 0 : undefined} aria-label={onClick ? label : undefined} onKeyDown={onClick ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } } : undefined} style={{ display: "flex", justifyContent: "space-between", padding: "10px 0", borderBottom: "1px solid " + (darkMode ? DARK.border : NEUTRAL.border), cursor: onClick ? "pointer" : "default" }}>
+  // 13 Dec — the row used to be the button, which made any info affordance
+  // inside a value a focusable descendant (axe nested-interactive). The row
+  // is now a plain container: navigation is a real <button>, and any extra
+  // affordance is passed via `extra` OUTSIDE that button.
+  const SummaryRow = ({ label, value, onClick, moduleColor, extra }) => {
+    const labelSpan = (
       <span style={{ fontSize: TYPE.control.fontSize, color: moduleColor || (darkMode ? DARK.textSecondary : NEUTRAL.textSecondary), fontWeight: 600, flexShrink: 0, whiteSpace: "nowrap", paddingRight: 12 }}>{label}</span>
+    );
+    const valueSpan = (
       <span style={{ fontSize: TYPE.control.fontSize, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary, fontWeight: 600, textAlign: "right", minWidth: 0, overflowWrap: "anywhere" }}>{value}</span>
-    </div>
-  );
+    );
+    return (
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "10px 0", borderBottom: "1px solid " + (darkMode ? DARK.border : NEUTRAL.border) }}>
+        {onClick ? (
+          <button type="button" onClick={onClick} aria-label={label} style={{ flex: 1, minWidth: 0, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, background: "transparent", border: 0, padding: 0, cursor: "pointer", textAlign: "left", minHeight: 44, fontFamily: FONT_FAMILY }}>
+            {labelSpan}{valueSpan}
+          </button>
+        ) : (
+          <div style={{ flex: 1, minWidth: 0, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>{labelSpan}{valueSpan}</div>
+        )}
+        {extra}
+      </div>
+    );
+  };
 
   // CHANGED — real ask: "bigger... button colour change to module
   // theme" — same treatment just applied to Clinic Card/Timeline.
@@ -1523,7 +1541,10 @@ function HomeScreen({ onQuickAdd, onOpenSettings, onOpenSearch, onNavigateToReco
         <SummaryRow label={tr("home.lastDoxyPepDose", "Last DoxyPEP dose")} moduleColor={medsBlue} value={doxyStatus.lastDoseAt ? formatDoseTime(doxyStatus.lastDoseAt) : "None yet"} onClick={() => onNavigateToRecord("medication", doxyStatus.medicationId)} />
         <SummaryRow label={tr("home.lastMedicationDose", "Last medication dose")} moduleColor={medsBlue} value={lastDose ? `${lastDose.name} · ${formatDoseTime(lastDose.date)}` : "None yet"} />
         <SummaryRow label={tr("home.lastTest", "Last test")} moduleColor={healthcareColor} value={lastTest ? `${lastTest.title || lastTest.testingFor.join("/") || "Test"} · ${formatRelativeDate(lastTest.date)}` : "None yet"} onClick={lastTest ? () => onNavigateToRecord("healthcare", lastTest.id, "testing") : undefined} />
-        <SummaryRow label={tr("home.nextClinicVisit", "Next clinic visit")} moduleColor={healthcareColor} value={nextVisit ? `${(nextVisit.reasonForVisit || []).join("/") || nextVisit.title || "Visit"} · ${formatExactDate(nextVisit.date)}` : <>No future visit booked — BASHH advises 3/12 monthly testing <span style={{ display: "inline-flex", verticalAlign: "middle" }}><JargonNote theme={darkMode ? DARK : NEUTRAL} noteKey="bashh" label="BASHH guidance" onOpen={onOpenGlossary} /></span></>} onClick={nextVisit ? () => onNavigateToRecord("healthcare", nextVisit.id, "clinicVisits") : () => onQuickAdd("healthcare", "clinicVisits", { isFutureAppointment: true })} />
+        <SummaryRow label={tr("home.nextClinicVisit", "Next clinic visit")} moduleColor={healthcareColor}
+          value={nextVisit ? `${(nextVisit.reasonForVisit || []).join("/") || nextVisit.title || "Visit"} · ${formatExactDate(nextVisit.date)}` : "No future visit booked — BASHH advises 3/12 monthly testing"}
+          extra={!nextVisit ? <span style={{ display: "inline-flex", verticalAlign: "middle" }}><JargonNote theme={darkMode ? DARK : NEUTRAL} noteKey="bashh" label="BASHH guidance" onOpen={onOpenGlossary} /></span> : undefined}
+          onClick={nextVisit ? () => onNavigateToRecord("healthcare", nextVisit.id, "clinicVisits") : () => onQuickAdd("healthcare", "clinicVisits", { isFutureAppointment: true })} />
         {/* ADDED — real ask: Menstrual/Contraception real results on
             the dashboard, same "click opens the actual record" pattern
             as every row above — not a separate stats section, this

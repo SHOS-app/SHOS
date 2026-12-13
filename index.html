@@ -57,6 +57,14 @@
          is a single-line override of a browser default, not a new
          stylesheet convention. -->
     <style>html, body { margin: 0; padding: 0; }</style>
+    <!-- 13 Dec 2026 (WCAG 2.4.7/2.4.13): one visible focus indicator for
+         every control, including custom div buttons. The halo keeps it
+         visible on both light surfaces and near-dark surfaces; the app's
+         own dark toggle does not change this rule. -->
+    <style>
+      :focus-visible { outline: 2px solid #14477A; outline-offset: 2px; box-shadow: 0 0 0 4px rgba(255,255,255,.9); }
+      @media (prefers-color-scheme: dark) { :focus-visible { outline-color: #9CCBFF; box-shadow: 0 0 0 4px rgba(0,0,0,.9); } }
+    </style>
     <!-- ADDED 16 Nov 2026 — real device finding (horizontal-skew + nav-bar
          drift). Under viewport-fit=cover the WebView owns document-level
          scrolling, and its built-in overscroll lets the whole page pan

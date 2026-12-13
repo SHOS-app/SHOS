@@ -501,7 +501,7 @@ export default function GlobalSearchScreen({ onClose, onNavigate, initialQuery =
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={tr("globalSearch.placeholder", "Search contacts, medications, activities, tests, and more...")}
-          style={{ flex: 1, border: "none", outline: "none", fontSize: 15, background: "transparent", color: T.textPrimary, fontFamily: FONT_FAMILY }}
+          style={{ flex: 1, border: "none", fontSize: 15, background: "transparent", color: T.textPrimary, fontFamily: FONT_FAMILY }}
         />
         <X size={20} color={T.textSecondary} role="button" tabIndex={0} style={{ cursor: "pointer", flexShrink: 0, padding: 12, boxSizing: "content-box", marginTop: -12, marginRight: -12, marginBottom: -12, marginLeft: -12}} onClick={onClose} aria-label={tr("globalSearch.close", "Close search")}
           onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClose(); } }} />

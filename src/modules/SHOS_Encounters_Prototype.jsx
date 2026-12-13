@@ -1242,7 +1242,12 @@ function EncounterCard({ encounter, contacts, T, onClick, selectMode = false, se
           <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
             {/* Title line */}
             <div style={{ display: "flex", alignItems: "center", gap: 0, minWidth: 0 }}>
-              <div style={{ width: 8, height: 8, borderRadius: radius.full, background: T.actionGreen, flex: "0 0 8px", marginRight: 14, cursor: "pointer" }} role="button" tabIndex={0} title="Active contact" aria-label="Active contact" />
+              {/* 13 Dec — this was a role="button" tabIndex=0 with no click
+                  handler, nested inside the card's own button. It is a
+                  STATUS DOT, not a control: role="img" keeps its meaning to
+                  screen readers without adding a focusable descendant
+                  (axe nested-interactive, 18 findings on this screen). */}
+              <div style={{ width: 8, height: 8, borderRadius: radius.full, background: T.actionGreen, flex: "0 0 8px", marginRight: 14 }} role="img" aria-label="Active contact" />
               <div style={{ minWidth: 0 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", minWidth: 0 }}>
                   <span style={{ fontFamily: FONT_FAMILY, fontWeight: 600, fontSize: 15, color: T.textPrimary }}>{encounter.title || tr("encounters.untitledEncounter", "Untitled encounter")}</span>

@@ -536,9 +536,9 @@ function AppLockScreen({ onUnlock, onUnlockDecoy }) {
         </div>
         <input value={recoveryString} onChange={(e) => { setRecoveryString(e.target.value); setRecoveryError(""); }} type="password" autoFocus placeholder="Recovery string"
           style={{ width: 260, padding: "12px 16px", borderRadius: 8, border: "none", fontSize: 15, marginBottom: 10, boxSizing: "border-box" }} />
-        <input value={recoveryNewPin} onChange={(e) => { setRecoveryNewPin(e.target.value); setRecoveryError(""); }} type="password" inputMode="numeric" placeholder="New PIN"
+        <input value={recoveryNewPin} onChange={(e) => { setRecoveryNewPin(e.target.value); setRecoveryError(""); }} type="password" inputMode="numeric" autoComplete="new-password" placeholder="New PIN"
           style={{ width: 260, padding: "12px 16px", borderRadius: 8, border: "none", fontSize: 15, textAlign: "center", marginBottom: 10, boxSizing: "border-box" }} />
-        <input value={recoveryNewPinConfirm} onChange={(e) => { setRecoveryNewPinConfirm(e.target.value); setRecoveryError(""); }} type="password" inputMode="numeric" placeholder="Confirm new PIN"
+        <input value={recoveryNewPinConfirm} onChange={(e) => { setRecoveryNewPinConfirm(e.target.value); setRecoveryError(""); }} type="password" inputMode="numeric" autoComplete="new-password" placeholder="Confirm new PIN"
           onKeyDown={(e) => { if (e.key === "Enter") attemptRecovery(); }}
           style={{ width: 260, padding: "12px 16px", borderRadius: 8, border: "none", fontSize: 15, textAlign: "center", marginBottom: 12, boxSizing: "border-box" }} />
         {recoveryError && <div style={{ fontSize: 12, color: ACTION.red, marginBottom: 12, textAlign: "center" }}>{recoveryError}</div>}
@@ -562,7 +562,7 @@ function AppLockScreen({ onUnlock, onUnlockDecoy }) {
           <Fingerprint size={16} /> {biometricAttempting ? "Checking…" : "Unlock with biometrics"}
         </button>
       )}
-      <input value={pin} onChange={(e) => { setPin(e.target.value); setError(""); }} type="password" inputMode="numeric" autoFocus
+      <input value={pin} onChange={(e) => { setPin(e.target.value); setError(""); }} type="password" inputMode="numeric" autoComplete="current-password" autoFocus
         onKeyDown={(e) => { if (e.key === "Enter") attempt(); }}
         style={{ width: 200, padding: "12px 16px", borderRadius: 8, border: "none", fontSize: 16, textAlign: "center", marginBottom: 12, boxSizing: "border-box" }} />
       {error && <div style={{ fontSize: 12, color: ACTION.red, marginBottom: 12 }}>{error}</div>}
@@ -809,6 +809,11 @@ const ONBOARDING_SLIDES = [
 ];
 
 
+// Pa11y 13 Dec: ACCENTS.home (#008585) gives white text 4.47:1, just under
+// AA, and a user-customised Home colour could be far lighter. Onboarding is
+// not a module banner, so it uses its own slightly darker fixed teal.
+const ONBOARDING_BG = "#007C7C";
+
 function OnboardingScreen({ onFinish }) {
   const [step, setStep] = useState(0);
   const isLast = step === ONBOARDING_SLIDES.length - 1;
@@ -845,7 +850,7 @@ function OnboardingScreen({ onFinish }) {
   const isDesktopWidth = useIsDesktopWidth();
 
   return (
-    <div style={{ position: "fixed", inset: 0, paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)", background: ACCENTS.home, display: "flex", flexDirection: "column", zIndex: 999, fontFamily: FONT_FAMILY }}>
+    <div style={{ position: "fixed", inset: 0, paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)", background: ONBOARDING_BG, display: "flex", flexDirection: "column", zIndex: 999, fontFamily: FONT_FAMILY }}>
       <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "0 32px", textAlign: "center", ...(isDesktopWidth ? { maxWidth: 560, margin: "0 auto" } : {}) }}>
         {/* CHANGED — real ask: use the actual app icon here too, not
             the hand-drawn PulseLogo SVG — same real image
@@ -865,7 +870,7 @@ function OnboardingScreen({ onFinish }) {
         <h1 style={{ ...(step === 0 ? TYPE.subScreenTitle : TYPE.screenTitle), margin: 0, color: "#FFFFFF", marginTop: step === 0 ? 18 : 0, marginBottom: 14 }}>
           {step === 0 ? "Welcome" : slide.title}
         </h1>
-        <div style={{ fontSize: 14, color: "rgba(255,255,255,0.85)", lineHeight: 1.6 }}>{slide.body}</div>
+        <div style={{ fontSize: 14, color: "#FFFFFF", lineHeight: 1.6 }}>{slide.body}</div>
       </div>
       {/* R10 — give the dots their own space so they can't be squeezed into
           the slide text on a short viewport; role=group + label so a screen
@@ -895,7 +900,7 @@ function OnboardingScreen({ onFinish }) {
             </button>
           )}
           <button onClick={advance}
-            style={{ flex: 1, padding: "14px 0", borderRadius: 999, border: "none", background: "#FFFFFF", color: ACCENTS.home, fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
+            style={{ flex: 1, padding: "14px 0", borderRadius: 999, border: "none", background: "#FFFFFF", color: ONBOARDING_BG, fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
             {isLast ? "Get started" : "Next"}
           </button>
         </div>
@@ -3452,7 +3457,10 @@ const [acknowledgedReminders, setAcknowledgedReminders] = useState([]);
           is active, so it's the correct, single place for the
           landmark — no layout change, `<main>`'s own default display
           matches the `<div>` it replaces. */}
-      <main style={{ flex: 1, overflowY: "auto", paddingTop: `calc(env(safe-area-inset-top) + ${topBannerTotal}px)`, paddingBottom: "env(safe-area-inset-bottom)" }}>
+      {/* 13 Dec (WCAG 2.4.11): when focus is moved by script or scrolled to,
+          keep the target below the sticky banner/subheading instead of
+          letting the bar cover it. Mirrors <main>'s own paddingTop. */}
+      <main style={{ flex: 1, overflowY: "auto", paddingTop: `calc(env(safe-area-inset-top) + ${topBannerTotal}px)`, paddingBottom: "env(safe-area-inset-bottom)", scrollPaddingTop: `calc(env(safe-area-inset-top) + ${topBannerTotal}px)` }}>
         {active === "home" ? (
           <HomeScreen demoSession={tourStep?.demoSession === true} onQuickAdd={handleQuickAdd} onOpenSettings={() => setSettingsScreen("settings")} onOpenSearch={() => setShowSearch(true)} onNavigateToRecord={navigateToRecord} onQuickAddWithPrefill={handleQuickAddWithPrefill} onOpenCalendar={openSettingsToCalendar} onOpenGlossary={openSettingsToGlossary} registerModuleBackHandler={registerModuleBackHandler} onLockNow={() => setLocked(true)} onQuickExit={handleQuickExit}
             markClinicCardReturn={markClinicCardReturn} openClinicCardOnMount={clinicCardReturnTab === "home"} onConsumedClinicCardReopen={() => setClinicCardReturnTab(null)} />

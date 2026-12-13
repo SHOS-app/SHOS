@@ -42,7 +42,9 @@ describe("a11y gate ratchet", () => {
   it("baseline records every accepted rule with a reason", () => {
     const b = JSON.parse(read("a11y-baseline.json"));
     const rules = Object.keys(b);
-    expect(rules.length).toBeGreaterThan(0);
+    // 13 Dec: the accepted nested-interactive debt was fixed, so an EMPTY
+    // baseline is now the expected good state. The old assertion that there
+    // must be at least one accepted rule would have blocked that fix.
     for (const r of rules) expect(b[r]).toMatchObject({ count: expect.any(Number), reason: expect.any(String) });
   });
 });

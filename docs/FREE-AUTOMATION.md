@@ -123,7 +123,13 @@ map that `resolveDarkAccent()` checks, so dark mode ignored the CVD/custom
 colours of every module with a hand-picked companion; and the bottom nav used
 a module-load string copy of the accent, so it never followed a custom palette.
 Guards: `darkAccentOverrideGuard.test.js`, `navAccentLiveGuard.test.js`.
-Remaining limitation: a very light custom accent still gets white text on its
-filled banner, which can be low-contrast; the app does not (yet) pick a dark
-foreground from the accent's luminance. That is a user-chosen colour, not a
-default-palette defect.
+Colour scheme now warns when a chosen accent would carry white text below
+4.5:1 and offers a darker version of the same hue; it never changes the choice
+without a tap. The app still does not globally pick a dark foreground from an
+accent's luminance.
+
+On 13 Dec the accepted 38 `nested-interactive` findings were fixed (Encounter
+status dot is a non-focusable image; Home rows use a real button with the info
+affordance outside it). The full axe sweep is clean at both viewports and
+`a11y-baseline.json` is now `{}`. See `docs/A11Y-2026-12-13.md` for the WCAG
+2.2 gap audit; the zero baseline is not by itself an AA claim.
