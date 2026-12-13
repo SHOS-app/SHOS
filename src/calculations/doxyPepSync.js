@@ -23,6 +23,15 @@ import { sendWidgetUpdate } from "./widgetBridgeUpdate";
 import { getWidgetBridge } from "./widgetBridge";
 
 
+// A stored activity date is a fake-UTC wall-clock string; format in UTC so
+// the day shown in a notification cannot shift with the device timezone.
+function formatActivityDay(iso) {
+  if (!iso) return "recorded activity";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "recorded activity";
+  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+}
+
 // ADDED — real ask: unified notifications on/off switchboard. Gates
 // only the NATIVE notification below — the returned `status` object
 // (what Home's own in-app banner reads) is computed and returned
@@ -103,7 +112,11 @@ export async function syncDoxyPepAlert() {
     // reading the app invites a dose later than the guidance allows for the
     // earlier exposure. Corrected to FIRST, which is what the code has always
     // done.
-    body: "Around 72 hours from the first qualifying activity you recorded. Always take as agreed with your medical team/doctor.",
+    // 13 Dec (owner) — two facts only, with the medicine named so it is
+    // unambiguous when someone tracks several medications. No window length
+    // and no instruction to take anything: the app records, the person and
+    // their clinician decide. The clinician line stays (clinicalCopyGuard).
+    body: `DoxyPEP — first eligible activity: ${formatActivityDay(status.windowStartIso)}; no DoxyPEP dose logged since this. Always take as agreed with your medical team/doctor.`,
     at: status.deadline,
     actionTypeId: DOXYPEP_ACTION_TYPE_ID,
     kind: "DoxyPEP reminder",

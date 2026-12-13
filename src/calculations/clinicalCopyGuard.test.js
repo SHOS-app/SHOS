@@ -9,6 +9,11 @@ describe("non-clinical wording", () => {
     const src = read("src/calculations/doxyPepSync.js");
     expect(src).toContain("Always take as agreed with your medical team/doctor.");
     expect(src).not.toMatch(/take your DoxyPEP dose/i);
+    // 13 Dec: name the medicine and state two facts only — no window
+    // arithmetic and no instruction to take a dose.
+    expect(src).toContain("DoxyPEP — first eligible activity:");
+    expect(src).toContain("no DoxyPEP dose logged since this");
+    expect(src).not.toContain("Around 72 hours from the first qualifying activity");
   });
 
   it("retest copy is a discussion prompt, not an instruction", () => {
