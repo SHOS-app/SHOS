@@ -1377,6 +1377,7 @@ export default function App() {
   // just the main Settings menu.
   const [settingsInitialScreen, setSettingsInitialScreen] = useState(null);
   const openSettingsToCalendar = () => { setSettingsInitialScreen("calendar"); setSettingsScreen("settings"); };
+  const openSettingsToLocations = () => { setSettingsInitialScreen("locations"); setSettingsScreen("settings"); };
   const openSettingsToPrivacy = () => { setSettingsInitialScreen("privacy"); setSettingsScreen("settings"); };
   // ADDED 2 Oct 2026 - the U=U note's "U=U" link opens the Glossary entry that
   // carries the sourced citations. Same shape as openSettingsToPrivacy above, so
@@ -3462,7 +3463,7 @@ const [acknowledgedReminders, setAcknowledgedReminders] = useState([]);
           letting the bar cover it. Mirrors <main>'s own paddingTop. */}
       <main style={{ flex: 1, overflowY: "auto", paddingTop: `calc(env(safe-area-inset-top) + ${topBannerTotal}px)`, paddingBottom: "env(safe-area-inset-bottom)", scrollPaddingTop: `calc(env(safe-area-inset-top) + ${topBannerTotal}px)` }}>
         {active === "home" ? (
-          <HomeScreen demoSession={tourStep?.demoSession === true} onQuickAdd={handleQuickAdd} onOpenSettings={() => setSettingsScreen("settings")} onOpenSearch={() => setShowSearch(true)} onNavigateToRecord={navigateToRecord} onQuickAddWithPrefill={handleQuickAddWithPrefill} onOpenCalendar={openSettingsToCalendar} onOpenGlossary={openSettingsToGlossary} registerModuleBackHandler={registerModuleBackHandler} onLockNow={() => setLocked(true)} onQuickExit={handleQuickExit}
+          <HomeScreen demoSession={tourStep?.demoSession === true} onQuickAdd={handleQuickAdd} onOpenSettings={() => setSettingsScreen("settings")} onOpenSearch={() => setShowSearch(true)} onNavigateToRecord={navigateToRecord} onQuickAddWithPrefill={handleQuickAddWithPrefill} onOpenCalendar={openSettingsToCalendar} onOpenLocations={openSettingsToLocations} onOpenGlossary={openSettingsToGlossary} registerModuleBackHandler={registerModuleBackHandler} onLockNow={() => setLocked(true)} onQuickExit={handleQuickExit}
             markClinicCardReturn={markClinicCardReturn} openClinicCardOnMount={clinicCardReturnTab === "home"} onConsumedClinicCardReopen={() => setClinicCardReturnTab(null)} />
         ) : ActiveModule ? (
           <Suspense fallback={<SkeletonList T={{ surfaceVariant: darkMode ? DARK.surfaceVariant : NEUTRAL.surfaceVariant }} reducedMotion={reducedMotion} rows={6} />}>

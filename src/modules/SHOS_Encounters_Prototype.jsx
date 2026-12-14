@@ -2103,6 +2103,29 @@ function EncounterEditSheet({ T, encounterId, initialSessionId = "", onClose, on
   const [showNewSession, setShowNewSession] = useState(false);
   const [showLinkSession, setShowLinkSession] = useState(false);
   const [newSessionTitle, setNewSessionTitle] = useState("");
+  // 14 Dec — create a reusable location without leaving the encounter form.
+  const [showNewLocation, setShowNewLocation] = useState(false);
+  const [newLocationName, setNewLocationName] = useState("");
+  const [newLocationAddress, setNewLocationAddress] = useState("");
+  const [newLocationContactId, setNewLocationContactId] = useState("");
+  const [newLocationError, setNewLocationError] = useState("");
+  const saveNewLocation = async () => {
+    const name = newLocationName.trim();
+    if (!name) { setNewLocationError(tr("encounters.newLocationNameRequired", "Enter a name for the location.")); return; }
+    try {
+      const created = await LocationsRepository.create({
+        name,
+        address: newLocationAddress.trim(),
+        relatedContactId: newLocationContactId,
+      });
+      isDirty.current = true;
+      set("locationId")(created.id);
+      setShowNewLocation(false);
+      setNewLocationName(""); setNewLocationAddress(""); setNewLocationContactId(""); setNewLocationError("");
+    } catch {
+      setNewLocationError(tr("encounters.newLocationSaveFailed", "Could not save that location. Check the name and try again."));
+    }
+  };
   // ADDED 26 Aug 2026 — real ask, decided: can't add an Activity for
   // someone not yet in Contacts, since AttendeePicker only searches
   // existing contacts. Rather than blocking with a warning, allow a
@@ -2532,6 +2555,28 @@ function EncounterEditSheet({ T, encounterId, initialSessionId = "", onClose, on
         <SectionCard title={tr("encounters.attendeesLocation", "Attendees & Location")} T={T}>
           <AttendeePicker value={form.attendeeIds} onChange={set("attendeeIds")} T={T} contacts={contacts} onCreatePlaceholder={createPlaceholderContact} onAddAnonymous={addAnonymousAttendee} />
           <RegistrySinglePicker label={tr("encounters.location", "Location")} value={form.locationId} onChange={set("locationId")} T={T} registry={LocationsRepository} placeholder={tr("encounters.locationPlaceholder", "e.g. His place, Sauna, or a written address")} showLocateButton contacts={contacts} attendeeIds={form.attendeeIds} />
+          {/* 14 Dec — create a reusable place here instead of leaving the
+              form. The optional contact link uses Locations' existing
+              relatedContactId field, so no repository change is needed. */}
+          <div style={{ paddingTop: 6 }}>
+            <span role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setShowNewLocation((v) => !v); } }} onClick={() => setShowNewLocation((v) => !v)}
+              style={{ fontSize: 11, color: T.encountersPink, fontWeight: 600, cursor: "pointer", textDecoration: "underline" }}>
+              {showNewLocation ? tr("encounters.newLocationCancel", "Cancel new location") : tr("encounters.newLocationAdd", "+ New location")}
+            </span>
+            {showNewLocation && (
+              <div style={{ marginTop: 6, padding: 10, border: `1px solid ${T.border}`, borderRadius: radius.sm, background: T.surfaceVariant }}>
+                <TextField label={tr("encounters.newLocationName", "Location name")} value={newLocationName} onChange={setNewLocationName} T={T} placeholder={tr("encounters.newLocationNamePlaceholder", "e.g. Alex's place, Steamworks")} />
+                <TextField label={tr("encounters.newLocationAddress", "Address (optional)")} value={newLocationAddress} onChange={setNewLocationAddress} T={T} />
+                <SelectField label={tr("encounters.newLocationContact", "Link to contact (optional)")} value={newLocationContactId} onChange={setNewLocationContactId}
+                  options={[{ value: "", label: tr("encounters.newLocationNoContact", "None") }, ...contacts.map((c) => ({ value: c.id, label: c.name || c.nickname || tr("encounters.unnamedContact", "Unnamed contact") }))]} T={T} />
+                {newLocationError && <div role="status" style={{ fontSize: 12, color: T.actionRed, margin: "6px 0" }}>{newLocationError}</div>}
+                <button type="button" onClick={saveNewLocation}
+                  style={{ minHeight: 44, padding: "8px 14px", borderRadius: radius.sm, border: "none", background: T.encountersPink, color: "#FFFFFF", fontWeight: 700, cursor: "pointer" }}>
+                  {tr("encounters.newLocationSave", "Save location")}
+                </button>
+              </div>
+            )}
+          </div>
         {/* ADDED 25 Nov (owner's real finding): a hotel stay with someone
             over is a one-off WHERE, not a permanent place. Typing a hotel
             into the picker above would call findOrCreate() and leave a saved

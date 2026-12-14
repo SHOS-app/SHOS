@@ -73,7 +73,7 @@ import {
   CaretRightIcon as ChevronRight, GearIcon as SettingsIcon,
   UserIcon as User, MagnifyingGlassIcon as Search, DatabaseIcon as Database,
   TestTubeIcon as TestTube, StethoscopeIcon as Stethoscope,
-  SyringeIcon as Syringe, ThermometerIcon as Thermometer, CalendarIcon as Calendar, StackIcon as Stack, DropIcon as Drop,
+  SyringeIcon as Syringe, ThermometerIcon as Thermometer, CalendarIcon as Calendar, StackIcon as Stack, DropIcon as Drop, MapPinIcon as MapPin,
   IdentificationBadgeIcon as CreditCard, DownloadSimpleIcon as Download, LockIcon as Lock,
   BellIcon as Bell, XIcon as X, InfoIcon, ListChecksIcon as ListChecks,
 } from "@phosphor-icons/react";
@@ -177,7 +177,7 @@ function NotificationPermissionNudge({ status, onStatusChange }) {
 // Glossary screens needed the same check for #93 — relocating
 // already-working code, no behavior change here.
 
-function HomeScreen({ onQuickAdd, onOpenSettings, onOpenSearch, onNavigateToRecord, onQuickAddWithPrefill, onOpenCalendar, onOpenGlossary, registerModuleBackHandler, onLockNow, onQuickExit, markClinicCardReturn, openClinicCardOnMount, onConsumedClinicCardReopen, demoSession }) {
+function HomeScreen({ onQuickAdd, onOpenSettings, onOpenSearch, onNavigateToRecord, onQuickAddWithPrefill, onOpenCalendar, onOpenLocations, onOpenGlossary, registerModuleBackHandler, onLockNow, onQuickExit, markClinicCardReturn, openClinicCardOnMount, onConsumedClinicCardReopen, demoSession }) {
   const { t: tr } = useTranslation();
   const isDesktopWidth = useIsDesktopWidth();
   const reducedMotion = useReducedMotion();
@@ -1609,6 +1609,12 @@ function HomeScreen({ onQuickAdd, onOpenSettings, onOpenSearch, onNavigateToReco
               <span style={{ fontSize: 15, fontWeight: 700, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary }}>{tr("home.calendar", "Calendar")}</span>
             </div>
           )}
+          {onOpenLocations && (
+            <div role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} onClick={onOpenLocations} style={{ flex: "1 1 260px", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "16px 12px", borderRadius: RADIUS.md, border: `1px solid ${homeColor}`, background: darkMode ? DARK.surface : `${homeColor}22`, cursor: "pointer" }}>
+              <MapPin size={20} color={homeColor} />
+              <span style={{ fontSize: 15, fontWeight: 700, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary }}>{tr("home.locations", "Locations")}</span>
+            </div>
+          )}
         </div>
       ) : (
         <>
@@ -1622,12 +1628,20 @@ function HomeScreen({ onQuickAdd, onOpenSettings, onOpenSearch, onNavigateToReco
               <span style={{ fontSize: 15, fontWeight: 700, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary }}>{tr("home.episodes", "Episodes")}</span>
             </div>
           </div>
-          {onOpenCalendar && (
-            <div style={{ display: "flex", justifyContent: "center", marginBottom: 20 }}>
-              <div role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} onClick={onOpenCalendar} style={{ width: "50%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "16px 12px", borderRadius: RADIUS.md, border: `1px solid ${homeColor}`, background: darkMode ? DARK.surface : `${homeColor}22`, cursor: "pointer" }}>
-                <Calendar size={20} color={homeColor} />
-                <span style={{ fontSize: 15, fontWeight: 700, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary }}>{tr("home.calendar", "Calendar")}</span>
-              </div>
+          {(onOpenCalendar || onOpenLocations) && (
+            <div style={{ display: "flex", gap: 8, marginBottom: 20 }}>
+              {onOpenCalendar && (
+                <div role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} onClick={onOpenCalendar} style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "16px 12px", borderRadius: RADIUS.md, border: `1px solid ${homeColor}`, background: darkMode ? DARK.surface : `${homeColor}22`, cursor: "pointer" }}>
+                  <Calendar size={20} color={homeColor} />
+                  <span style={{ fontSize: 15, fontWeight: 700, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary }}>{tr("home.calendar", "Calendar")}</span>
+                </div>
+              )}
+              {onOpenLocations && (
+                <div role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} onClick={onOpenLocations} style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "16px 12px", borderRadius: RADIUS.md, border: `1px solid ${homeColor}`, background: darkMode ? DARK.surface : `${homeColor}22`, cursor: "pointer" }}>
+                  <MapPin size={20} color={homeColor} />
+                  <span style={{ fontSize: 15, fontWeight: 700, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary }}>{tr("home.locations", "Locations")}</span>
+                </div>
+              )}
             </div>
           )}
         </>
