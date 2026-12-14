@@ -120,6 +120,31 @@ function LocaleToggleCard({ T }) {
   );
 }
 
+// 14 Dec — one global timezone choice instead of asking on every form.
+function DeviceTimezoneToggleCard({ T }) {
+  const { t } = useTranslation();
+  const [prefs, setPrefs] = useLoadedState(() => AppPreferencesRepository.getPreferences(), [], DEFAULT_APP_PREFERENCES);
+  const auto = prefs.autoDeviceTimezone !== false;
+  const toggle = async () => {
+    setPrefs(await AppPreferencesRepository.update({ autoDeviceTimezone: !auto }));
+  };
+  return (
+    <div style={{ background: T.surface, border: `1px solid ${T.border}`, borderRadius: RADIUS.md, padding: 16, marginBottom: 12 }}>
+      <div onClick={toggle} role="switch" tabIndex={0} aria-checked={auto} aria-label={t("preferences.autoTimezone", "Use this device's clock automatically")}
+        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } }}
+        style={{ display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer" }}>
+        <div style={{ flex: 1, paddingRight: 12 }}>
+          <div style={{ fontSize: TYPE.control.fontSize, fontWeight: 600, color: T.textPrimary }}>{t("preferences.autoTimezone", "Use this device's clock automatically")}</div>
+          <div style={{ fontSize: 11, color: T.textSecondary, marginTop: 2 }}>{t("preferences.autoTimezoneDesc", "On by default. Turn off to set a time zone on each encounter or medication log.")}</div>
+        </div>
+        <div style={{ width: 40, height: 24, borderRadius: 999, background: auto ? ACCENTS.home : T.border, position: "relative", flexShrink: 0 }}>
+          <div style={{ position: "absolute", top: 2, left: auto ? 18 : 2, width: 20, height: 20, borderRadius: 999, background: TOGGLE_KNOB_BG }} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function PreferencesScreen({ onClose }) {
   const { t } = useTranslation();
   const [darkMode] = useDarkModePreference();
@@ -177,6 +202,7 @@ export function PreferencesScreen({ onClose }) {
         </div>
         <div style={{ ...TYPE.sectionLabel, color: T.textDisabled, padding: "12px 0 6px" }}>{t("preferences.appearance", "Appearance & language")}</div>
         <LocaleToggleCard T={T} />
+        <DeviceTimezoneToggleCard T={T} />
       </div>
     </div>
   );

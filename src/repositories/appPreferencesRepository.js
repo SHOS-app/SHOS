@@ -108,6 +108,10 @@ export const DEFAULT_APP_PREFERENCES = {
   // backups are unrecoverable, so the confirmation is required before use.
   autoBackupPasswordSetAt: null,
   autoBackupPasswordRecorded: false,
+  // 14 Dec — one global choice for the device clock. When true (default),
+  // record forms don't ask for a timezone at all; the offset is captured
+  // from the device at write time. Turn it off for per-record overrides.
+  autoDeviceTimezone: true,
   // One-time explicit consent for local processing of special-category data
   // and the four disclosed outbound call types. Version 0 means not given;
   // bump the version when the wording changes so users are asked again.

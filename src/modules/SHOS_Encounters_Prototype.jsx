@@ -45,6 +45,7 @@ import {
   PREP_COVERAGE_OPTIONS, WOULD_MEET_AGAIN_OPTIONS,
   PROTECTION_FAILURE_OPTIONS, AFTERCARE_OPTIONS,
 } from "../repositories/encounterRepository";
+import { minimumLoads } from "../calculations/encounterLoads";
 import { TrashRepository } from "../repositories/trashRepository";
 import { EpisodeRepository } from "../repositories/episodeRepository";
 import { exportRecordAsFile } from "../storage/recordExportService";
@@ -215,15 +216,16 @@ function DateTimeField({ label, value, onChange, T }) {
   // plain string manipulation — no Date object, no local-timezone
   // interpretation anywhere in this component.
   const inputVal = value ? value.slice(0, 16) : "";
-  // ADDED — show the day of the week for the selected date, so the user
-  // can see "Monday 30 Oct" rather than just "30 Oct".
-  const dayName = value ? (() => {
+  // 14 Dec — show the weekday before a date is chosen too ("Today, Sunday
+  // 14 Dec"), and update it as the native picker's value changes.
+  const dayName = (() => {
     try {
-      const d = new Date(value);
+      const d = inputVal ? new Date(inputVal) : new Date();
       if (isNaN(d.getTime())) return "";
-      return d.toLocaleDateString(undefined, { weekday: "long" });
+      const weekday = d.toLocaleDateString(undefined, { weekday: "long" });
+      return inputVal ? weekday : `Today, ${weekday}`;
     } catch { return ""; }
-  })() : "";
+  })();
   return (
     <div style={{ padding: "8px 0" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
@@ -1103,7 +1105,7 @@ function EncounterCard({ encounter, contacts, T, onClick, selectMode = false, se
                 <span>{formatEncounterLocation({ savedName: locationName, temporary: encounter.temporaryLocation, anonymise })}</span>
                 {attendeeChips.length > 0 && <span> · </span>}
                 {attendeeChips}
-                {encounter.encounterType && <><span> · </span><span>{encounter.encounterType}</span></>}
+                {encounter.encounterType && <><span> · </span><span>{encounter.encounterType === "Other" ? (encounter.encounterTypeOther || "Other") : encounter.encounterType}</span></>}
               </div>
             </div>
         </div>
@@ -2487,7 +2489,8 @@ function EncounterEditSheet({ T, encounterId, initialSessionId = "", onClose, on
         <SectionCard title={tr("encounters.overview", "Overview")} T={T}>
           <TextField label="Title" value={form.title} onChange={set("title")} T={T} placeholder={tr("encounters.titlePlaceholder", "e.g. Alex — coffee then back to theirs")} />
           <DateTimeField label={tr("encounters.dateTime", "Date & time")} value={form.date} onChange={set("date")} T={T} />
-        <TimezoneOverrideField value={form.tzOffsetMinutes ?? null} onChange={(v) => set("tzOffsetMinutes")(v)} T={T} />
+        <TimezoneOverrideField value={form.tzOffsetMinutes ?? null} autoSelected={form.tzAuto !== false}
+          onChange={(v) => { set("tzOffsetMinutes")(v); set("tzAuto")(v == null); }} T={T} />
           {/* ADDED — real ask: "optional end time for encounter (ie if
               multiday or particularly long)". `dateEnd` already existed
               on the data model (DEFAULT_ENCOUNTER) but had no UI
@@ -2511,6 +2514,9 @@ function EncounterEditSheet({ T, encounterId, initialSessionId = "", onClose, on
             </div>
           )}
           <SelectField label={tr("encounters.encounterType", "Encounter type")} value={form.encounterType} onChange={set("encounterType")} options={ENCOUNTER_TYPE_OPTIONS} T={T} />
+          {form.encounterType === "Other" && (
+            <TextField label={tr("encounters.encounterTypeOther", "Describe the encounter type")} value={form.encounterTypeOther || ""} onChange={set("encounterTypeOther")} T={T} placeholder={tr("encounters.encounterTypeOtherPlaceholder", "e.g. work party, birthday weekend")} />
+          )}
           <SelectField label={tr("encounters.wouldMeetAgain", "Would meet again")} value={form.wouldMeetAgain} onChange={set("wouldMeetAgain")} options={WOULD_MEET_AGAIN_OPTIONS} T={T} />
           {showLinkSession && (
             <div style={{ padding: "0 0 8px" }}>
@@ -2622,7 +2628,18 @@ function EncounterEditSheet({ T, encounterId, initialSessionId = "", onClose, on
               removes an irrelevant field from the common no-cum case; the value
               is preserved in form state, so tapping a location reveals it again. */}
           {(hasCumLocation(form.whereICame) || hasCumLocation(form.whereHeCame) || form.loadsCount != null) && (
-            <TextField label="Loads during this encounter" value={form.loadsCount} onChange={set("loadsCount")} T={T} type="number" />
+            <>
+              <TextField label="Loads during this encounter" value={form.loadsCount} onChange={set("loadsCount")} T={T} type="number" />
+              {minimumLoads(form.whereICame, form.whereHeCame) > 0 && (
+                <div style={{ fontSize: 11, color: T.textSecondary, paddingTop: 4 }}>
+                  {tr("encounters.minimumLoads", "At least {count} from the sites selected above.", { count: minimumLoads(form.whereICame, form.whereHeCame) })}
+                  {" "}
+                  <span role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); set("loadsCount")(minimumLoads(form.whereICame, form.whereHeCame)); } }} onClick={() => set("loadsCount")(minimumLoads(form.whereICame, form.whereHeCame))} style={{ color: T.encountersPink, fontWeight: 700, textDecoration: "underline", cursor: "pointer" }}>
+                    {tr("encounters.useMinimum", "Use {count}", { count: minimumLoads(form.whereICame, form.whereHeCame) })}
+                  </span>
+                </div>
+              )}
+            </>
           )}
         </SectionCard>
 

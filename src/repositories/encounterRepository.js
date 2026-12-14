@@ -71,7 +71,7 @@ export const STORAGE_KEY = "shos_encounters";
 // someone came over - and the owner asked for it to work like Sauna: a
 // category on the encounter, no permanent place/address required. Hotel was
 // already a LOCATION TYPE; this is the encounter-side category it lacked.
-export const ENCOUNTER_TYPE_OPTIONS = ["Hookup", "Group", "Date/Chill", "Sauna", "Hotel", "Event", "Other"];
+export const ENCOUNTER_TYPE_OPTIONS = ["Hookup", "Quickie", "Group", "Date/Chill", "Sauna", "Hotel", "Event", "Other"];
 
 // CHANGED 18 Aug 2026 — "Anal – top"/"Anal - bottom" renamed to
 // "Anal - giving"/"Anal - receiving" for consistency with every other
@@ -168,6 +168,8 @@ export const DEFAULT_ENCOUNTER = {
   myPosition: [],
   kinksInvolved: [],
   myRole: "",
+  encounterTypeOther: "",
+  tzAuto: true,
   whereICame: [],
   whereHeCame: [],
   myDoxyPepStatus: "",

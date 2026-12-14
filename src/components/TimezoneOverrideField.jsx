@@ -1,17 +1,25 @@
-// TimezoneOverrideField — a per-record override, never a global one.
-//
-// SHOS shows the wall-clock digits the user typed. The only thing an offset
-// affects is elapsed-time maths (a 4-hour dose interval, a 72-hour window),
-// so overriding it must not change the visible time. `null` means AUTO:
-// use the device clock at the moment the record was written.
+// TimezoneOverrideField — global device clock by default, per-record override
+// only when the owner turns that off in Settings → Preferences.
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "../i18n/index.js";
+import { useLoadedState } from "../calculations/loadedRepositoryState";
+import { AppPreferencesRepository, DEFAULT_APP_PREFERENCES } from "../repositories/appPreferencesRepository";
 import { currentTimezoneOffsetMinutes } from "../calculations/dateInputHelpers";
 import { formatOffsetInput, parseOffsetInput } from "../calculations/timezoneOverride";
 
-export default function TimezoneOverrideField({ value, onChange, T, label = "Time zone at this time" }) {
+export default function TimezoneOverrideField({ value, onChange, T, label = "Time zone at this time", autoSelected }) {
+  const { t } = useTranslation();
+  const [prefs] = useLoadedState(() => AppPreferencesRepository.getPreferences(), [], DEFAULT_APP_PREFERENCES);
   const [text, setText] = useState(formatOffsetInput(value));
   useEffect(() => { setText(formatOffsetInput(value)); }, [value]);
-  const auto = value == null;
+  const auto = autoSelected ?? (value == null);
+  if (prefs.autoDeviceTimezone !== false) {
+    return (
+      <div style={{ padding: "8px 0", fontSize: 12, color: T.textSecondary }}>
+        {t("preferences.timezoneAutoLine", "Using this device's clock automatically. Change in Settings → Preferences.")}
+      </div>
+    );
+  }
 
   return (
     <div style={{ padding: "8px 0" }}>
