@@ -51,6 +51,10 @@ export function useEscapeToClose(onClose, enabled = true) {
   useEffect(() => {
     if (!enabled) return undefined;
 
+    // WCAG 2.2 / 2.4.3 (14 Dec): remember what had focus when the overlay
+    // opened, and give it back on close. Code-level checks can prove the
+    // wiring; actual focus order still needs a keyboard pass.
+    const previouslyFocused = document.activeElement;
     const entry = { onClose };
     closeStack.push(entry);
 
@@ -71,6 +75,9 @@ export function useEscapeToClose(onClose, enabled = true) {
       document.removeEventListener("keydown", onKeyDown);
       const i = closeStack.indexOf(entry);
       if (i !== -1) closeStack.splice(i, 1);
+      if (previouslyFocused && document.contains(previouslyFocused) && typeof previouslyFocused.focus === "function") {
+        previouslyFocused.focus();
+      }
     };
   }, [enabled, onClose]);
 }

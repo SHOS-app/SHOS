@@ -20,6 +20,8 @@ const BASELINE = path.join(ROOT, "a11y-baseline.json");
 const AXE = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 const UPDATE = process.argv.includes("--update-baseline");
 const VIEWPORTS = [
+  // 14 Dec: WCAG 1.4.10 Reflow — 320px is the narrow end worth measuring.
+  { name: "narrow-320x700", width: 320, height: 700 },
   { name: "mobile-390x844", width: 390, height: 844 },
   { name: "desktop-1280x800", width: 1280, height: 800 },
 ];

@@ -101,6 +101,12 @@ remaining visual outlier is the Home status-card grid leaving one card alone
 in a second row; no functional risk. Full notes are private in
 `SHOS-artifacts/visual-qa/visual-critique-9dec.md`.
 
+## Local test stability (14 Dec)
+
+`vitest.config.ts` caps local workers at 2 (CI keeps its own default). This
+stops the intermittent "[vitest-worker] Timeout calling onTaskUpdate" gate
+failure that happened twice under low RAM with no failing assertion.
+
 ## What no free service can replace
 
 A simulated device cannot judge TalkBack speech, real OEM notch/battery

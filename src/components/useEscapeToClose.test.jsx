@@ -93,6 +93,16 @@ describe("useEscapeToClose", () => {
     expect(bottom, "the next overlay down should now be reachable").toHaveBeenCalledTimes(1);
   });
 
+  it("returns focus to the trigger when the overlay closes", () => {
+    // WCAG 2.4.3: focus must come back to where it was, not fall to <body>.
+    const trigger = document.createElement("button");
+    document.body.appendChild(trigger);
+    act(() => { trigger.focus(); });
+    const { unmount } = render(<Harness onClose={vi.fn()} />);
+    unmount();
+    expect(document.activeElement).toBe(trigger);
+  });
+
   it("leaves no listener behind after unmount", () => {
     const onClose = vi.fn();
     const { unmount } = render(<Harness onClose={onClose} />);
