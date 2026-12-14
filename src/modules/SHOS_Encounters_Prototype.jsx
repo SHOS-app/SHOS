@@ -2109,6 +2109,9 @@ function EncounterEditSheet({ T, encounterId, initialSessionId = "", onClose, on
   const [newLocationAddress, setNewLocationAddress] = useState("");
   const [newLocationContactId, setNewLocationContactId] = useState("");
   const [newLocationError, setNewLocationError] = useState("");
+  // RegistrySinglePicker loads its entries once on mount. Remount it after a
+  // create so the new place is visible and selectable immediately.
+  const [locationRefreshKey, setLocationRefreshKey] = useState(0);
   const saveNewLocation = async () => {
     const name = newLocationName.trim();
     if (!name) { setNewLocationError(tr("encounters.newLocationNameRequired", "Enter a name for the location.")); return; }
@@ -2120,6 +2123,7 @@ function EncounterEditSheet({ T, encounterId, initialSessionId = "", onClose, on
       });
       isDirty.current = true;
       set("locationId")(created.id);
+      setLocationRefreshKey((k) => k + 1);
       setShowNewLocation(false);
       setNewLocationName(""); setNewLocationAddress(""); setNewLocationContactId(""); setNewLocationError("");
     } catch {
@@ -2554,7 +2558,7 @@ function EncounterEditSheet({ T, encounterId, initialSessionId = "", onClose, on
             merged into the same section as Attendees. */}
         <SectionCard title={tr("encounters.attendeesLocation", "Attendees & Location")} T={T}>
           <AttendeePicker value={form.attendeeIds} onChange={set("attendeeIds")} T={T} contacts={contacts} onCreatePlaceholder={createPlaceholderContact} onAddAnonymous={addAnonymousAttendee} />
-          <RegistrySinglePicker label={tr("encounters.location", "Location")} value={form.locationId} onChange={set("locationId")} T={T} registry={LocationsRepository} placeholder={tr("encounters.locationPlaceholder", "e.g. His place, Sauna, or a written address")} showLocateButton contacts={contacts} attendeeIds={form.attendeeIds} />
+          <RegistrySinglePicker key={locationRefreshKey} label={tr("encounters.location", "Location")} value={form.locationId} onChange={set("locationId")} T={T} registry={LocationsRepository} placeholder={tr("encounters.locationPlaceholder", "e.g. His place, Sauna, or a written address")} showLocateButton contacts={contacts} attendeeIds={form.attendeeIds} />
           {/* 14 Dec — create a reusable place here instead of leaving the
               form. The optional contact link uses Locations' existing
               relatedContactId field, so no repository change is needed. */}
