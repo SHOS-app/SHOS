@@ -14,6 +14,7 @@
 // as documented in encounterRepository.js).
 
 import React, { useState, useMemo, useEffect, useLayoutEffect, useRef, lazy, Suspense } from "react";
+import { useRegistryPicker, ROLE_POLES } from "../components/useRegistryPicker";
 import ConfirmDeleteCard from "../components/ConfirmDeleteCard";
 import ModuleBanner from "../components/ModuleBanner";
 import TabStickyHeader from "../components/TabStickyHeader";
@@ -438,182 +439,14 @@ function GivingReceivingChips({ label, value, onChange, options, T }) {
 // await registry.findOrCreate(), and commit awaits analyzeEntry
 // (analyzeKinkEntry, also now async).
 function RegistryTagPicker({ label, value, onChange, T, registry, placeholder, excludeIds = [], trackRole = false, roleOptions = [], resolveSynonym = (x) => x, analyzeEntry = null, getRoleOptionsForKink = null, derivedChips = [] }) {
-  const [draft, setDraft] = useState("");
-  // ADDED 8 Nov 2026 — suggestions are now ordered by real use across every
-  // form (see calculations/registryUsage.js), not registry order/A–Z. The old
-  // "recent" comparison here compared against `value`, which is filtered out
-  // of the candidate list two lines above, so it could never fire.
-  const usage = useRegistryUsage(registry.storageKey);
-  // ADDED — real ask: "did you mean...?" for a recognized typo or an
-  // umbrella term, same mechanism now built and proven in Contacts.
-  const [pendingSuggestion, setPendingSuggestion] = useState(null);
-  const allEntries = useLoadedMemo(() => registry.getAll().then((all) => all.filter((e) => !e.isArchived)), [], []);
-  const missingNames = useLoadedMemo(async () => {
-    const selectedIdsForLookup = trackRole ? value.map((v) => v.kinkId) : value;
-    const missingIds = selectedIdsForLookup.filter((id) => !allEntries.some((e) => e.id === id));
-    const map = new Map();
-    await Promise.all(missingIds.map(async (id) => { const e = await registry.getById(id); if (e) map.set(id, e.name); }));
-    return map;
-  }, [value, allEntries], new Map());
-  const nameFor = (id) => allEntries.find((e) => e.id === id)?.name || missingNames.get(id) || "?";
-
-  // ADDED 18 Aug 2026 — trackRole mode: `value` becomes an array of
-  // {kinkId, role} selections instead of plain registry IDs — the user's
-  // real per-session ask: "fisting happened" is enough on its own, with
-  // an OPTIONAL role if he wants to note "I was fisting top" for that
-  // specific encounter. Same mechanism as Contacts' Stated Kinks.
-  const selectedIds = trackRole ? value.map((v) => v.kinkId) : value;
-  const hasSelection = (id) => selectedIds.includes(id);
-
-  // ADDED 18 Aug 2026 — visible tappable suggestions, matching the
-  // pattern already used in Contacts/My Profile. This picker never had
-  // them, relying only on the native <datalist> dropdown, which is easy
-  // to type straight past without noticing — same gap already flagged
-  // and fixed elsewhere.
-  // CHANGED — real ask: "auto recognise as typing begins and narrow
-  // down drop down searches... do this with any field appropriate,
-  // like kinks". `draft` was never actually used to filter this list —
-  // typing did nothing, it just showed the same static first-10 the
-  // whole time. Reuses fuzzyIncludes() (fuzzyMatch.js, already built
-  // for Global Search's typo tolerance) rather than a second matching
-  // implementation — the existing analyzeEntry/synonym "did you mean"
-  // flow on commit is untouched, this only fixes the live suggestion
-  // list shown while still typing.
-  const draftTrimmedForFilter = draft.trim();
-  // Sort visible suggestions by real use across every form, then A–Z.
-  // CHANGED 8 Nov 2026 — this used to claim "recently selected / most-used
-  // items at front" while comparing against `value`, whose entries are
-  // filtered out of `sortedSuggestions` on the line above — so the branch
-  // was unreachable and the list always fell through to localeCompare.
-  const sortedSuggestions = sortByUsage(
-    (draftTrimmedForFilter
-      ? allEntries.filter((e) => fuzzyIncludes(e.name, draftTrimmedForFilter))
-      : allEntries
-    ).filter((e) => !hasSelection(e.id) && !excludeIds.includes(e.id)),
-    usage
-  );
-
-  const visibleSuggestions = sortedSuggestions.slice(0, 10);
-
-  const addEntries = (ids) => {
-    if (ids.length === 0) return;
-    if (trackRole) onChange([...value, ...ids.map((id) => ({ kinkId: id, role: null }))]);
-    else onChange([...value, ...ids]);
-  };
-  const removeEntry = (id) => {
-    if (trackRole) onChange(value.filter((v) => v.kinkId !== id));
-    else onChange(value.filter((v) => v !== id));
-  };
-  // CHANGED — real ask: role options now depend on WHICH kink is being
-  // cycled, not one fixed set for everything — same fix as Contacts,
-  // restoring what the user's original Notion data (Dom/sub vs Top/bottom)
-  // actually knew before this session's earlier deduplication flattened
-  // it. See KINK_ROLE_STYLE in kinkRegistry.js for the full reasoning.
-  const resolveRoleOptions = (id) => {
-    if (getRoleOptionsForKink) return getRoleOptionsForKink(nameFor(id));
-    return roleOptions;
-  };
-  // CHANGED 15 Sep 2026, then corrected same day — real report was
-  // "new-kink Dom/sub + Top/bottom shouldn't default", which an
-  // earlier pass over-corrected into 3 always-visible chips per kink.
-  // Owner's own follow-up clarified the actual ask: not a request to
-  // show every option at once, just that a brand-new/unclassified kink
-  // shouldn't be locked to only ONE axis (Top/bottom OR Dom/sub) —
-  // "allow cycling through both, learning from what the user settles
-  // on." Back to a single cycling badge, one tap = one step forward
-  // through resolveRoleOptions(id)'s own list (now the combined
-  // Top/bottom/Vers + Dom/sub/Switch pool for any kink
-  // getKinkRoleOptions() doesn't recognize — see kinkRegistry.js) —
-  // cycling past the last option lands back on "no role" rather than
-  // wrapping straight to the first again, so leaving a kink unset is
-  // always one more tap away, not lost once you've started cycling.
-  const cycleRole = (id) => {
-    if (!trackRole) return;
-    onChange(value.map((v) => {
-      if (v.kinkId !== id) return v;
-      const options = resolveRoleOptions(id);
-      if (!options) return v;
-      const nextIdx = options.indexOf(v.role) + 1;
-      return { ...v, role: nextIdx >= options.length ? null : options[nextIdx] };
-    }));
-  };
-
-  // CHANGED — real bug found in the user's own testing: a kink typed here
-  // wasn't showing up as an option when the SAME kink was typed in
-  // Contacts, and vice versa. Root cause traced directly: Contacts
-  // runs every typed kink through `resolveSynonym(normalizeTag(text))`
-  // before findOrCreate — canonicalizing wording AND casing so
-  // "ass play"/"Ass Play"/a known synonym all resolve to the one real
-  // registry entry. This picker called `findOrCreate(part)` on raw,
-  // untouched text — no case-normalization, no synonym resolution —
-  // so the exact same kink typed slightly differently in each place
-  // was silently creating separate, near-duplicate registry entries.
-  // The underlying registry was always genuinely shared (confirmed
-  // directly); this picker just wasn't feeding it consistently.
-  const finalizeEntry = async (resolvedName) => {
-    const entry = await registry.findOrCreate(resolvedName);
-    if (entry && !hasSelection(entry.id)) addEntries([entry.id]);
-  };
-
-  const commit = async () => {
-    const raw = draft.trim();
-    if (!raw) { setDraft(""); return; }
-    const parts = raw.split(",").map((t) => t.trim()).filter(Boolean);
-
-    // ADDED — real ask: before committing a single typed entry, check
-    // whether it's a recognized umbrella term or a likely typo close
-    // to an existing entry, and ask instead of silently deciding.
-    if (analyzeEntry && parts.length === 1) {
-      const normalized = normalizeTag(parts[0]);
-      const analysis = await analyzeEntry(normalized);
-      if (analysis.type === "umbrella" || analysis.type === "fuzzy-suggestion") {
-        setPendingSuggestion(analysis);
-        setDraft("");
-        return;
-      }
-    }
-
-    const newIds = [];
-    for (const part of parts) {
-      const resolved = resolveSynonym(normalizeTag(part));
-      if (!resolved) continue;
-      const entry = await registry.findOrCreate(resolved);
-      if (entry && !hasSelection(entry.id) && !newIds.includes(entry.id)) newIds.push(entry.id);
-    }
-    addEntries(newIds);
-    setDraft("");
-  };
-
-  // CHANGED 15 Sep 2026 — real report: picking a suggestion chip while
-  // a search term was still typed left the search box showing that
-  // stale text instead of clearing — unlike commit() (typing a full
-  // name + Enter/blur), which already clears `draft` once the entry
-  // lands. A multi-select tag picker like this one needs the box empty
-  // again immediately after a pick, ready for the next search — this
-  // was the one path that didn't do that.
-  const tapSuggestion = (entry) => {
-    if (!hasSelection(entry.id)) addEntries([entry.id]);
-    setDraft("");
-  };
-
-  // ADDED 2 Sep 2026 — real ask: "set all for others too" — same
-  // one-tap "set every selection's role at once" feature My Profile's
-  // (and now Contacts') copy of this component already has. See My
-  // Profile's copy for the full reasoning.
-  const ROLE_POLES = [
-    { label: "Top / Dom", anatomical: "Top", dynamic: "Dom" },
-    { label: "Vers / Switch", anatomical: "Vers", dynamic: "Switch" },
-    { label: "sub / bottom", anatomical: "bottom", dynamic: "sub" },
-  ];
-  const setAllRoles = (pole) => {
-    onChange(value.map((v) => {
-      const optionsForThisKink = resolveRoleOptions(v.kinkId);
-      if (!optionsForThisKink) return v;
-      const role = optionsForThisKink.includes("Dom") ? pole.dynamic : pole.anatomical;
-      return { ...v, role };
-    }));
-  };
-
+  const {
+    draft, setDraft, pendingSuggestion, setPendingSuggestion, nameFor, visibleSuggestions, usage,
+    addEntries, removeEntry, resolveRoleOptions, cycleRole, setAllRoles, finalizeEntry,
+    commitDraft: commit, tapSuggestion,
+  } = useRegistryPicker({
+    registry, value, onChange, excludeIds, trackRole, roleOptions, resolveSynonym,
+    analyzeEntry, getRoleOptionsForKink, sortByUsageFlag: true,
+  });
   return (
     <div style={{ padding: "8px 0" }}>
       <div style={{ fontSize: 12, color: T.textSecondary, marginBottom: 6 }}>{label}</div>

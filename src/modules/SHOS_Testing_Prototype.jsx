@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
+import { useRegistryPicker } from "../components/useRegistryPicker";
 import { useReducedMotion } from "../calculations/useReducedMotion";
 import { PlusIcon as Plus, CaretLeftIcon as ChevronLeft, CaretRightIcon as ChevronRight, XIcon as X, CheckIcon as Check, PaperclipIcon as Paperclip, UploadSimpleIcon as Upload, TrashIcon as Trash2, ArrowsClockwiseIcon as RefreshCcw, SignOutIcon as SignOut, HouseIcon as House, FirstAidIcon as FirstAid } from "@phosphor-icons/react";
 import { useEditUndo } from "../calculations/editUndoHelpers";
@@ -383,44 +384,10 @@ function ReadRow({ label, value, T, icon }) {
 // dismissPendingSuggestion now await registry.findOrCreate().
 function RegistryTagPicker({ label, value, onChange, T, registry, placeholder }) {
   const { t: tr } = useTranslation();
-  const [draft, setDraft] = useState("");
-  const [pendingSuggestion, setPendingSuggestion] = useState(null);
-  const allEntries = useLoadedMemo(() => registry.getAll().then((all) => all.filter((e) => !e.isArchived)), [], []);
-  const missingNames = useLoadedMemo(async () => {
-    const missingIds = value.filter((id) => !allEntries.some((e) => e.id === id));
-    const map = new Map();
-    await Promise.all(missingIds.map(async (id) => { const e = await registry.getById(id); if (e) map.set(id, e.name); }));
-    return map;
-  }, [value, allEntries], new Map());
-  const nameFor = (id) => allEntries.find((e) => e.id === id)?.name || missingNames.get(id) || "?";
-  const draftTrimmedForFilter = draft.trim();
-  const visibleSuggestions = (
-    draftTrimmedForFilter
-      ? allEntries.filter((e) => fuzzyIncludes(e.name, draftTrimmedForFilter))
-      : allEntries
-  ).filter((e) => !value.includes(e.id)).slice(0, 10);
-
-  const commit = async () => {
-    const raw = draft.trim();
-    if (!raw) return;
-    const parts = raw.split(",").map((t) => t.trim()).filter(Boolean);
-    if (parts.length === 1 && !value.some((id) => nameFor(id).toLowerCase() === parts[0].toLowerCase())) {
-      const closest = findClosestMatch(allEntries.filter((e) => !value.includes(e.id)).map((e) => e.name), parts[0]);
-      if (closest) { setPendingSuggestion({ typedAs: parts[0], suggestion: closest }); setDraft(""); return; }
-    }
-    const newIds = [];
-    for (const part of parts) {
-      const entry = await registry.findOrCreate(part);
-      if (entry && !value.includes(entry.id) && !newIds.includes(entry.id)) newIds.push(entry.id);
-    }
-    if (newIds.length > 0) onChange([...value, ...newIds]);
-    setDraft("");
-  };
-  // CHANGED 15 Sep 2026 — real report (Encounters' own copy of this
-  // picker): picking a suggestion chip left the search box showing
-  // whatever was typed instead of clearing, unlike commit()'s own
-  // setDraft(""). Same copy-pasted gap, fixed the same way here.
-  const tapSuggestion = (entry) => { if (!value.includes(entry.id)) onChange([...value, entry.id]); setDraft(""); };
+  const {
+    draft, setDraft, pendingSuggestion, setPendingSuggestion, nameFor, visibleSuggestions,
+    addEntries, commitDraft: commit, tapSuggestion,
+  } = useRegistryPicker({ registry, value, onChange, suggestClosest: true, normalizeInput: false });
   const acceptPendingSuggestion = async () => {
     const entry = await registry.findOrCreate(pendingSuggestion.suggestion);
     if (entry) tapSuggestion(entry);
@@ -431,7 +398,6 @@ function RegistryTagPicker({ label, value, onChange, T, registry, placeholder })
     if (entry) tapSuggestion(entry);
     setPendingSuggestion(null);
   };
-
   return (
     <div style={{ padding: "8px 0" }}>
       <div style={{ fontSize: 12, color: T.textSecondary, marginBottom: 4 }}>{label}</div>

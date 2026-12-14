@@ -25,6 +25,7 @@
 // that relationship visible rather than picking an arbitrary new hue.
 
 import React, { useState, useRef, useEffect, useLayoutEffect, useMemo } from "react";
+import { useRegistryPicker, ROLE_POLES } from "../components/useRegistryPicker";
 import { FormTabs } from "../components/FormTabs";
 import { UserIcon as User, DownloadSimpleIcon as Download, CopyIcon as Copy, CheckIcon as Check, XIcon as X, CaretLeftIcon as ChevronLeft, ShareNetworkIcon as Share, MessengerLogoIcon as MessengerLogo, TelegramLogoIcon as TelegramLogo, InstagramLogoIcon as InstagramLogo, WhatsappLogoIcon as WhatsappLogo, XLogoIcon as XLogo, SnapchatLogoIcon as SnapchatLogo, CrosshairIcon as Crosshair, CaretDown as ChevronDown } from "@phosphor-icons/react";
 
@@ -605,157 +606,14 @@ function TagInput({ label, value, onChange, T, tr, placeholder }) {
 // now await registry.findOrCreate(), and commitDraft awaits
 // analyzeEntry (analyzeKinkEntry, also now async).
 function RegistryTagPicker({ label, value, onChange, T, registry, placeholder, excludeIds = [], trackRole = false, roleOptions = [], resolveSynonym = (x) => x, analyzeEntry = null, getRoleOptionsForKink = null }) {
-  const [draft, setDraft] = useState("");
-  // ADDED — real ask: "did you mean...?" for a recognized typo or an
-  // umbrella term, same mechanism now built and proven in Contacts/
-  // Encounters.
-  const [pendingSuggestion, setPendingSuggestion] = useState(null);
-  const allEntries = useLoadedMemo(() => registry.getAll().then((all) => all.filter((e) => !e.isArchived)), [], []);
-  const missingNames = useLoadedMemo(async () => {
-    const selectedIdsForLookup = trackRole ? value.map((v) => v.kinkId) : value;
-    const missingIds = selectedIdsForLookup.filter((id) => !allEntries.some((e) => e.id === id));
-    const map = new Map();
-    await Promise.all(missingIds.map(async (id) => { const e = await registry.getById(id); if (e) map.set(id, e.name); }));
-    return map;
-  }, [value, allEntries], new Map());
-  const nameFor = (id) => allEntries.find((e) => e.id === id)?.name || missingNames.get(id) || "?";
-
-  // ADDED 18 Aug 2026 — trackRole mode: `value` becomes an array of
-  // {kinkId, role} selections — matches Contacts' Stated Kinks/
-  // Encounters' Kinks Involved, so a shared profile always maps onto
-  // the same field shape a Contact expects on import.
-  const selectedIds = trackRole ? value.map((v) => v.kinkId) : value;
-  const hasSelection = (id) => selectedIds.includes(id);
-
-  // CHANGED 18 Aug 2026 — excludes excludeIds too now, so a kink already
-  // marked "into" doesn't get suggested as a limit and vice versa.
-  // CHANGED 1 Sep 2026 — real omission found in a broader audit: unlike
-  // Encounters' and Contacts' own copies of this exact component
-  // (fixed earlier this session), this one never actually narrowed
-  // against typed text at all — same static-list bug, just missed here
-  // since this file's copy wasn't checked at the time. NOT capped down
-  // to the "3 most recent" spec used for relation pickers elsewhere —
-  // a registry like Kinks/Limits has no real notion of "recent", it's
-  // a browsable vocabulary, and getAll() isn't sorted by use; cutting
-  // that browse list to 3 would lose real value the "most recent"
-  // framing doesn't actually apply here to protect.
-  const draftTrimmedForFilter = draft.trim();
-  const visibleSuggestions = (
-    draftTrimmedForFilter
-      ? allEntries.filter((e) => fuzzyIncludes(e.name, draftTrimmedForFilter))
-      : allEntries
-  ).filter((e) => !hasSelection(e.id) && !excludeIds.includes(e.id)).slice(0, 10);
-
-  const addEntries = (ids) => {
-    if (ids.length === 0) return;
-    if (trackRole) onChange([...value, ...ids.map((id) => ({ kinkId: id, role: null }))]);
-    else onChange([...value, ...ids]);
-  };
-  const removeEntry = (id) => {
-    if (trackRole) onChange(value.filter((v) => v.kinkId !== id));
-    else onChange(value.filter((v) => v !== id));
-  };
-  // CHANGED — real ask: role options now depend on WHICH kink is being
-  // cycled — same fix as Contacts/Encounters, restoring what the user's
-  // original Notion data (Dom/sub vs Top/bottom) actually knew. See
-  // KINK_ROLE_STYLE in kinkRegistry.js for the full reasoning.
-  const resolveRoleOptions = (id) => {
-    if (getRoleOptionsForKink) return getRoleOptionsForKink(nameFor(id));
-    return roleOptions;
-  };
-  // CHANGED 15 Sep 2026, then corrected same day — real report was
-  // "new-kink Dom/sub + Top/bottom shouldn't default", which an
-  // earlier pass over-corrected into 3 always-visible chips per kink.
-  // Owner's own follow-up clarified the actual ask: not a request to
-  // show every option at once, just that a brand-new/unclassified kink
-  // shouldn't be locked to only ONE axis (Top/bottom OR Dom/sub) —
-  // "allow cycling through both, learning from what the user settles
-  // on." Back to a single cycling badge, one tap = one step forward
-  // through resolveRoleOptions(id)'s own list (now the combined
-  // Top/bottom/Vers + Dom/sub/Switch pool for any kink
-  // getKinkRoleOptions() doesn't recognize — see kinkRegistry.js) —
-  // cycling past the last option lands back on "no role" rather than
-  // wrapping straight to the first again, so leaving a kink unset is
-  // always one more tap away, not lost once you've started cycling.
-  const cycleRole = (id) => {
-    if (!trackRole) return;
-    onChange(value.map((v) => {
-      if (v.kinkId !== id) return v;
-      const options = resolveRoleOptions(id);
-      if (!options) return v;
-      const nextIdx = options.indexOf(v.role) + 1;
-      return { ...v, role: nextIdx >= options.length ? null : options[nextIdx] };
-    }));
-  };
-  // ADDED — real ask: "allow initial - toggle all options (IE switch
-  // all to top-dom/vers-switch/sub-bottom)" — setting each kink's role
-  // one at a time got tedious with a long list. One tap now sets every
-  // selection at once, along whichever axis it actually falls on
-  // (anatomical Top/bottom/Vers vs dynamic Dom/sub/Switch — see
-  // KINK_ROLE_STYLE in kinkRegistry.js) rather than forcing one shared
-  // role set on kinks that don't share an axis. A "mutual" kink (no
-  // role at all — see getRoleOptionsForKink) is left untouched, same as
-  // tapping it individually already does nothing.
-  const ROLE_POLES = [
-    { label: "Top / Dom", anatomical: "Top", dynamic: "Dom" },
-    { label: "Vers / Switch", anatomical: "Vers", dynamic: "Switch" },
-    { label: "sub / bottom", anatomical: "bottom", dynamic: "sub" },
-  ];
-  const setAllRoles = (pole) => {
-    onChange(value.map((v) => {
-      const optionsForThisKink = resolveRoleOptions(v.kinkId);
-      if (!optionsForThisKink) return v;
-      const role = optionsForThisKink.includes("Dom") ? pole.dynamic : pole.anatomical;
-      return { ...v, role };
-    }));
-  };
-
-  // CHANGED — real bug found in the user's own testing: same root cause as
-  // Encounters' identical gap — this called findOrCreate on raw,
-  // untouched text, no case-normalization, no synonym resolution,
-  // unlike Contacts' own version of this picker. A kink typed here
-  // slightly differently from how it was typed in Contacts silently
-  // created a separate, near-duplicate registry entry instead of
-  // resolving to the one real one.
-  const finalizeEntry = async (resolvedName) => {
-    const entry = await registry.findOrCreate(resolvedName);
-    if (entry && !hasSelection(entry.id)) addEntries([entry.id]);
-  };
-
-  const commitDraft = async () => {
-    const raw = draft.trim();
-    if (!raw) return;
-    const parts = raw.split(",").map((t) => t.trim()).filter(Boolean);
-
-    if (analyzeEntry && parts.length === 1) {
-      const normalized = normalizeTag(parts[0]);
-      const analysis = await analyzeEntry(normalized);
-      if (analysis.type === "umbrella" || analysis.type === "fuzzy-suggestion") {
-        setPendingSuggestion(analysis);
-        setDraft("");
-        return;
-      }
-    }
-
-    const newIds = [];
-    for (const part of parts) {
-      const resolved = resolveSynonym(normalizeTag(part));
-      if (!resolved) continue;
-      const entry = await registry.findOrCreate(resolved);
-      if (entry && !hasSelection(entry.id) && !newIds.includes(entry.id)) newIds.push(entry.id);
-    }
-    addEntries(newIds);
-    setDraft("");
-  };
-  // CHANGED 15 Sep 2026 — real report (this exact picker's Encounters
-  // copy): picking a suggestion chip left the search box showing
-  // whatever was typed instead of clearing, unlike commit()'s own
-  // setDraft(""). Same copy-pasted gap, fixed the same way here.
-  const tapSuggestion = (entry) => {
-    if (!hasSelection(entry.id)) addEntries([entry.id]);
-    setDraft("");
-  };
-
+  const {
+    draft, setDraft, pendingSuggestion, setPendingSuggestion, nameFor, visibleSuggestions,
+    addEntries, removeEntry, resolveRoleOptions, cycleRole, setAllRoles, finalizeEntry,
+    commitDraft, tapSuggestion,
+  } = useRegistryPicker({
+    registry, value, onChange, excludeIds, trackRole, roleOptions, resolveSynonym,
+    analyzeEntry, getRoleOptionsForKink,
+  });
   return (
     <div style={{ padding: "8px 0" }}>
       <div style={{ fontSize: 12, color: T.textSecondary, marginBottom: 4 }}>{label}</div>
