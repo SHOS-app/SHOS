@@ -551,6 +551,9 @@
     "footer": "Local-first. Health records stay on this device; network features are disclosed in Settings.",
     "checkUpdates": "Check for updates",
     "latest": "Latest",
+    "supportTitle": "Support SHOS",
+    "supportCopy": "If SHOS is useful, you can say thanks with a coffee. Opens in your browser — SHOS stores no payment details.",
+    "bmac": "Buy me a coffee",
     "report": "Report"
   },
   "dataNetwork": {

@@ -5,7 +5,7 @@ import packageJson from "../../../package.json";
 const APP_VERSION = packageJson.version;
 import { FONT_FAMILY, NEUTRAL_DARK as DARK } from "../../calculations/designTokens";
 import { CaretLeftIcon as ChevronLeft } from "@phosphor-icons/react";
-import { ACCENTS, NEUTRAL, RADIUS, TYPE, resolveDarkAccent } from "../../calculations/designTokens";
+import { ACCENTS, ACTION, NEUTRAL, RADIUS, TYPE, resolveDarkAccent } from "../../calculations/designTokens";
 import { useDarkModePreference } from "../../calculations/darkModePreference";
 import { useIsDesktopWidth } from "../../calculations/responsive";
 import { useTranslation } from "../../i18n/index.js";
@@ -116,6 +116,27 @@ export function AboutScreen({ onClose }) {
           <a href="mailto:adminshos@gmail.com?subject=SHOS%20feedback" style={{ fontSize: TYPE.control.fontSize, color: darkMode ? resolveDarkAccent("medication", ACCENTS.medication, "#5B85F5") : ACCENTS.medication, fontWeight: 600 }}>
             {t("about.email", "Email")}
           </a>
+        </div>
+        {/* 14 Dec — optional support link. External browser only: SHOS holds
+            no payment details and there is no in-app billing. */}
+        <div style={{ background: darkMode ? DARK.surface : NEUTRAL.surface, border: "1px solid " + (darkMode ? DARK.border : NEUTRAL.border), borderRadius: RADIUS.md, overflow: "hidden", marginTop: 8 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", borderBottom: "1px solid " + (darkMode ? DARK.border : NEUTRAL.border) }}>
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke={ACTION.amber} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}>
+              <path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Z" />
+              <path d="M17 9h2a2 2 0 0 1 0 4h-2" />
+              <path d="M7 3c0 1 1 1.5 1 2.5M11 3c0 1 1 1.5 1 2.5" />
+            </svg>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: 15, fontWeight: 700, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary }}>{t("about.supportTitle", "Support SHOS")}</div>
+              <div style={{ fontSize: 11, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary, lineHeight: 1.4, marginTop: 3 }}>{t("about.supportCopy", "If SHOS is useful, you can say thanks with a coffee. Opens in your browser — SHOS stores no payment details.")}</div>
+            </div>
+          </div>
+          <div style={{ display: "flex", justifyContent: "space-between", padding: "12px 16px" }}>
+            <span style={{ fontSize: TYPE.control.fontSize, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary }}>{t("about.bmac", "Buy me a coffee")}</span>
+            <a href="https://buymeacoffee.com/shos" target="_blank" rel="noreferrer" style={{ fontSize: TYPE.control.fontSize, color: darkMode ? resolveDarkAccent("medication", ACCENTS.medication, "#5B85F5") : ACCENTS.medication, fontWeight: 600 }}>
+              {t("about.open", "Open")}
+            </a>
+          </div>
         </div>
         <div style={{ fontSize: 11, color: darkMode ? DARK.textDisabled : NEUTRAL.textDisabled, textAlign: "center", marginTop: 16 }}>
           {t("about.footer", "Local-first — health records stay on this device. Network features are disclosed in Settings.")}
