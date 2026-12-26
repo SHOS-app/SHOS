@@ -117,6 +117,39 @@ describe("a scheduled dose that has already passed today is still due today", ()
   });
 });
 
+describe("an early dose covers the upcoming scheduled slot (owner feedback 26 Dec)", () => {
+  // Real producer shape: getDailyMedsState passes { ...med, logs }, and the
+  // schedule anchor comes from the earliest dose log. Hand-writing a bare med
+  // would let anchorMs fall back to the early dose's own day and hide the bug.
+  const withLogs = (doseDates) => med({
+    logs: doseDates.map((d) => ({ date: d, type: "dose", delta: -1 })),
+  });
+
+  it("taking day 2's daily dose two hours early cancels day 2's 04:00 reminder", () => {
+    setNow(DAY, "02:30");
+    const takenEarly = storedAt(DAY, "02:00");
+    const when = new Date(getNextNotificationTime(withLogs([storedAt("2026-10-01", "04:00"), takenEarly]), takenEarly));
+    expect(when.getDate()).toBe(3);
+    expect(when.getHours()).toBe(4);
+  });
+
+  it("a dose just inside the half-interval early window advances to the next day", () => {
+    setNow(DAY, "22:30");
+    const takenEarly = storedAt("2026-10-01", "22:00");
+    const when = new Date(getNextNotificationTime(withLogs([storedAt("2026-09-30", "04:00"), takenEarly]), takenEarly));
+    expect(when.getDate()).toBe(3);
+    expect(when.getHours()).toBe(4);
+  });
+
+  it("a late previous-day dose outside the early window still leaves today due", () => {
+    setNow(DAY, "04:48");
+    const lastDose = storedAt("2026-10-01", "05:07");
+    const when = new Date(getNextNotificationTime(withLogs([storedAt("2026-09-30", "04:00"), lastDose]), lastDose));
+    expect(when.getDate()).toBe(2);
+    expect(when.getHours()).toBe(4);
+  });
+});
+
 describe("the same rule before the scheduled time arrives", () => {
   it("is not due early - before 04:00 today's slot has not happened yet", () => {
     setNow(DAY, "02:00");

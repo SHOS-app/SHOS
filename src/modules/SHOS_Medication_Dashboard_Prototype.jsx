@@ -2231,7 +2231,9 @@ export default function MedicationDashboard({ openAddOnMount = false, onConsumed
     // this is what promptly cancels a pending alert rather than
     // leaving it scheduled until the next app open.
     syncDoxyPepAlert();
-    syncMedicationReminders();
+    // Await the resync so the due notification is withdrawn before this
+    // handler settles; any active snooze is respected inside the sync.
+    await syncMedicationReminders(true);
     syncRefillReminder();
     refreshMeds();
   };
@@ -2248,7 +2250,7 @@ export default function MedicationDashboard({ openAddOnMount = false, onConsumed
     const offset = currentTimezoneOffsetMinutes();
     for (const m of dueDailyMeds) await LogRepository.create({ medicationId: m.id, type: "dose", delta: -m.unitsPerDose, date: timestamp, tzOffsetMinutes: offset });
     syncDoxyPepAlert();
-    syncMedicationReminders();
+    await syncMedicationReminders(true);
     syncRefillReminder();
     refreshMeds();
     const timeStr = new Date(realTimestampFromStored(timestamp)).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });

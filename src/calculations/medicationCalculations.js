@@ -708,6 +708,13 @@ function fixedModeDueSlot(med, intervalHours, lastDoseDate) {
     const lastDoseMs = storedTimestampForDate(med, lastDoseDate);
     // Only skip a slot if the dose for it is already in the log.
     while (dueMs <= lastDoseMs) dueMs += intervalMs;
+    // FIXED 26 Dec 2026 (owner feedback): an early dose within the same
+    // half-interval window that guards against double dosing covers the next
+    // scheduled slot too. Previously a daily 04:00 medication taken at 02:00
+    // still left 04:00 in `upcoming`, so syncMedicationReminders armed a
+    // reminder for a dose already taken. One window for both directions: the
+    // half-interval floor below and this early-coverage check.
+    if (dueMs - lastDoseMs <= intervalMs * DOUBLE_DOSE_FLOOR_FRACTION) dueMs += intervalMs;
   }
   // The half-interval floor applies here as well as in lockoutEndsAt(). Without
   // it, snapping back to a schedule can hand back a due time sooner than the

@@ -100,7 +100,10 @@ const RESULT_META = {
 // same "don't over-engineer for a single-user app" judgment already
 // applied elsewhere in this project (e.g. the ID scheme staying
 // human-readable rather than moving to UUIDs).
-  async function buildIndex(anonymise = false) {
+  // Exported as a pure seam for globalSearchKinkGuard.test.js: the index build
+  // is real data work, and a test against the real repositories catches shape
+  // drift that a source-text guard cannot see.
+  export async function buildIndex(anonymise = false) {
   const results = [];
 
   // CHANGED — Phase 2 encryption groundwork: KinkRegistry is now async
@@ -123,7 +126,9 @@ const RESULT_META = {
     // as if they were into it when the truth on file is the opposite.
     // Limits are deliberately excluded now; only real stated interest
     // makes a Contact findable by that kink.
-    const kinkNames = (await Promise.all(c.statedKinks.map((sel) => KinkRegistry.getById(sel.kinkId)))).filter(Boolean).map((k) => k.name);
+    const kinkPairs = (await Promise.all(c.statedKinks.map((sel) => KinkRegistry.getById(sel.kinkId))))
+      .filter(Boolean).map((k) => ({ id: k.id, name: k.name }));
+    const kinkNames = kinkPairs.map((k) => k.name);
     // FIXED 28 Sep 2026 — Anonymise mode reaches Global Search for the first
     // time. This was the single worst gap in the 28 Sep security review: the
     // real name went into `searchText`, so a contact was FINDABLE BY REAL NAME
@@ -136,6 +141,7 @@ const RESULT_META = {
       type: "contact", id: c.id,
       title: contactName(c, anonymise),
       subtitle: anonymise ? "" : (c.city || ""),
+      kinkPairs,
       searchText,
       // ADDED 26 Aug 2026 — real ask: chronological sort/grouping.
       // Contacts have no natural "date" the way an Activity or Test
@@ -174,12 +180,20 @@ const RESULT_META = {
       const contact = await ContactRepository.getById(id);
       return contact?.nickname || contact?.name;
     }))).filter(Boolean);
-    const kinkNames = (await Promise.all((e.kinksInvolved || []).map((sel) => KinkRegistry.getById(sel.kinkId)))).filter(Boolean).map((k) => k.name);
+    const kinkPairs = (await Promise.all((e.kinksInvolved || []).map((sel) => KinkRegistry.getById(sel.kinkId))))
+      .filter(Boolean).map((k) => ({ id: k.id, name: k.name }));
+    const kinkNames = kinkPairs.map((k) => k.name);
     const searchText = [...attendeeNames, ...kinkNames].join(" ");
     results.push({
       type: "encounter", id: e.id,
       title: e.title || e.encounterType || "Encounter",
       subtitle: e.date ? formatRelativeDate(e.date) : "",
+      // ADDED 26 Dec 2026 (owner feedback): "search by kinks / find who,
+      // when, encounters linked". Attendee names give WHO on the encounter
+      // row, subtitle gives WHEN, and kinkPairs names WHAT matched. Both
+      // attendee names and the title stay masked under Anonymise mode.
+      detail: attendeeNames.join(", "),
+      kinkPairs,
       searchText,
       date: e.date || null,
     });
@@ -313,12 +327,22 @@ const RESULT_META = {
   return results;
 }
 
-function ResultRow({ result, onSelect }) {
+function ResultRow({ result, onSelect, query, activeKinkName }) {
   const [darkMode] = useDarkModePreference();
   const T = darkMode ? DARK : NEUTRAL;
 
   const meta = RESULT_META[result.type];
   const Icon = meta.icon;
+  // Show the kink that actually matched, not just the record type and date:
+  // a kink search used to return rows with no visible sign of which kink
+  // linked them, so "who / when / which encounter" required opening each row.
+  const q = query.trim();
+  const matchedKink = q ? (result.kinkPairs || []).find((k) => fuzzyIncludes(k.name, q))?.name : null;
+  const kinkLabel = activeKinkName || matchedKink;
+  const parts = [meta.label];
+  if (kinkLabel) parts.push(kinkLabel);
+  if (result.detail) parts.push(result.detail);
+  if (result.subtitle) parts.push(result.subtitle);
   return (
     <div role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} onClick={() => onSelect(result)}
       style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 16px", borderBottom: `1px solid ${T.border}`, cursor: "pointer", minHeight: 44, background: T.surface }}>
@@ -328,7 +352,7 @@ function ResultRow({ result, onSelect }) {
         </div>
         <div style={{ minWidth: 0 }}>
           <div style={{ fontSize: 14, fontWeight: 600, color: T.textPrimary, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{result.title}</div>
-          <div style={{ fontSize: 11, color: T.textSecondary }}>{meta.label}{result.subtitle ? ` · ${result.subtitle}` : ""}</div>
+          <div style={{ fontSize: 11, color: T.textSecondary }}>{parts.join(" · ")}</div>
         </div>
       </div>
       <ChevronRight size={16} color={T.textDisabled} style={{ flexShrink: 0 }} />
@@ -384,6 +408,10 @@ export default function GlobalSearchScreen({ onClose, onNavigate, initialQuery =
   // relevance-only list. Chronological is the real default per the user's
   // own stated preference.
   const [sortMode, setSortMode] = useState(initialSortMode === "alphabetical" ? "alphabetical" : "chronological"); // "chronological" | "alphabetical"
+  // ADDED 26 Dec 2026 (owner feedback): a kink-first filter alongside the text
+  // query. Picking a kink shows every Contact who stated it and every Encounter
+  // that involved it, newest first, with WHO/WHEN on each row.
+  const [kinkFilter, setKinkFilter] = useState(null);
   // FIXED 28 Sep 2026 — real bug, and a bad one for a search screen.
   //
   // This used to be `useLoadedMemo(() => buildIndex(), [], [])`. The
@@ -421,9 +449,17 @@ export default function GlobalSearchScreen({ onClose, onNavigate, initialQuery =
     return () => { cancelled = true; };
   }, [anonymise]);
   const indexReady = index !== null;
+  // Chips are built from kinks actually present on Contacts/Encounters, so the
+  // row never offers a kink that has no linked records to show.
+  const kinkChips = useMemo(() => {
+    const byId = new Map();
+    (index || []).forEach((r) => (r.kinkPairs || []).forEach((k) => { if (k.id && k.name) byId.set(k.id, k.name); }));
+    return [...byId.entries()].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
+  }, [index]);
+  const activeKinkName = kinkFilter ? (kinkChips.find((k) => k.id === kinkFilter)?.name || null) : null;
   const results = useMemo(() => {
     const q = query.trim();
-    if (!q.length || !index) return [];
+    if ((!q.length && !kinkFilter) || !index) return [];
     // CHANGED — real ask: typo-tolerant matching, not just case-
     // insensitive substring. See fuzzyMatch.js for exactly what this
     // does and doesn't cover.
@@ -436,7 +472,10 @@ export default function GlobalSearchScreen({ onClose, onNavigate, initialQuery =
     // Sort first, THEN cap, so the cap actually keeps the 30 most
     // relevant/recent matches instead of whichever 30 happened to be
     // pushed into the index first.
-    const matched = index.filter((r) => fuzzyIncludes(r.searchText, q));
+    const matched = index.filter((r) =>
+      (!kinkFilter || (r.kinkPairs || []).some((k) => k.id === kinkFilter)) &&
+      (!q.length || fuzzyIncludes(r.searchText, q))
+    );
     const sorted = sortMode === "alphabetical"
       ? [...matched].sort((a, b) => a.title.localeCompare(b.title))
       // Chronological: most recent first. Results with no real date
@@ -449,7 +488,7 @@ export default function GlobalSearchScreen({ onClose, onNavigate, initialQuery =
           return new Date(b.date) - new Date(a.date);
         });
     return sorted.slice(0, 30);
-  }, [query, index, sortMode]);
+  }, [query, index, sortMode, kinkFilter]);
 
   // CHANGED 4 Sep 2026 — real ask: "group results by contact or
   // encounter. and then by chronology." Replaced date-bucket grouping
@@ -507,8 +546,38 @@ export default function GlobalSearchScreen({ onClose, onNavigate, initialQuery =
           onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClose(); } }} />
       </div>
 
+      {/* ADDED 26 Dec 2026 (owner feedback) — kink-first filter chips.
+          Built from kinks actually present in Contacts/Encounters, so picking
+          one immediately shows who stated it, which encounters involved it,
+          and when. Works with or without a typed query. */}
+      {indexReady && kinkChips.length > 0 && (
+        <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 16px", background: T.surface, borderBottom: `1px solid ${T.border}`, overflowX: "auto" }}>
+          <span style={{ ...TYPE.sectionLabel, color: T.textDisabled, flexShrink: 0 }}>
+            {tr("globalSearch.kinkFilter", "Kinks")}
+          </span>
+          {kinkFilter && (
+            <div onClick={() => setKinkFilter(null)} role="button" tabIndex={0} aria-label={tr("globalSearch.clearKinkFilter", "All kinks")}
+              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setKinkFilter(null); } }}
+              style={{ padding: "4px 10px", borderRadius: radius.full, fontSize: 11, fontWeight: 600, cursor: "pointer", border: `1px solid ${T.border}`, color: T.textSecondary, background: "transparent", flexShrink: 0 }}>
+              {tr("globalSearch.allKinks", "All")}
+            </div>
+          )}
+          {kinkChips.map((k) => {
+            const active = kinkFilter === k.id;
+            return (
+              <div key={k.id} onClick={() => setKinkFilter(active ? null : k.id)} role="button" tabIndex={0}
+                aria-pressed={active} aria-label={k.name}
+                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setKinkFilter(active ? null : k.id); } }}
+                style={{ padding: "4px 10px", borderRadius: radius.full, fontSize: 11, fontWeight: 600, cursor: "pointer", border: `1px solid ${active ? T.textPrimary : T.border}`, color: active ? T.surface : T.textSecondary, background: active ? T.textPrimary : "transparent", flexShrink: 0 }}>
+                {k.name}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
       {/* ADDED 26 Aug 2026 — real ask: sort toggle. */}
-      {query.trim().length > 0 && results.length > 0 && (
+      {(query.trim().length > 0 || kinkFilter) && results.length > 0 && (
         <div style={{ display: "flex", gap: 6, padding: "10px 16px 0", background: T.surface, borderBottom: `1px solid ${T.border}`, paddingBottom: 10 }}>
           {[{ key: "chronological", label: tr("globalSearch.mostRecent", "Most recent") }, { key: "alphabetical", label: tr("globalSearch.aToZ", "A\u2013Z") }].map((s) => (
             <div key={s.key} onClick={() => setSortMode(s.key)} role="button" tabIndex={0} aria-pressed={sortMode === s.key} aria-label={s.label} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSortMode(s.key); } }}
@@ -519,22 +588,22 @@ export default function GlobalSearchScreen({ onClose, onNavigate, initialQuery =
         </div>
       )}
       <div aria-live="polite" aria-atomic="true" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0,0,0,0)", whiteSpace: "nowrap" }}>
-        {query.trim().length > 0 && !indexReady
+        {(query.trim().length > 0 || kinkFilter) && !indexReady
           ? "Searching"
-          : query.trim().length > 0 && results.length > 0
+          : (query.trim().length > 0 || kinkFilter) && results.length > 0
             ? `${results.length} results found, sorted by ${sortMode === "chronological" ? "most recent" : "A–Z"}`
-            : query.trim().length > 0
+            : (query.trim().length > 0 || kinkFilter)
               ? "No matches found"
               : ""}
       </div>
 
       <div tabIndex={0} style={{ flex: 1, overflowY: "auto" }}>
-        {query.trim().length === 0 && (
+        {query.trim().length === 0 && !kinkFilter && (
           <div style={{ padding: "40px 24px", textAlign: "center", color: T.textDisabled, fontSize: TYPE.control.fontSize }}>
             {tr("globalSearch.startTyping", "Start typing to search across every record in SHOS \u2014 Contacts, Encounters, Medications, Testing, Clinic Visits, Symptom Log, Vaccinations, Measurements, and Menstrual Health.")}
           </div>
         )}
-        {query.trim().length > 0 && !indexReady && (
+        {(query.trim().length > 0 || kinkFilter) && !indexReady && (
           // See the indexReady comment above. Deliberately says nothing about
           // whether there are matches, because at this point we genuinely do
           // not know.
@@ -542,15 +611,17 @@ export default function GlobalSearchScreen({ onClose, onNavigate, initialQuery =
             {tr("globalSearch.searching", "Searching…")}
           </div>
         )}
-        {query.trim().length > 0 && indexReady && results.length === 0 && (
+        {(query.trim().length > 0 || kinkFilter) && indexReady && results.length === 0 && (
           <div style={{ padding: "40px 24px", textAlign: "center", color: T.textDisabled, fontSize: TYPE.control.fontSize }}>
-            {tr("globalSearch.noMatches", "No matches for \"{query}\".", { query })}
+            {query.trim().length > 0
+              ? tr("globalSearch.noMatches", "No matches for \"{query}\".", { query })
+              : tr("globalSearch.noKinkMatches", "No records for this kink.")}
           </div>
         )}
         {groupedResults.map(([label, items]) => (
           <div key={label}>
             <div style={{ ...TYPE.sectionLabel, padding: "10px 16px 4px", color: T.textSecondary, background: T.bg }}>{label}</div>
-            {items.map((r) => <ResultRow key={`${r.type}-${r.id}`} result={r} onSelect={handleSelect} />)}
+            {items.map((r) => <ResultRow key={`${r.type}-${r.id}`} result={r} onSelect={handleSelect} query={query} activeKinkName={activeKinkName} />)}
           </div>
         ))}
       </div>

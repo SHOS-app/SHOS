@@ -9,6 +9,9 @@ const read = (p) => readFileSync(path.join(process.cwd(), p), "utf8");
 const enc = read("src/modules/SHOS_Encounters_Prototype.jsx");
 const home = read("src/modules/SHOS_Home_Prototype.jsx");
 const app = read("src/App.jsx");
+const settings = read("src/modules/SHOS_Settings_Prototype.jsx");
+const locations = read("src/modules/settings/LocationsScreen.jsx");
+const manageLists = read("src/modules/settings/ManageListsScreen.jsx");
 
 describe("location creation from an encounter", () => {
   it("creates a real location and selects it on the form", () => {
@@ -31,11 +34,42 @@ describe("Home shortcut to Locations", () => {
     expect(app).toContain("onOpenLocations={openSettingsToLocations}");
   });
 
+  it("opens Locations itself, not the Settings root", () => {
+    expect(settings).toContain('useState(initialScreen === "locations")');
+    expect(app).toContain("initialScreen={settingsInitialScreen}");
+  });
+
+  // Slice the exact JSX tag instead of a regex with [^>]*: arrow functions
+  // inside props contain '>', which would stop the match mid-tag and make the
+  // assertion silently check nothing.
+  const tagSlice = (src, tag) => {
+    const start = src.indexOf(`<${tag}`);
+    expect(start).toBeGreaterThan(-1);
+    return src.slice(start, src.indexOf("/>", start) + 2);
+  };
+
+  it("shows linked records and opens their real records", () => {
+    const tag = tagSlice(settings, "LocationsScreen");
+    expect(tag).toContain("onNavigateToRecord={onNavigateToRecord}");
+    expect(locations).toContain("linkedByLocation");
+    expect(locations).toContain("onNavigateToRecord?.(item.tab, item.id, item.subTab)");
+    expect(locations).toContain('t("locations.linkedRecords"');
+  });
+
+  it("offers a direct edit route into the Locations registry", () => {
+    expect(settings).toContain('setManageListsInitialRegistry("locations")');
+    expect(tagSlice(settings, "ManageListsScreen")).toContain("initialRegistry={manageListsInitialRegistry}");
+    expect(manageLists).toContain("initialRegistry ? REGISTRIES.find");
+    expect(locations).toContain("onOpenManageLists");
+  });
+
   it("both locales have the new strings", () => {
     for (const locale of ["en", "en-US"]) {
       const json = JSON.parse(read(`src/i18n/${locale}.json`));
       expect(json.home.locations).toBe("Locations");
       expect(json.encounters.newLocationSave).toBe("Save location");
+      expect(json.locations.edit).toBe("Edit locations");
+      expect(json.locations.linkedRecords).toBe("Used in {count} records");
     }
   });
 });

@@ -695,7 +695,9 @@
   },
   "locations": {
     "title": "Locations",
-    "intro": "Saved places with their addresses. Copy an address or open it in Maps for directions. Edit them in Manage lists.",
+    "intro": "Saved places with their addresses, linked encounters and clinic visits. Copy an address or open it in Maps for directions.",
+    "edit": "Edit locations",
+    "linkedRecords": "Used in {count} records",
     "search": "Search locations",
     "empty": "No locations saved yet.",
     "noAddress": "No address saved",
@@ -893,7 +895,11 @@
     "aToZ": "A–Z",
     "startTyping": "Start typing to search across every record in SHOS — Contacts, Encounters, Medications, Testing, Clinic Visits, Symptom Log, Vaccinations, Measurements, and Menstrual Health.",
     "searching": "Searching…",
-    "noMatches": "No matches for \"{query}\"."
+    "noMatches": "No matches for \"{query}\".",
+    "kinkFilter": "Kinks",
+    "allKinks": "All",
+    "clearKinkFilter": "All kinks",
+    "noKinkMatches": "No records for this kink."
   },
   "clinicCard": {
     "title": "Clinic Card",

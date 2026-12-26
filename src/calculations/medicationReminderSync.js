@@ -98,7 +98,7 @@ export async function getDailyMedsState() {
   return { due, upcoming: upcoming.sort((a, b) => a.unlockAt - b.unlockAt) };
 }
 
-export async function syncMedicationReminders() {
+export async function syncMedicationReminders(replaceExisting = false) {
   const prefs = await MedicationPreferencesRepository.getPreferences();
   if (!prefs.doseRemindersEnabled) {
     await cancelNotification(NOTIFICATION_IDS.medicationReminder);
@@ -108,6 +108,17 @@ export async function syncMedicationReminders() {
   await registerNotificationActionTypes();
 
   const { due, upcoming } = await getDailyMedsState();
+
+  // FIXED 26 Dec 2026 (owner feedback): logging one individual medication
+  // while a due notification is on screen listing several medications has to
+  // withdraw that notification first. Fixed-id scheduling replaces it only
+  // when a scheduleNotification branch is reached; when the due instance was
+  // already announced in this process, the shouldAnnounceDue guard below
+  // returns early and the stale body naming the consumed medication survives.
+  // An active snooze owns the notification, so leave it alone.
+  if (replaceExisting && !hasActiveDoseSnooze(prefs)) {
+    await cancelNotification(NOTIFICATION_IDS.medicationReminder);
+  }
 
   // ADDED 28 Sep 2026 (Phase 3) — a "don't remind me about this" that covered
   // the device has to actually withdraw the notification, not just hide the

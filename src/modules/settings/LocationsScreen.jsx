@@ -1,7 +1,8 @@
-// LocationsScreen — read-only directory of saved addresses. Fixes the owner's
+// LocationsScreen — directory of saved addresses. Fixes the owner's
 // "have to go to repositories > locations" complaint: a discoverable Settings
 // entry listing every named location with its tags/names and address, with
-// Copy address + Open in Maps actions. Editing stays in Manage Lists.
+// Copy address + Open in Maps actions, linked encounter/visit tap-through,
+// and a one-tap route to the real editor in Manage Lists.
 // A Workspace over LocationsRepository — owns no data.
 import React, { useState, useRef, useEffect } from "react";
 import { FONT_FAMILY, NEUTRAL_DARK as DARK } from "../../calculations/designTokens";
@@ -16,10 +17,12 @@ import { ContactRepository } from "../../repositories/contactRepository";
 import { EncounterRepository } from "../../repositories/encounterRepository";
 import { ClinicVisitsRepository } from "../../repositories/clinicVisitsRepository";
 import { formatAddress, hasAddress, buildMapsSearchUrl, groupLocationsByType, needsAddressNudge } from "../../calculations/locationDirectory";
+import { formatRelativeDate } from "../../calculations/encounterCalculations";
 
-function LocationCard({ location, contactName, usedByCount, T, darkMode, onCopied, onError }) {
+function LocationCard({ location, contactName, linked, T, darkMode, onCopied, onError, onNavigateToRecord }) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
+  const usedByCount = linked.length;
   const nudge = needsAddressNudge(location, { usedByCount });
   const copy = async () => {
     try {
@@ -46,6 +49,23 @@ function LocationCard({ location, contactName, usedByCount, T, darkMode, onCopie
         </div>
       )}
       {contactName && <div style={{ fontSize: 11, color: T.textDisabled, marginTop: 2 }}>{t("locations.linkedContact", "Linked to")}: {contactName}</div>}
+      {linked.length > 0 && (
+        <div style={{ marginTop: 6 }}>
+          <div style={{ fontSize: 11, color: T.textSecondary }}>
+            {t("locations.linkedRecords", "Used in {count} records", { count: linked.length })}
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 4 }}>
+            {linked.slice(0, 6).map((item) => (
+              <button key={`${item.kind}:${item.id}`} onClick={() => onNavigateToRecord?.(item.tab, item.id, item.subTab)}
+                aria-label={`${item.title}${item.date ? ` · ${item.date}` : ""}`}
+                style={{ padding: "4px 9px", borderRadius: 999, border: `1px solid ${T.border}`, background: chipBg, color: T.textPrimary, fontSize: 11, cursor: "pointer", fontFamily: FONT_FAMILY }}>
+                {item.title}{item.date ? ` · ${item.date}` : ""}
+              </button>
+            ))}
+            {linked.length > 6 && <span style={{ fontSize: 11, color: T.textDisabled, alignSelf: "center" }}>+{linked.length - 6}</span>}
+          </div>
+        </div>
+      )}
       <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
         <button onClick={copy} disabled={!hasAddress(location)} aria-label={t("locations.copyAddress", "Copy address")}
           style={{ padding: "7px 12px", borderRadius: 999, border: `1px solid ${T.border}`, background: "transparent", color: hasAddress(location) ? T.textPrimary : T.textDisabled, fontSize: 12, fontWeight: 600, cursor: hasAddress(location) ? "pointer" : "default" }}>
@@ -62,7 +82,7 @@ function LocationCard({ location, contactName, usedByCount, T, darkMode, onCopie
   );
 }
 
-export function LocationsScreen({ onClose }) {
+export function LocationsScreen({ onClose, onNavigateToRecord, onOpenManageLists }) {
   const { t } = useTranslation();
   const [darkMode] = useDarkModePreference();
   const T = darkMode ? DARK : NEUTRAL;
@@ -78,7 +98,33 @@ export function LocationsScreen({ onClose }) {
   const encounters = useLoadedMemo(() => EncounterRepository.getAll(), [], []);
   const visits = useLoadedMemo(() => ClinicVisitsRepository.getAll(), [], []);
 
-  const usedCount = (id) => encounters.filter((e) => e.locationId === id).length + visits.filter((v) => v.locationId === id).length;
+  // FIXED 26 Dec 2026 (owner feedback): usedByCount was computed and thrown
+  // away, so a location looked unconnected to the encounters and clinic visits
+  // that actually reference it. Build the real links once and let each chip
+  // deep-link straight to the record through App's navigateToRecord.
+  const linkedByLocation = {};
+  const addLink = (id, item) => {
+    if (!id) return;
+    (linkedByLocation[id] ||= []).push(item);
+  };
+  encounters.filter((e) => !e.isArchived).forEach((e) => addLink(e.locationId, {
+    id: e.id, kind: "encounter", tab: "activity", subTab: undefined,
+    title: e.title || e.encounterType || "Encounter",
+    sortDate: e.date || null,
+    date: e.date ? formatRelativeDate(e.date) : "",
+  }));
+  visits.filter((v) => !v.isArchived).forEach((v) => addLink(v.locationId, {
+    id: v.id, kind: "clinicVisit", tab: "healthcare", subTab: "clinicVisits",
+    title: v.title || "Clinic visit",
+    sortDate: v.date || null,
+    date: v.date ? formatRelativeDate(v.date) : "",
+  }));
+  Object.values(linkedByLocation).forEach((items) => items.sort((a, b) => {
+    if (!a.sortDate && !b.sortDate) return 0;
+    if (!a.sortDate) return 1;
+    if (!b.sortDate) return -1;
+    return new Date(b.sortDate) - new Date(a.sortDate);
+  }));
   const contactName = (id) => (contacts.find((c) => c.id === id)?.nickname || contacts.find((c) => c.id === id)?.name || "");
   const groups = groupLocationsByType(locations);
   const q = query.trim().toLowerCase();
@@ -92,11 +138,17 @@ export function LocationsScreen({ onClose }) {
       <div style={{ display: "flex", alignItems: "center", gap: 10, padding: 16, position: "sticky", top: 0, background: T.bg, borderBottom: `1px solid ${T.border}` }}>
         <div aria-hidden="true" data-notch-band="1" style={{ position: "absolute", left: 0, right: 0, bottom: "100%", height: "env(safe-area-inset-top)", background: T.bg, pointerEvents: "none" }} />
         <ChevronLeft size={22} color={T.textPrimary} style={{ cursor: "pointer" }} onClick={onClose} role="button" tabIndex={0} aria-label={t("common.back", "Back")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClose(); } }} />
-        <h1 style={{ ...TYPE.subScreenTitle, margin: 0, color: T.textPrimary }}>{t("locations.title", "Locations")}</h1>
+        <h1 style={{ ...TYPE.subScreenTitle, margin: 0, flex: 1, color: T.textPrimary }}>{t("locations.title", "Locations")}</h1>
+        {onOpenManageLists && (
+          <button onClick={onOpenManageLists} aria-label={t("locations.edit", "Edit locations")}
+            style={{ padding: "7px 12px", borderRadius: 999, border: `1px solid ${T.border}`, background: "transparent", color: T.textPrimary, fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: FONT_FAMILY }}>
+            {t("locations.edit", "Edit locations")}
+          </button>
+        )}
       </div>
       <div style={{ padding: 16 }}>
         <div style={{ fontSize: 12, color: T.textSecondary, marginBottom: 12, lineHeight: 1.45 }}>
-          {t("locations.intro", "Saved places with their addresses. Copy an address or open it in Maps for directions. Edit them in Manage lists.")}
+          {t("locations.intro", "Saved places with their addresses, linked encounters and clinic visits. Copy an address or open it in Maps for directions.")}
         </div>
         <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("locations.search", "Search locations")} aria-label={t("locations.search", "Search locations")}
           style={{ width: "100%", padding: "10px 12px", borderRadius: RADIUS.sm, border: `1px solid ${T.border}`, background: T.surfaceVariant, color: T.textPrimary, fontFamily: FONT_FAMILY, fontSize: TYPE.control.fontSize, boxSizing: "border-box", marginBottom: 12 }} />
@@ -107,7 +159,8 @@ export function LocationsScreen({ onClose }) {
             <div style={{ ...TYPE.sectionLabel, color: T.textDisabled, padding: "0 0 6px" }}>{g.label}</div>
             <div style={{ background: T.surface, border: `1px solid ${T.border}`, borderRadius: RADIUS.md, overflow: "hidden" }}>
               {g.locations.map((loc) => (
-                <LocationCard key={loc.id} location={loc} contactName={contactName(loc.relatedContactId)} usedByCount={usedCount(loc.id)} T={T} darkMode={darkMode}
+                <LocationCard key={loc.id} location={loc} contactName={contactName(loc.relatedContactId)} linked={linkedByLocation[loc.id] || []} T={T} darkMode={darkMode}
+                  onNavigateToRecord={onNavigateToRecord}
                   onCopied={() => { setStatus(t("locations.copiedStatus", "Address copied.")); setTimeout(() => setStatus(""), 2500); }}
                   onError={(msg) => { setStatus(msg); setTimeout(() => setStatus(""), 2500); }} />
               ))}

@@ -558,6 +558,7 @@ function SettingsScreen({ onClose, isScreen, onExport, onImportClick, status, on
   // CHANGED 1 Sep 2026 — Registries and Option lists merged into one
   // "Manage lists" entry (see ManageListsScreen's own comment).
   const [showManageLists, setShowManageLists] = useState(false);
+  const [manageListsInitialRegistry, setManageListsInitialRegistry] = useState(null);
   // ADDED 1 Sep 2026 — Automatic backups moved out of Preferences into
   // its own row here in the Data section (see AutomaticBackupsScreen's
   // own comment on why).
@@ -567,7 +568,10 @@ function SettingsScreen({ onClose, isScreen, onExport, onImportClick, status, on
   const [showDataNetwork, setShowDataNetwork] = useState(false);
   // ADDED 1 Sep 2026 — real ask: a Resources section.
   const [showResources, setShowResources] = useState(false);
-  const [showLocations, setShowLocations] = useState(false);
+  // FIXED 26 Dec 2026 (owner feedback): Home's Locations shortcut passes
+  // initialScreen="locations", but this stayed false so the shortcut landed on
+  // the Settings root. Initialise from initialScreen like Calendar/About do.
+  const [showLocations, setShowLocations] = useState(initialScreen === "locations");
   // ADDED 1 Sep 2026 — real ask, item 2 of the follow-up feature list: a glossary.
   // CHANGED 2 Oct 2026 — can be opened directly to this screen, so the U=U note
   // on any record can LINK here rather than expanding a panel of its own. Without
@@ -944,7 +948,7 @@ function SettingsScreen({ onClose, isScreen, onExport, onImportClick, status, on
             user's point of view ("edit the picker choices used across
             the app") — combined into one, with a tab switcher inside
             (see ManageListsScreen's own comment). */}
-        <SettingsRow icon={ListTree} label="Manage lists" onClick={() => setShowManageLists(true)} />
+        <SettingsRow icon={ListTree} label="Manage lists" onClick={() => { setManageListsInitialRegistry(null); setShowManageLists(true); }} />
         {/* ADDED 1 Sep 2026 — real ask: a Resources section. */}
         <SettingsRow icon={MapPin} label="Locations" onClick={() => setShowLocations(true)} />
         <SettingsRow icon={LifeBuoy} label="Resources" onClick={() => setShowResources(true)} />
@@ -1014,7 +1018,7 @@ function SettingsScreen({ onClose, isScreen, onExport, onImportClick, status, on
         <DeveloperToolsScreen onClose={() => setShowDevTools(false)} />
       )}
       {showManageLists && (
-        <ManageListsScreen onClose={() => setShowManageLists(false)} />
+        <ManageListsScreen onClose={() => setShowManageLists(false)} initialRegistry={manageListsInitialRegistry} />
       )}
       {showPrivacy && (
         <PrivacyScreen onClose={() => setShowPrivacy(false)} />
@@ -1038,7 +1042,8 @@ function SettingsScreen({ onClose, isScreen, onExport, onImportClick, status, on
         <ResourcesScreen onClose={() => setShowResources(false)} />
       )}
       {showLocations && (
-        <LocationsScreen onClose={() => setShowLocations(false)} />
+        <LocationsScreen onClose={() => setShowLocations(false)} onNavigateToRecord={onNavigateToRecord}
+          onOpenManageLists={() => { setShowLocations(false); setManageListsInitialRegistry("locations"); setShowManageLists(true); }} />
       )}
       {showGlossary && (
         <GlossaryScreen onClose={() => setShowGlossary(false)} onOpenClinicalEvidence={() => setShowClinicalEvidence(true)} />

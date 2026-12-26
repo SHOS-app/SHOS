@@ -90,11 +90,16 @@ const REGISTRIES = [
 // row-list body is unchanged, RegistryManagementScreen/OptionListDetail
 // still do all the real add/rename/archive work exactly as before —
 // this only touches how the two lists are ENTERED, not how they work.
-export function ManageListsScreen({ onClose }) {
+export function ManageListsScreen({ onClose, initialRegistry = null }) {
   const { t } = useTranslation();
   const [darkMode] = useDarkModePreference();
   const [tab, setTab] = useState("registries");
-  const [openRegistry, setOpenRegistry] = useState(null);
+  // ADDED 26 Dec 2026 — LocationsScreen's "Edit locations" shortcut opens
+  // straight into the Locations registry instead of making the owner hunt
+  // through the list of registries.
+  const [openRegistry, setOpenRegistry] = useState(
+    () => (initialRegistry ? REGISTRIES.find((r) => r.key === initialRegistry) || null : null)
+  );
   const [openOptionList, setOpenOptionList] = useState(null);
   const optionListNames = CustomOptionListsRepository.getAllListNames();
   // CHANGED — Phase 2 encryption groundwork: CustomOptionListsRepository
