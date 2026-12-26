@@ -44,11 +44,7 @@
         {
             "package": "@renjfk/opencode-model-fallback",
             "options": {
-                "mappings": {
-                    "opencode-go/beam-free": "openrouter/google/gemini-2.0-flash-exp:free",
-                    "opencode-go/deepseek-v4.1-flash": "openrouter/google/gemini-2.0-flash-exp:free",
-                    "opencode-go/glm-5.3-flash": "openrouter/google/gemini-2.0-flash-exp:free"
-                },
+                "mappings": {},
                 "retry_on_errors": [408, 429, 500, 502, 503, 504],
                 "retryable_error_patterns": ["timeout", "rate.?limit", "overloaded", "unavailable", "weekly limit", "does not support tools"],
                 "cooldown_seconds": 300,
@@ -56,8 +52,8 @@
             }
         }
     ],
-    "model": "opencode-go/hy4-flash-free",
-    "small_model": "opencode-go/hy4-flash-free",
+    "model": "opencode-go/hy4-flash",
+    "small_model": "opencode-go/hy4-flash",
     "compaction": {
         "auto": true,
         "keep": {

@@ -1,13 +1,17 @@
 # Release decisions — writeup for sign-off
 
-**Status (9 Dec 2026):** all three original blockers are resolved — CSP exists
+**Status (26 Dec 2026):** all three original blockers are resolved — CSP exists
 (and was widened on 9 Dec for web postcode/error reporting), version accuracy is
 aligned, and the private release keystore was generated and is in use. §1–§6 are
-the dated record of that work; §7 is the current signing state. The open work is
-now Google Play: account category, AAB/Play App Signing and Data Safety. A
-manual-only AAB workflow (`play-aab.yml`) now builds with a separate upload key;
-the existing private key is intended to be enrolled as the Play app-signing key
-so current `secure` installs can update. The `secure` APK path is untouched.
+the dated record of that work; §7 is the current signing state. The public repo
+is clean at `937111e` with all push workflows and scheduled Android device tests
+green through 26 Dec; the `secure` release tag and locally downloaded APK match
+that commit. A manual-only AAB workflow (`play-aab.yml`) builds with a separate
+upload key; the existing private key is intended to be enrolled as the Play
+app-signing key so current `secure` installs can update. The remaining work is
+owner action: Play Support account-type answer, counsel review, beta testers,
+and Play Console setup (Data Safety, health declaration, privacy URL, closed
+test). The `secure` APK path is untouched.
 
 ## 1. Release signing — historical problem, resolved 9 Dec 2026 (see §7)
 

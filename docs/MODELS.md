@@ -8,18 +8,25 @@ This is the live source of truth for which models this repo's sessions may use.
 `CLAUDE.md` points here rather than duplicating the list, because a model list
 goes stale and a stale model list is worse than none.
 
-## Current decision (29 Nov 2026)
+## Current decision (re-measured 26 Dec 2026)
 
-- **Preferred for SHOS:** `opencode-go/hy4-flash-free`. OpenCode’s Go docs list
-  it as **0 days retention** and its Console model list says its provider follows
-  a zero-retention policy and does not use prompts or code for training. It is
-  free for a limited time, so it is the current choice, not a permanent promise.
-- **Fallback:** paid `opencode-go/hy4`, listed at 0 days retention. Use this if
-  the free offer changes or a longer-running session needs stability.
-- **Blocked for confidential SHOS work:** `opencode-go/hungerg-free`. OpenCode
-  states no training, but publishes no retention period and the model’s operator
-  is unnamed. Do not send repo code, session-bus content, or health data to it
-  until retention terms are published.
+- **Preferred for SHOS:** `opencode-go/hy4-flash` (Hy4.1 flash). Live Go docs
+  list **0 days retention**, and `https://opencode.ai/inference/go/v1/models`
+  reports `zdr: true`, `training: false`. It is a **paid Go-subscription model**
+  ($0.07 input / $0.281 output per 1M tokens; `go.monthly_usage.go: 100`),
+  not a free model.
+- **Fallback:** paid `opencode-go/hy4`, also 0 days retention and no training,
+  at higher cost ($0.834 / $2.501 per 1M).
+- **Other 0-day Go options:** `opencode-go/glm-5.3-flash`, `glm-5.3`, `glm-5.4`,
+  and the Kimi/MiniMax/Qwen/Step lines on the Go privacy table. Check the live
+  table before using any of them.
+- **Blocked for confidential SHOS work:** models with 30–55 day retention
+  (Grok 4.7, GPT 6 Luna, GPT 5.6 Luna, Claude Haiku 5.5, Gemini 4 Argon,
+  Muse Ember 1.1, SubQ Savant) and contributor/free endpoints that train on
+  prompts (`Beam Contributor`, `Iceman Contributor Free`). Free Console models
+  are training-on, NVIDIA trial, or Meta-contributor; none satisfy the 0-day
+  rule. `openrouter/free` is used only by the vision role file for throwaway
+  image work — never for repo code, seed data or session-bus content.
 - **Private data rule:** screenshots, backups, device dumps, logs with names,
   dates, locations or identifiers, and credentials stay out of public artifacts
   and out of provider prompts.
@@ -27,8 +34,10 @@ goes stale and a stale model list is worse than none.
 The older tables below are historical measurements. They are useful as precedent,
 but this section is the current decision.
 
-Source pages checked: `https://opencode.ai/docs/console/go` and
-`https://opencode.ai/docs/console/models` on 29 Nov 2026.
+Sources checked 26 Dec 2026: `https://opencode.ai/docs/console/go`,
+`https://opencode.ai/docs/console/models`, and
+`https://opencode.ai/inference/go/v1/models`. Re-check with `opencode models`
+and `opencode auth list` before trusting any model name here.
 
 ## Re-measure before you trust this
 
@@ -68,7 +77,7 @@ wrong side of it until 9 Oct.
 
 | Tier | Models | Verdict for this repo |
 |---|---|---|
-| **Zero-retention, not used for training** | `space-bunny-free` (dead), `longcat-2.5-preview-free` (dead), `step-5-preview-free` (dead) | **None currently available.** All three were deprecated/removed upstream by 27 Oct 2026 (space-bunny-free: "Model ... has been deprecated. Use minimax-m3.1-flash-free instead."; longcat-2.5-preview-free: "Model not found"; step-5-preview-free: "Unexpected server error"). minimax-m3.1-flash-free is the suggested replacement but is training-on and not permitted for this repo's data. |
+| **Zero-retention, not used for training** | Free opencode models `space-bunny-free`, `longcat-2.5-preview-free`, `step-5-preview-free` (removed upstream by 27 Oct 2026); paid Go `hy4-flash`, `hy4`, GLM-5.3/5.4 and others listed on the live Go privacy table | **Use the paid 0-day Go models** (see §Current decision). `minimax-m3.1-flash-free` is training-on and not permitted for this repo's data. |
 | Collected data **may be used to improve the model** during the free period | `big-pickle`, `mimo-v2.6-flash-free`, `mimo-v2.5-free`, `ling-3.1-flash-free`, `ling-3.0-flash-fin-free` | **Not permitted.** Usable for throwaway work; never for this repo's code, seed data or session bus. |
 | Zero-retention, access-disabled (403) as of 27 Oct 2026 | `glm-5.3-flash-free`, `deepseek-v4.1-flash-free`, `flint-40b-free` | **Not callable.** Documented zero-retention but return "Model access is disabled" for this account; not usable until enabled in the console. |
 | **NVIDIA trial endpoints** — use logged for security and product improvement | `nemotron-3-ultra-free`, `nemotron-3.5-lightning-free` | **Not permitted.** Upstream terms say *"Trial use only — do not submit personal or confidential data."* |
@@ -78,13 +87,10 @@ wrong side of it until 9 Oct.
 `step-5-preview-free` sat in the safe tier because it was absent from the
 documented exception list — not because it was permanently free. It was a
 one-week preview offer and has since vanished (dead as of 27 Oct 2026).
-**All three zero-retention opencode models are now dead upstream**, so there
-is no documented zero-retention opencode model available as of 27 Oct 2026.
-The only confirmed-working free model is `opencode-go/beam-free` (used as the
-current default), but its privacy tier is **unverified** — it is not listed in
-opencode's documented zero-retention exception set, so it must be treated as
-training-on until proven otherwise. Do not send this repo's code, seed data or
-session bus to it until verified.
+**Historical (27 Oct 2026).** Those three free zero-retention opencode models
+were removed upstream. As of 26 Dec 2026 the 0-day retention requirement is met
+by paid Go models — see §Current decision above. Free models still require the
+retention check described there.
 
 ## Measured 27 Oct 2026 — re-check of the free models that actually reply
 
@@ -106,12 +112,9 @@ read.
 | `opencode/exo-free` | **DEAD** — `Model exo-free has been deprecated.` | 33s | — |
 | `opencode/ling-3.0-flash-fin-free` | **DEAD** — `Upstream request failed: Model is unavailable.` | 100s | training-on |
 
-So as of 27 Oct 2026 **all three zero-retention opencode models are dead
-upstream** (space-bunny-free deprecated, longcat-2.5-preview-free not found,
-step-5-preview-free server error). The remaining free models still reply but
-are training-on / trial / Meta-training and are not permitted for this repo's
-data. The only confirmed-working free model is `opencode-go/beam-free`, whose
-privacy tier is unverified.
+Historical result of the 27 Oct 2026 free-model sweep: the three free
+zero-retention models were gone, and the remaining free models were training-on,
+NVIDIA trial, or Meta-training. See §Current decision for today's 0-day options.
 
 ## Credentials, measured 9 Oct 2026
 
@@ -181,17 +184,20 @@ providers" that way halve each other's rate limit.
 
 ## Defaults pinned in this repo and on this machine
 
-The SHOS project files now pin the current preferred free option:
+The SHOS project files pin the current preferred 0-day-retention model:
 
 | File | Model |
 |---|---|
-| `SHOS/opencode.json` | `opencode-go/hy4-flash-free` |
-| `SHOS/.opencode/opencode.json` | `opencode-go/hy4-flash-free` |
+| `SHOS/opencode.json` | `opencode-go/hy4-flash` |
+| `SHOS/.opencode/opencode.json` | `opencode-go/hy4-flash` |
 
-The machine-wide `~/.config/opencode/opencode.json` keeps its own default for
-non-SHOS work. Role files in `~/.config/opencode/agents/` also use the SHOS
-preference. `scripts/shos-terminal.mjs` reads role models from those files
-rather than hardcoding them.
+The machine-wide `~/.config/opencode/opencode.json` and role files
+`agents/code.md` and `agents/plan.md` also pin `opencode-go/hy4-flash`.
+`agents/vision.md` pins `openrouter/free` for throwaway image work — check the
+retention terms before using it for confidential SHOS material.
+`scripts/shos-terminal.mjs` reads role models from those files rather than
+hardcoding them. `.opencode/opencode.json`'s fallback mappings were cleared on
+26 Dec so a retry can never silently route to a training-on model.
 
 Two earlier defaults were wrong in two different directions, and both are worth
 keeping as precedent:

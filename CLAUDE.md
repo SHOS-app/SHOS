@@ -225,12 +225,11 @@ it has been re-affirmed multiple times, not an oversight.
   the rest cannot. Read it before choosing or changing a session's model. Two
   facts it exists to stop being re-derived: the OpenCode **Go** account is the
   paid one (Zen returns `402 Insufficient account funds`, which is expected,
-  not a fault), and the free models are **not equally private** —
-  the three opencode zero-retention models (`space-bunny-free`,
-  `longcat-2.5-preview-free`, `step-5-preview-free`) are all dead upstream as
-  of 27 Oct 2026. The current default `opencode-go/beam-free` has an
-  unverified privacy tier. Nemotron's free tier explicitly forbids submitting
-  personal or confidential data, which matters unusually much for this app.
+  not a fault), and privacy tiers differ across providers. As of 26 Dec 2026
+  the pinned default is `opencode-go/hy4-flash` (Hy4.1 flash), a paid Go
+  model with 0-day retention and no training; `opencode-go/hy4` is the
+  higher-cost fallback with the same retention terms. Any other model needs
+  its retention checked in `docs/MODELS.md` before confidential SHOS work.
 - `docs/DEVICE-TESTING.md` — the items that can only be verified on real
   hardware (safe-area / notch / status-bar spacing).
 - `.github/workflows/` — `build-apk.yml` (debug APK + public `latest` release),
@@ -660,7 +659,7 @@ one free call, so the instinct to push on is the expensive one.
   ```
   Name the AI that actually did the work — the original build used Claude,
   but later work (including 17 Nov 2026) was done by **OpenCode AI** (model
-  `opencode-go/hy4-flash-free`). Both lines are specific to the session/model that
+  `opencode-go/hy4-flash`). Both lines are specific to the session/model that
   made the commit. Don't copy a literal URL from a past commit; `git log -1` shows
   the format. The earlier `Claude-Session:` key is kept in old commits as a record;
   new commits should use `AI-Session:` so the footer is honest about the tool.
