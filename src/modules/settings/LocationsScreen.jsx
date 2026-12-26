@@ -18,8 +18,9 @@ import { EncounterRepository } from "../../repositories/encounterRepository";
 import { ClinicVisitsRepository } from "../../repositories/clinicVisitsRepository";
 import { formatAddress, hasAddress, buildMapsSearchUrl, groupLocationsByType, needsAddressNudge } from "../../calculations/locationDirectory";
 import { formatRelativeDate } from "../../calculations/encounterCalculations";
+import { useAnonymiseMode, ANONYMISED } from "../../calculations/anonymiseDisplay";
 
-function LocationCard({ location, contactName, linked, T, darkMode, onCopied, onError, onNavigateToRecord }) {
+function LocationCard({ location, contactName, linked, anonymise, T, darkMode, onCopied, onError, onNavigateToRecord }) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   const usedByCount = linked.length;
@@ -33,22 +34,24 @@ function LocationCard({ location, contactName, linked, T, darkMode, onCopied, on
       onError?.(t("locations.copyFailed", "Couldn't copy — select the address manually."));
     }
   };
-  const mapsUrl = hasAddress(location) ? buildMapsSearchUrl(location) : null;
+  const mapsUrl = hasAddress(location) && !anonymise ? buildMapsSearchUrl(location) : null;
   const chipBg = darkMode ? DARK.surfaceVariant : NEUTRAL.surfaceVariant;
   return (
     <div style={{ padding: "12px 14px", borderBottom: `1px solid ${T.border}` }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-        <span style={{ fontSize: 14, fontWeight: 700, color: T.textPrimary }}>{location.name}</span>
-        {location.type && <span style={{ fontSize: 10, fontWeight: 700, color: T.textSecondary, background: chipBg, borderRadius: 999, padding: "2px 8px" }}>{location.type}</span>}
+        <span style={{ fontSize: 14, fontWeight: 700, color: T.textPrimary }}>{anonymise ? ANONYMISED : location.name}</span>
+        {location.type && !anonymise && <span style={{ fontSize: 10, fontWeight: 700, color: T.textSecondary, background: chipBg, borderRadius: 999, padding: "2px 8px" }}>{location.type}</span>}
       </div>
-      {hasAddress(location) ? (
+      {anonymise ? (
+        <div style={{ fontSize: 12, color: T.textDisabled, marginTop: 4 }}>{ANONYMISED}</div>
+      ) : hasAddress(location) ? (
         <div style={{ fontSize: 12, color: T.textSecondary, marginTop: 4 }}>{formatAddress(location)}</div>
       ) : (
         <div style={{ fontSize: 12, color: nudge ? T.actionRed : T.textDisabled, marginTop: 4, display: "flex", alignItems: "center", gap: 4 }}>
           {nudge && <AlertTriangle size={12} />}{t("locations.noAddress", "No address saved")}
         </div>
       )}
-      {contactName && <div style={{ fontSize: 11, color: T.textDisabled, marginTop: 2 }}>{t("locations.linkedContact", "Linked to")}: {contactName}</div>}
+      {contactName && !anonymise && <div style={{ fontSize: 11, color: T.textDisabled, marginTop: 2 }}>{t("locations.linkedContact", "Linked to")}: {contactName}</div>}
       {linked.length > 0 && (
         <div style={{ marginTop: 6 }}>
           <div style={{ fontSize: 11, color: T.textSecondary }}>
@@ -57,9 +60,9 @@ function LocationCard({ location, contactName, linked, T, darkMode, onCopied, on
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 4 }}>
             {linked.slice(0, 6).map((item) => (
               <button key={`${item.kind}:${item.id}`} onClick={() => onNavigateToRecord?.(item.tab, item.id, item.subTab)}
-                aria-label={`${item.title}${item.date ? ` · ${item.date}` : ""}`}
+                aria-label={`${anonymise ? (item.kind === "encounter" ? "Encounter" : "Clinic visit") : item.title}${item.date ? ` · ${item.date}` : ""}`}
                 style={{ padding: "4px 9px", borderRadius: 999, border: `1px solid ${T.border}`, background: chipBg, color: T.textPrimary, fontSize: 11, cursor: "pointer", fontFamily: FONT_FAMILY }}>
-                {item.title}{item.date ? ` · ${item.date}` : ""}
+                {anonymise ? (item.kind === "encounter" ? "Encounter" : "Clinic visit") : item.title}{item.date ? ` · ${item.date}` : ""}
               </button>
             ))}
             {linked.length > 6 && <span style={{ fontSize: 11, color: T.textDisabled, alignSelf: "center" }}>+{linked.length - 6}</span>}
@@ -67,8 +70,8 @@ function LocationCard({ location, contactName, linked, T, darkMode, onCopied, on
         </div>
       )}
       <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-        <button onClick={copy} disabled={!hasAddress(location)} aria-label={t("locations.copyAddress", "Copy address")}
-          style={{ padding: "7px 12px", borderRadius: 999, border: `1px solid ${T.border}`, background: "transparent", color: hasAddress(location) ? T.textPrimary : T.textDisabled, fontSize: 12, fontWeight: 600, cursor: hasAddress(location) ? "pointer" : "default" }}>
+        <button onClick={copy} disabled={anonymise || !hasAddress(location)} aria-label={t("locations.copyAddress", "Copy address")}
+          style={{ padding: "7px 12px", borderRadius: 999, border: `1px solid ${T.border}`, background: "transparent", color: !anonymise && hasAddress(location) ? T.textPrimary : T.textDisabled, fontSize: 12, fontWeight: 600, cursor: !anonymise && hasAddress(location) ? "pointer" : "default" }}>
           <Copy size={13} style={{ verticalAlign: "middle", marginRight: 4 }} />{copied ? t("locations.copied", "Copied") : t("locations.copyAddress", "Copy address")}
         </button>
         {mapsUrl && (
@@ -85,6 +88,10 @@ function LocationCard({ location, contactName, linked, T, darkMode, onCopied, on
 export function LocationsScreen({ onClose, onNavigateToRecord, onOpenManageLists }) {
   const { t } = useTranslation();
   const [darkMode] = useDarkModePreference();
+  // FIXED 26 Dec (second pass): this directory shows real addresses, contact
+  // names and linked encounter titles, so it must honour Anonymise mode like
+  // the nine top-level modules in anonymiseCoverageGuard.
+  const anonymise = useAnonymiseMode();
   const T = darkMode ? DARK : NEUTRAL;
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
@@ -93,7 +100,7 @@ export function LocationsScreen({ onClose, onNavigateToRecord, onOpenManageLists
   // AX2 (25 Nov): Escape closes this settings dialog.
   useEscapeToClose(onClose);
 
-  const locations = useLoadedMemo(() => LocationsRepository.getAll(), [], []);
+  const locations = useLoadedMemo(() => LocationsRepository.getAll().then((all) => all.filter((l) => !l.isArchived)), [], []);
   const contacts = useLoadedMemo(() => ContactRepository.getAll(), [], []);
   const encounters = useLoadedMemo(() => EncounterRepository.getAll(), [], []);
   const visits = useLoadedMemo(() => ClinicVisitsRepository.getAll(), [], []);
@@ -159,7 +166,7 @@ export function LocationsScreen({ onClose, onNavigateToRecord, onOpenManageLists
             <div style={{ ...TYPE.sectionLabel, color: T.textDisabled, padding: "0 0 6px" }}>{g.label}</div>
             <div style={{ background: T.surface, border: `1px solid ${T.border}`, borderRadius: RADIUS.md, overflow: "hidden" }}>
               {g.locations.map((loc) => (
-                <LocationCard key={loc.id} location={loc} contactName={contactName(loc.relatedContactId)} linked={linkedByLocation[loc.id] || []} T={T} darkMode={darkMode}
+                <LocationCard key={loc.id} location={loc} contactName={contactName(loc.relatedContactId)} linked={linkedByLocation[loc.id] || []} anonymise={anonymise} T={T} darkMode={darkMode}
                   onNavigateToRecord={onNavigateToRecord}
                   onCopied={() => { setStatus(t("locations.copiedStatus", "Address copied.")); setTimeout(() => setStatus(""), 2500); }}
                   onError={(msg) => { setStatus(msg); setTimeout(() => setStatus(""), 2500); }} />

@@ -2211,12 +2211,17 @@ export default function MedicationDashboard({ openAddOnMount = false, onConsumed
     await LogRepository.void(lastLoggedEntry.id);
     setRedoAvailable(lastLoggedEntry.id);
     setLastLoggedEntry(null);
+    // FIXED 26 Dec (second pass): undo changes the last dose, so the due
+    // notification must be withdrawn/rebuilt now rather than up to 60s later
+    // on checkDueMeds's poll — same class as the individual-Take fix.
+    await syncMedicationReminders(true);
     refreshMeds();
   };
   const redoLastUndo = async () => {
     if (!redoAvailable) return;
     await LogRepository.unvoid(redoAvailable);
     setRedoAvailable(null);
+    await syncMedicationReminders(true);
     refreshMeds();
   };
   const logDose = async (id) => {

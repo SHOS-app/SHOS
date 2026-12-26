@@ -112,8 +112,8 @@ describe("taking an individual medication withdraws the current due notification
     expect(cancelNotification).not.toHaveBeenCalled();
   });
 
-  it("dashboard's individual Take and bulk-log both await the replacing sync", () => {
+  it("every dose write, undo and redo awaits the replacing sync", () => {
     const src = readFileSync(path.join(process.cwd(), "src/modules/SHOS_Medication_Dashboard_Prototype.jsx"), "utf8");
-    expect(src).toMatch(/await syncMedicationReminders\(true\);[\s\S]*?await syncMedicationReminders\(true\);/);
+    expect(src.match(/await syncMedicationReminders\(true\);/g) || []).toHaveLength(4);
   });
 });

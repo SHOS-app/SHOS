@@ -2,7 +2,7 @@
 // "Search by kinks / find who / when / encounters linked."
 // The index is built against REAL seed repositories and the REAL KinkRegistry,
 // so a fixture cannot hand-write a kink shape that hides a wiring defect.
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -20,7 +20,10 @@ vi.mock("../storage/storageAdapter.js", () => ({
   },
 }));
 
-import { buildIndex } from "../modules/SHOS_GlobalSearch_Prototype.jsx";
+import { buildIndex, capResultsPerType } from "../modules/SHOS_GlobalSearch_Prototype.jsx";
+import { EncounterRepository } from "../repositories/encounterRepository.js";
+
+beforeEach(() => { mockStore.clear(); });
 
 const read = (p) => readFileSync(path.join(process.cwd(), p), "utf8");
 const SEARCH = read("src/modules/SHOS_GlobalSearch_Prototype.jsx");
@@ -55,6 +58,38 @@ describe("kink-enriched global search index", () => {
     expect(maskedEnc.detail).toBe("");
     // Kink names stay searchable exactly as they were before this change.
     expect(maskedEnc.kinkPairs).toEqual(fullEnc.kinkPairs);
+  });
+});
+
+describe("second-pass extrapolation fixes", () => {
+  it("caps per type so undated Contacts survive a popular kink with many encounters", () => {
+    const rows = [
+      ...Array.from({ length: 40 }, (_, i) => ({ type: "encounter", id: `e${i}`, date: `2026-10-${String((i % 28) + 1).padStart(2, "0")}` })),
+      ...Array.from({ length: 5 }, (_, i) => ({ type: "contact", id: `c${i}`, date: null })),
+    ];
+    const capped = capResultsPerType(rows);
+    expect(capped.filter((r) => r.type === "encounter")).toHaveLength(30);
+    // The old global .slice(0, 30) dropped all five of these.
+    expect(capped.filter((r) => r.type === "contact")).toHaveLength(5);
+    expect(SEARCH).toContain("return capResultsPerType(sorted)");
+  });
+
+  it("indexes kinks carried only in an encounter's activityDetails", async () => {
+    await EncounterRepository.replaceAll([{
+      id: "enc_activity_only",
+      title: "Activity breakdown encounter",
+      date: "2026-10-02T20:00:00.000Z",
+      kinksInvolved: [],
+      activityDetails: [{ kinkId: "kink_016", count: 2 }],
+      attendeeIds: [],
+      isArchived: false,
+    }]);
+    const index = await buildIndex(false);
+    const enc = index.find((r) => r.type === "encounter" && r.id === "enc_activity_only");
+    expect(enc).toBeTruthy();
+    expect(enc.kinkPairs).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: "kink_016", name: "Fisting" }),
+    ]));
   });
 });
 

@@ -15,3 +15,13 @@ Dated record of the four items reported from real use on `5d28f8d` and shipped o
 ## Global Search
 
 5. **Kink-first search.** Global Search already fuzzy-matched `statedKinks` and `kinksInvolved`, but rows did not say which kink matched and there was no way to browse by kink. Results now carry `kinkPairs`; encounter rows carry attendee names (`detail`) alongside their date, and result rows show the matched kink, who and when. Chips built from kinks actually present in the index filter contacts and encounters by kink, with or without a typed query. Anonymise mode still masks contact names and attendee names. Guarded by `src/components/globalSearchKinkGuard.test.js` against real seed data.
+
+## Second-pass extrapolation fixes
+
+Found by checking adjacent paths for the same defect classes:
+
+- **Global Search cap applied before grouping.** `sorted.slice(0, 30)` could erase undated Contacts entirely on a common kink with >30 dated matches, breaking "find who". Replaced with `capResultsPerType(sorted)`, capping each type separately while preserving order.
+- **Kinks stored only in `activityDetails`.** Encounters can carry `kinkId` in `activityDetails` as well as `kinksInvolved`; the index now unions both before resolving names, deduplicated by id.
+- **Anonymise mode in `LocationsScreen`.** The directory now masks location names, types, addresses, linked contact names and linked encounter/visit titles, and disables Copy/Maps under Anonymise. Added to `anonymiseCoverageGuard.test.js`.
+- **Archived locations and Back path.** Archived locations are excluded from the directory; "Edit locations" now stacks Manage Lists above Locations so Back/Close returns to the directory rather than the Settings root.
+- **Dose Undo/Redo reminder sync.** `undoLastLog` and `redoLastUndo` now await `syncMedicationReminders(true)`, so the due notification is rebuilt immediately rather than up to 60s later on the poll.

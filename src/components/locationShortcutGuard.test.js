@@ -56,11 +56,18 @@ describe("Home shortcut to Locations", () => {
     expect(locations).toContain('t("locations.linkedRecords"');
   });
 
-  it("offers a direct edit route into the Locations registry", () => {
+  it("offers a direct edit route into the Locations registry that returns to Locations", () => {
     expect(settings).toContain('setManageListsInitialRegistry("locations")');
     expect(tagSlice(settings, "ManageListsScreen")).toContain("initialRegistry={manageListsInitialRegistry}");
     expect(manageLists).toContain("initialRegistry ? REGISTRIES.find");
     expect(locations).toContain("onOpenManageLists");
+    expect(tagSlice(settings, "LocationsScreen")).toContain("onOpenManageLists={() => { setManageListsInitialRegistry");
+    // ManageLists must render after Locations to stack above it on Back/Close.
+    expect(settings.indexOf("<LocationsScreen")).toBeLessThan(settings.indexOf("<ManageListsScreen"));
+  });
+
+  it("excludes archived locations from the directory", () => {
+    expect(locations).toContain("all.filter((l) => !l.isArchived)");
   });
 
   it("both locales have the new strings", () => {

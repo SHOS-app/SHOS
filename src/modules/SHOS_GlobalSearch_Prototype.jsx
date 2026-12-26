@@ -94,6 +94,22 @@ const RESULT_META = {
   pregnancy: { label: "Pregnancy", icon: Baby, color: ACCENTS.healthcare, tab: "healthcare", subTab: "menstrualHealth" },
 };
 
+// FIXED 26 Dec (second pass): a single global 30-result cap applied BEFORE
+// grouping by type could erase an entire type from the results. In
+// chronological mode undated Contacts and Medications sort last, so any query
+// or kink chip matching >30 dated Encounters/Visits returned NO Contacts at
+// all — exactly the "find who" half of kink search. Cap per type instead,
+// preserving the sorted order within each type.
+export function capResultsPerType(sorted, limit = 30) {
+  const counts = new Map();
+  return sorted.filter((r) => {
+    const seen = counts.get(r.type) || 0;
+    if (seen >= limit) return false;
+    counts.set(r.type, seen + 1);
+    return true;
+  });
+}
+
 // Builds the full unfiltered index once per screen-open — the whole
 // app's data is small enough (single user, not thousands of rows) that
 // filtering client-side on every keystroke is simpler and fast enough,
@@ -180,7 +196,15 @@ const RESULT_META = {
       const contact = await ContactRepository.getById(id);
       return contact?.nickname || contact?.name;
     }))).filter(Boolean);
-    const kinkPairs = (await Promise.all((e.kinksInvolved || []).map((sel) => KinkRegistry.getById(sel.kinkId))))
+    // FIXED 26 Dec (second pass): encounters can carry kinks in either
+    // kinksInvolved OR activityDetails[].kinkId (see encounterRepository and
+    // sessionTally). Indexing only kinksInvolved silently missed encounters
+    // whose kinks live in the activity breakdown. Dedupe by id before resolve.
+    const kinkIds = [
+      ...(e.kinksInvolved || []).map((sel) => (typeof sel === "string" ? sel : sel?.kinkId)),
+      ...(e.activityDetails || []).map((d) => d?.kinkId),
+    ].filter(Boolean);
+    const kinkPairs = (await Promise.all([...new Set(kinkIds)].map((id) => KinkRegistry.getById(id))))
       .filter(Boolean).map((k) => ({ id: k.id, name: k.name }));
     const kinkNames = kinkPairs.map((k) => k.name);
     const searchText = [...attendeeNames, ...kinkNames].join(" ");
@@ -487,7 +511,7 @@ export default function GlobalSearchScreen({ onClose, onNavigate, initialQuery =
           if (!b.date) return -1;
           return new Date(b.date) - new Date(a.date);
         });
-    return sorted.slice(0, 30);
+    return capResultsPerType(sorted);
   }, [query, index, sortMode, kinkFilter]);
 
   // CHANGED 4 Sep 2026 — real ask: "group results by contact or

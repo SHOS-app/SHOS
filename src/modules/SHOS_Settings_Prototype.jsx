@@ -1017,9 +1017,6 @@ function SettingsScreen({ onClose, isScreen, onExport, onImportClick, status, on
       {showDevTools && (
         <DeveloperToolsScreen onClose={() => setShowDevTools(false)} />
       )}
-      {showManageLists && (
-        <ManageListsScreen onClose={() => setShowManageLists(false)} initialRegistry={manageListsInitialRegistry} />
-      )}
       {showPrivacy && (
         <PrivacyScreen onClose={() => setShowPrivacy(false)} />
       )}
@@ -1043,7 +1040,12 @@ function SettingsScreen({ onClose, isScreen, onExport, onImportClick, status, on
       )}
       {showLocations && (
         <LocationsScreen onClose={() => setShowLocations(false)} onNavigateToRecord={onNavigateToRecord}
-          onOpenManageLists={() => { setShowLocations(false); setManageListsInitialRegistry("locations"); setShowManageLists(true); }} />
+          onOpenManageLists={() => { setManageListsInitialRegistry("locations"); setShowManageLists(true); }} />
+      )}
+      {/* Rendered AFTER LocationsScreen so Edit locations stacks above it and
+          Back/Close returns to the directory, not the Settings root. */}
+      {showManageLists && (
+        <ManageListsScreen onClose={() => setShowManageLists(false)} initialRegistry={manageListsInitialRegistry} />
       )}
       {showGlossary && (
         <GlossaryScreen onClose={() => setShowGlossary(false)} onOpenClinicalEvidence={() => setShowClinicalEvidence(true)} />
