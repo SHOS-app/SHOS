@@ -112,9 +112,15 @@ describe("taking an individual medication withdraws the current due notification
     expect(cancelNotification).not.toHaveBeenCalled();
   });
 
-  it("every dose write, undo, redo and correction awaits the replacing sync", () => {
+  it("every dose write, undo, redo, correction and medication-record write replaces the due notification", () => {
     const src = readFileSync(path.join(process.cwd(), "src/modules/SHOS_Medication_Dashboard_Prototype.jsx"), "utf8");
-    expect(src.match(/await syncMedicationReminders\(true\);/g) || []).toHaveLength(6);
+    expect(src.match(/await syncMedicationReminders\(true\);/g) || []).toHaveLength(13);
+    for (const fn of ["undoDelete", "redoDelete", "triggerDelete", "saveMedication", "createMedication", "archiveMedication", "unarchiveMedication"]) {
+      const start = src.indexOf(`const ${fn} = `);
+      expect(start, `${fn} missing`).toBeGreaterThan(-1);
+      const body = src.slice(start, start + 1200);
+      expect(body, `${fn} does not resync reminders`).toContain("await syncMedicationReminders(true)");
+    }
   });
 
   it("Home quick-adds and DoxyPEP's own dose action also replace the due notification", () => {

@@ -40,3 +40,14 @@ stale-notification defect on four more paths, plus one date-convention drift:
 - `handleMarkRefillCollected` now writes `nowAsStoredDateTime()` plus
   `tzOffsetMinutes`, matching the app's fake-UTC wall-clock convention rather
   than real UTC (which would display an hour off during BST).
+
+## Medication record write paths
+
+The same sweep over `MedicationRepository.create/update/archive/unarchive/delete`
+found the same stale-notification class on record mutations. `saveMedication`,
+`createMedication`, `archiveMedication`, `unarchiveMedication`, and
+delete/undo/redo now all await `syncMedicationReminders(true)` and call
+`syncRefillReminder()`, so the fixed-id due notification cannot keep naming a
+medication that was renamed, rescheduled, archived or deleted. Guarded by an
+exact count of 13 replacing-sync sites plus per-function checks in
+`earlyDoseReminderGuard.test.js`.

@@ -2098,6 +2098,9 @@ export default function MedicationDashboard({ openAddOnMount = false, onConsumed
   const undoDelete = async () => {
     if (!deleteToast) return;
     for (const record of deleteToast.records) await MedicationRepository.restore(record);
+    // Restoring/deleting a medication changes the due set immediately.
+    await syncMedicationReminders(true);
+    syncRefillReminder();
     refreshMeds();
     clearTimeout(undoTimerRef.current);
     setDeleteToast({ mode: "redo", records: deleteToast.records });
@@ -2107,6 +2110,8 @@ export default function MedicationDashboard({ openAddOnMount = false, onConsumed
     if (!deleteToast) return;
     await TrashRepository.add("medications", deleteToast.records);
     for (const r of deleteToast.records) await MedicationRepository.delete(r.id);
+    await syncMedicationReminders(true);
+    syncRefillReminder();
     refreshMeds();
     setDeleteToast(null);
     clearTimeout(undoTimerRef.current);
@@ -2114,6 +2119,8 @@ export default function MedicationDashboard({ openAddOnMount = false, onConsumed
   const triggerDelete = async (records) => {
     await TrashRepository.add("medications", records);
     for (const r of records) await MedicationRepository.delete(r.id);
+    await syncMedicationReminders(true);
+    syncRefillReminder();
     setDeleteToast({ mode: "undo", records });
     clearTimeout(undoTimerRef.current);
     undoTimerRef.current = setTimeout(() => setDeleteToast(null), 8000);
@@ -2330,6 +2337,9 @@ export default function MedicationDashboard({ openAddOnMount = false, onConsumed
     await editUndo.captureBeforeEdit(editingMed.id);
     await MedicationRepository.update(editingMed.id, form);
     await editUndo.notifyEdited(editingMed.id);
+    // Editing name/schedule/doses changes the due notification's body and time.
+    await syncMedicationReminders(true);
+    syncRefillReminder();
     refreshMeds();
     setEditingMed(null);
   };
@@ -2348,6 +2358,8 @@ export default function MedicationDashboard({ openAddOnMount = false, onConsumed
     if (form.inventoryTracked) {
       await LogRepository.create({ medicationId: newMed.id, type: "refill", delta: form.defaultRefillQuantity || 0, date: nowAsStoredDateTime(), tzOffsetMinutes: currentTimezoneOffsetMinutes() });
     }
+    await syncMedicationReminders(true);
+    syncRefillReminder();
     refreshMeds();
     setAddingMed(false);
   };
@@ -2364,8 +2376,18 @@ export default function MedicationDashboard({ openAddOnMount = false, onConsumed
 
   // Archive/retire — for a finished acute course you might need again (the user's example), not a
   // permanent delete. History (Log tab) stays visible regardless; only Registry/Inventory hide it.
-  const archiveMedication = async (id) => { await MedicationRepository.archive(id); refreshMeds(); };
-  const unarchiveMedication = async (id) => { await MedicationRepository.unarchive(id); refreshMeds(); };
+  const archiveMedication = async (id) => {
+    await MedicationRepository.archive(id);
+    await syncMedicationReminders(true);
+    syncRefillReminder();
+    refreshMeds();
+  };
+  const unarchiveMedication = async (id) => {
+    await MedicationRepository.unarchive(id);
+    await syncMedicationReminders(true);
+    syncRefillReminder();
+    refreshMeds();
+  };
   // ADDED — real ask: real delete, with a confirmation step, same
   // pattern already proven across every other module this session.
   const deleteMedication = async (id) => { const med = await MedicationRepository.getById(id); if (med && med.isDemo) return; if (med) { await triggerDelete([med]); refreshMeds(); } };
