@@ -329,7 +329,7 @@ function DoseByDose({ doses, onChange, vaccineName, T, tr }) {
     const nextNumber = (doses?.length || 0) + 1;
     const newDose = {
       doseNumber: nextNumber,
-      date: new Date().toISOString().slice(0, 10),
+      date: nowAsDateString(),
       time: null,
       provider: "",
       injectionSite: "Deltoid",
@@ -520,7 +520,7 @@ function VaccinationSheet({ vaccination, onSave, onClose, T }) {
   const vaccinationReasonOptions = useLoadedMemo(() => CustomOptionListsRepository.getRanked("vaccinationReason"), [], []);
 const draftKey = `vaccination_${vaccination?.id || "new"}`;
   const [form, setForm] = useState(() => {
-    const base = vaccination ? { ...vaccination } : { ...DEFAULT_VACCINATION, date: new Date().toISOString().slice(0, 10) };
+    const base = vaccination ? { ...vaccination } : { ...DEFAULT_VACCINATION, date: nowAsDateString() };
     // Migrate legacy doseNumber/date to doses array if needed
     if (!base.doses?.length && base.doseNumber && base.date) {
       const migrated = {
@@ -740,7 +740,7 @@ function VaccinationDetail({ vaccinationId, onBack, onEdit, T, triggerDelete, re
                   // however early - still rendered "(OVERDUE)" in red. The
                   // reminder had stopped, and the record was still shouting.
                   const superseded = isDoseDateSuperseded(v.doses, index);
-                  const past = dose.nextDue < new Date().toISOString().slice(0, 10);
+                  const past = dose.nextDue < nowAsDateString();
                   const flag = superseded ? "(done)" : past ? "(OVERDUE)" : "";
                   const alert = !superseded && past;
                   return (

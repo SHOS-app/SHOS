@@ -402,7 +402,7 @@ function MeasurementSheet({ measurement, presetType, presetLink, onSave, onClose
     // from a type-group header (presetType). Value is deliberately
     // NEVER prefilled — a stale reading carried forward would be a
     // real logging bug, not a convenience.
-    const base = { ...DEFAULT_MEASUREMENT, date: new Date().toISOString().slice(0, 10), type: presetType || "", ...presetLink };
+    const base = { ...DEFAULT_MEASUREMENT, date: nowAsDateString(), type: presetType || "", ...presetLink };
     if (presetType) {
       // Real "last entry" unit memory (if one exists) is no longer
       // readable synchronously here — applied via the resync effect

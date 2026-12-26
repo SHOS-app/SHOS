@@ -101,6 +101,10 @@ describe("screen wiring for kink-first search", () => {
     expect(SEARCH).toContain("setKinkFilter(active ? null : k.id)");
   });
 
+  it("hides the passive kink chip row under Anonymise mode", () => {
+    expect(SEARCH).toContain("{!anonymise && indexReady && kinkChips.length > 0 && (");
+  });
+
   it("shows the matched kink, who and when on each result row", () => {
     expect(SEARCH).toContain("fuzzyIncludes(k.name, q)");
     expect(SEARCH).toContain("if (result.detail) parts.push(result.detail)");

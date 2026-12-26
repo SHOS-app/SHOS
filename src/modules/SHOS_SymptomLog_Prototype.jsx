@@ -369,7 +369,7 @@ function EntrySheet({ entry, onSave, onClose, T }) {
   const editSheetRef = useRef(null);
   useEffect(() => { editSheetRef.current?.focus(); }, []);
   const draftKey = `symptomLog_${entry?.id || "new"}`;
-  const [form, setForm] = useState(() => entry ? { ...entry } : { ...DEFAULT_SYMPTOM_ENTRY, dateStarted: new Date().toISOString().slice(0, 10) });
+  const [form, setForm] = useState(() => entry ? { ...entry } : { ...DEFAULT_SYMPTOM_ENTRY, dateStarted: nowAsDateString() });
   const [draftRestored, setDraftRestored] = useState(false);
   useEffect(() => {
     let cancelled = false;

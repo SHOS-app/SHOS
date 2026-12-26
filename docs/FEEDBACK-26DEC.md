@@ -51,3 +51,15 @@ delete/undo/redo now all await `syncMedicationReminders(true)` and call
 medication that was renamed, rescheduled, archived or deleted. Guarded by an
 exact count of 13 replacing-sync sites plus per-function checks in
 `earlyDoseReminderGuard.test.js`.
+
+## Final local-day and Anonymise sweep
+
+- Four default-form dates (Vaccinations x2, Symptom Log, Measurements) and one
+  Vaccinations "(OVERDUE)" comparison built "today" from
+  `new Date().toISOString().slice(0, 10)`, which is tomorrow's local day
+  between 23:00 and midnight in BST. All now use `nowAsDateString()` (local
+  getters), already imported in each module. Guarded by
+  `src/calculations/localDefaultDateGuard.test.js`.
+- Global Search's passive kink chip row is hidden under Anonymise mode:
+  typing a kink still searches as before, but the vocabulary is no longer
+  advertised on a screen handed to someone else.

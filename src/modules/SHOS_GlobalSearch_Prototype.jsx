@@ -574,7 +574,10 @@ export default function GlobalSearchScreen({ onClose, onNavigate, initialQuery =
           Built from kinks actually present in Contacts/Encounters, so picking
           one immediately shows who stated it, which encounters involved it,
           and when. Works with or without a typed query. */}
-      {indexReady && kinkChips.length > 0 && (
+      {/* Anonymise mode hides the passive kink vocabulary too: typing a kink
+          still searches as before, but the chip row does not advertise the
+          user's kinks on a screen handed to someone else. */}
+      {!anonymise && indexReady && kinkChips.length > 0 && (
         <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 16px", background: T.surface, borderBottom: `1px solid ${T.border}`, overflowX: "auto" }}>
           <span style={{ ...TYPE.sectionLabel, color: T.textDisabled, flexShrink: 0 }}>
             {tr("globalSearch.kinkFilter", "Kinks")}
