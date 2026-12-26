@@ -25,6 +25,7 @@ import { NotificationPreferencesRepository } from "../repositories/notificationP
 import { MedicationPreferencesRepository, isRefillSnoozed, hasActiveRefillSnooze } from "../repositories/medicationPreferencesRepository";
 import { ACCENTS } from "./designTokens";
 import { AppPreferencesRepository } from "../repositories/appPreferencesRepository";
+import { nowAsStoredDateTime, currentTimezoneOffsetMinutes } from "./dateInputHelpers";
 // Pure module, no imports of its own, so this cannot cycle - and a static
 // import matches this file's style rather than medicationReminderSync's
 // dynamic one.
@@ -349,7 +350,9 @@ export async function handleMarkRefillCollected(ids = null) {
     const delta = (m.defaultRefillQuantity && m.defaultRefillQuantity > 0)
       ? m.defaultRefillQuantity
       : (m.unitsPerContainer && m.unitsPerContainer > 0 ? m.unitsPerContainer : 1);
-    await LogRepository.create({ medicationId: m.id, type: "refill", delta, date: new Date().toISOString() });
+    // Fake-UTC wall-clock convention with the write-time offset, not real UTC:
+    // a refill log displayed as a local date would shift by an hour in BST.
+    await LogRepository.create({ medicationId: m.id, type: "refill", delta, date: nowAsStoredDateTime(), tzOffsetMinutes: currentTimezoneOffsetMinutes() });
     await MedicationRepository.update(m.id, { refillRequestedAt: null, refillCancelledAt: null });
   }
   return { medications: names };

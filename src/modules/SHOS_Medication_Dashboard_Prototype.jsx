@@ -2304,11 +2304,17 @@ export default function MedicationDashboard({ openAddOnMount = false, onConsumed
   const saveCorrection = async (newAmount, newDate, reason, sideEffects, tzOffset) => {
     const sign = correction.entry.delta < 0 ? -1 : 1;
     await LogRepository.update(correction.entry.id, { delta: sign * newAmount, date: newDate, reason, sideEffects, tzOffsetMinutes: tzOffset });
+    // FIXED 26 Dec (mechanical sweep): a corrected dose date changes the last
+    // dose timestamp, so due/refill notifications must be rebuilt now.
+    await syncMedicationReminders(true);
+    syncRefillReminder();
     refreshMeds();
     setCorrection(null);
   };
   const voidCorrection = async () => {
     await LogRepository.void(correction.entry.id);
+    await syncMedicationReminders(true);
+    syncRefillReminder();
     refreshMeds();
     setCorrection(null);
   };

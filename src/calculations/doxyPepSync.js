@@ -19,6 +19,8 @@ import { scheduleNotification, cancelNotification, registerNotificationActionTyp
 import { NotificationPreferencesRepository, isDoxyPepSnoozed } from "../repositories/notificationPreferencesRepository";
 import { ACCENTS } from "./designTokens";
 import { nowAsStoredDateTime, currentTimezoneOffsetMinutes } from "./dateInputHelpers";
+import { syncMedicationReminders } from "./medicationReminderSync";
+import { syncRefillReminder } from "./refillReminderSync";
 import { sendWidgetUpdate } from "./widgetBridgeUpdate";
 import { getWidgetBridge } from "./widgetBridge";
 
@@ -273,6 +275,11 @@ export async function handleTakeDoxyDose() {
   await LogRepository.create({ medicationId: doxyMed.id, type: "dose", delta: -doxyMed.unitsPerDose, date: nowAsStoredDateTime(), tzOffsetMinutes: currentTimezoneOffsetMinutes() });
   await NotificationPreferencesRepository.update({ doxyPepSnoozedUntil: null });
   syncDoxyPepAlert();
+  // FIXED 26 Dec (mechanical sweep): this dose log also changes the daily
+  // medication's due state and refill projection. Without these syncs the
+  // old due notification listing DoxyPEP survives until the 60s poll.
+  await syncMedicationReminders(true);
+  syncRefillReminder();
   return { medications: [doxyMed.name] };
 }
 

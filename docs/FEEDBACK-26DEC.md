@@ -25,3 +25,18 @@ Found by checking adjacent paths for the same defect classes:
 - **Anonymise mode in `LocationsScreen`.** The directory now masks location names, types, addresses, linked contact names and linked encounter/visit titles, and disables Copy/Maps under Anonymise. Added to `anonymiseCoverageGuard.test.js`.
 - **Archived locations and Back path.** Archived locations are excluded from the directory; "Edit locations" now stacks Manage Lists above Locations so Back/Close returns to the directory rather than the Settings root.
 - **Dose Undo/Redo reminder sync.** `undoLastLog` and `redoLastUndo` now await `syncMedicationReminders(true)`, so the due notification is rebuilt immediately rather than up to 60s later on the poll.
+
+## Mechanical sweep of dose write paths
+
+Auditing every `LogRepository.create/void/unvoid` call site found the same
+stale-notification defect on four more paths, plus one date-convention drift:
+
+- Home's `logMedicationDose` and `logAllDueDailyMeds` now await
+  `syncMedicationReminders(true)` instead of firing an unawaited plain sync.
+- `handleTakeDoxyDose()` in `doxyPepSync.js` now also resyncs daily medication
+  and refill reminders after logging its dose.
+- `saveCorrection` and `voidCorrection` in the Medication Dashboard now resync
+  due and refill reminders after changing or voiding a dose log.
+- `handleMarkRefillCollected` now writes `nowAsStoredDateTime()` plus
+  `tzOffsetMinutes`, matching the app's fake-UTC wall-clock convention rather
+  than real UTC (which would display an hour off during BST).

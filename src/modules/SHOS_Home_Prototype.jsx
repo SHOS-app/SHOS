@@ -402,7 +402,7 @@ function HomeScreen({ onQuickAdd, onOpenSettings, onOpenSearch, onNavigateToReco
     }
     await LogRepository.create({ medicationId: med.id, type: "dose", delta: -med.unitsPerDose, date: nowAsStoredDateTime(), tzOffsetMinutes: currentTimezoneOffsetMinutes() });
     syncDoxyPepAlert();
-    syncMedicationReminders();
+    await syncMedicationReminders(true);
     syncRefillReminder();
     showDoseFlash(`Logged ${med.name}.`);
     const fresh = await refreshQuickAddEligibility();
@@ -427,7 +427,7 @@ function HomeScreen({ onQuickAdd, onOpenSettings, onOpenSearch, onNavigateToReco
     const offset = currentTimezoneOffsetMinutes();
     for (const m of due) await LogRepository.create({ medicationId: m.id, type: "dose", delta: -m.unitsPerDose, date: timestamp, tzOffsetMinutes: offset });
     syncDoxyPepAlert();
-    syncMedicationReminders();
+    await syncMedicationReminders(true);
     syncRefillReminder();
     showDoseFlash(`Logged ${due.length} routine med${due.length === 1 ? "" : "s"}: ${due.map((m) => m.name).join(", ")}.`);
     const fresh = await refreshQuickAddEligibility();

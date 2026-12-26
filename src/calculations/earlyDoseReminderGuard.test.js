@@ -112,8 +112,25 @@ describe("taking an individual medication withdraws the current due notification
     expect(cancelNotification).not.toHaveBeenCalled();
   });
 
-  it("every dose write, undo and redo awaits the replacing sync", () => {
+  it("every dose write, undo, redo and correction awaits the replacing sync", () => {
     const src = readFileSync(path.join(process.cwd(), "src/modules/SHOS_Medication_Dashboard_Prototype.jsx"), "utf8");
-    expect(src.match(/await syncMedicationReminders\(true\);/g) || []).toHaveLength(4);
+    expect(src.match(/await syncMedicationReminders\(true\);/g) || []).toHaveLength(6);
+  });
+
+  it("Home quick-adds and DoxyPEP's own dose action also replace the due notification", () => {
+    const home = readFileSync(path.join(process.cwd(), "src/modules/SHOS_Home_Prototype.jsx"), "utf8");
+    expect(home.match(/await syncMedicationReminders\(true\);/g) || []).toHaveLength(2);
+    const doxy = readFileSync(path.join(process.cwd(), "src/calculations/doxyPepSync.js"), "utf8");
+    const fn = doxy.slice(doxy.indexOf("export async function handleTakeDoxyDose"), doxy.indexOf("export async function handleSnoozeDoxy"));
+    expect(fn).toContain("await syncMedicationReminders(true)");
+    expect(fn).toContain("syncRefillReminder()");
+  });
+
+  it("Mark collected writes a fake-UTC refill log with its timezone offset", () => {
+    const refill = readFileSync(path.join(process.cwd(), "src/calculations/refillReminderSync.js"), "utf8");
+    const fn = refill.slice(refill.indexOf("export async function handleMarkRefillCollected"), refill.indexOf("export async function handleUndoRefillRequest"));
+    expect(fn).toContain("date: nowAsStoredDateTime()");
+    expect(fn).toContain("tzOffsetMinutes: currentTimezoneOffsetMinutes()");
+    expect(fn).not.toContain("new Date().toISOString()");
   });
 });
