@@ -63,3 +63,17 @@ exact count of 13 replacing-sync sites plus per-function checks in
 - Global Search's passive kink chip row is hidden under Anonymise mode:
   typing a kink still searches as before, but the vocabulary is no longer
   advertised on a screen handed to someone else.
+
+## Settled Locations design (26 Dec)
+
+`LocationsScreen` is now the single home for saved places: type chips plus
+query filter (`filterLocationsForDirectory` in `locationDirectory.js`), linked
+encounter/visit tap-through, Copy address and Open in Maps, plus inline
+Add/Edit/Archive through `LocationEditor`. Editing uses local form state with
+explicit **Save** and **Cancel** — no silent on-blur writes — and Archive is a
+two-step confirmation (archive, not hard delete). The directory reloads
+through `LocationsRepository` after a save or archive. Manage Lists remains
+available as the registry-level editor and is reachable from the header. All
+edit/add/archive controls and identifying text are hidden under Anonymise mode.
+Design recorded in `docs/DESIGN-MANUAL.md` §10.3 and guarded by
+`src/components/locationsEditorGuard.test.js`.

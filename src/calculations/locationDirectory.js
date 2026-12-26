@@ -1,5 +1,5 @@
-// locationDirectory.js — pure rules for the read-only Locations directory and
-// its Maps action. One owner so the directory screen and its guards can't
+// locationDirectory.js — pure rules for the Locations directory, its filtering
+// and its Maps action. One owner so the directory screen and its guards can't
 // drift, and so the Maps URL is assembled in exactly one place.
 //
 // The Maps base URL was checked live on 19 Nov 2026 (HTTP 200). Per the repo
@@ -73,4 +73,21 @@ export function needsAddressNudge(location, { usedByCount = 0, addressAlwaysType
   if (hasAddress(location)) return false;
   if (addressAlwaysTypes.some((t) => location.type === t)) return true;
   return usedByCount > 0;
+}
+
+/**
+ * Filter non-archived, named locations by optional exact type chip and
+ * case-insensitive query across name, type, address, postcode and notes.
+ * Pure so both the screen and its guards test the same rule.
+ */
+export function filterLocationsForDirectory(locations, { type = "", query = "" } = {}) {
+  const usable = (Array.isArray(locations) ? locations : [])
+    .filter((l) => l && !l.isArchived && (l.name || "").trim());
+  const q = String(query || "").trim().toLowerCase();
+  return usable.filter((l) => {
+    if (type && (l.type || "").trim() !== type) return false;
+    if (!q) return true;
+    return [l.name, l.type, l.address, l.postcode, l.notes]
+      .filter(Boolean).some((v) => String(v).toLowerCase().includes(q));
+  });
 }

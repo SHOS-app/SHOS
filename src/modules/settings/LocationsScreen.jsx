@@ -1,13 +1,11 @@
-// LocationsScreen — directory of saved addresses. Fixes the owner's
-// "have to go to repositories > locations" complaint: a discoverable Settings
-// entry listing every named location with its tags/names and address, with
-// Copy address + Open in Maps actions, linked encounter/visit tap-through,
-// and a one-tap route to the real editor in Manage Lists.
-// A Workspace over LocationsRepository — owns no data.
+// LocationsScreen — the single home for saved places: browse, filter by type
+// or query, add/edit/archive with explicit Save/Cancel, copy or open in Maps,
+// and tap through to linked encounters and clinic visits. A Workspace over
+// LocationsRepository — owns no data of its own.
 import React, { useState, useRef, useEffect } from "react";
 import { FONT_FAMILY, NEUTRAL_DARK as DARK } from "../../calculations/designTokens";
 import { CaretLeftIcon as ChevronLeft, MapPinIcon as MapPin, CopyIcon as Copy, ArrowSquareOutIcon as OpenExternal, WarningIcon as AlertTriangle } from "@phosphor-icons/react";
-import { ACCENTS, NEUTRAL, RADIUS, TYPE } from "../../calculations/designTokens";
+import { ACCENTS, BANNER_TEXT, NEUTRAL, RADIUS, TYPE } from "../../calculations/designTokens";
 import { useDarkModePreference } from "../../calculations/darkModePreference";
 import { useTranslation } from "../../i18n/index.js";
 import { useEscapeToClose } from "../../components/useEscapeToClose";
@@ -16,11 +14,12 @@ import { LocationsRepository } from "../../repositories/locationsRepository";
 import { ContactRepository } from "../../repositories/contactRepository";
 import { EncounterRepository } from "../../repositories/encounterRepository";
 import { ClinicVisitsRepository } from "../../repositories/clinicVisitsRepository";
-import { formatAddress, hasAddress, buildMapsSearchUrl, groupLocationsByType, needsAddressNudge } from "../../calculations/locationDirectory";
+import { formatAddress, hasAddress, buildMapsSearchUrl, groupLocationsByType, needsAddressNudge, filterLocationsForDirectory } from "../../calculations/locationDirectory";
 import { formatRelativeDate } from "../../calculations/encounterCalculations";
 import { useAnonymiseMode, ANONYMISED } from "../../calculations/anonymiseDisplay";
+import LocationEditor from "./LocationEditor";
 
-function LocationCard({ location, contactName, linked, anonymise, T, darkMode, onCopied, onError, onNavigateToRecord }) {
+function LocationCard({ location, contactName, linked, anonymise, T, darkMode, onCopied, onError, onNavigateToRecord, onEdit, onRequestArchive, onConfirmArchive, onCancelArchive, confirmingArchive }) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   const usedByCount = linked.length;
@@ -76,9 +75,32 @@ function LocationCard({ location, contactName, linked, anonymise, T, darkMode, o
         </button>
         {mapsUrl && (
           <a href={mapsUrl} target="_blank" rel="noopener noreferrer" aria-label={t("locations.openMaps", "Open in Maps")}
-            style={{ padding: "7px 12px", borderRadius: 999, border: `1px solid ${ACCENTS.healthcare}`, color: darkMode ? ACCENTS.healthcare : ACCENTS.healthcare, background: "transparent", fontSize: 12, fontWeight: 700, cursor: "pointer", textDecoration: "none" }}>
+            style={{ padding: "7px 12px", borderRadius: 999, border: `1px solid ${ACCENTS.healthcare}`, color: T.textPrimary, background: "transparent", fontSize: 12, fontWeight: 700, cursor: "pointer", textDecoration: "none" }}>
             <OpenExternal size={13} style={{ verticalAlign: "middle", marginRight: 4 }} />{t("locations.openMaps", "Open in Maps")}
           </a>
+        )}
+        {!anonymise && (
+          <>
+            <button onClick={onEdit} aria-label={t("locations.editOne", "Edit location")}
+              style={{ padding: "7px 12px", borderRadius: 999, border: `1px solid ${T.border}`, background: "transparent", color: T.textPrimary, fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: FONT_FAMILY }}>
+              {t("locations.editButton", "Edit")}
+            </button>
+            {confirmingArchive ? (
+              <>
+                <button onClick={onConfirmArchive} style={{ padding: "7px 12px", borderRadius: 999, border: `1px solid ${T.actionRed}`, background: T.actionRed, color: BANNER_TEXT, fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: FONT_FAMILY }}>
+                  {t("locations.confirmArchive", "Confirm archive")}
+                </button>
+                <button onClick={onCancelArchive} style={{ padding: "7px 12px", borderRadius: 999, border: `1px solid ${T.border}`, background: "transparent", color: T.textSecondary, fontSize: 12, cursor: "pointer", fontFamily: FONT_FAMILY }}>
+                  {t("common.cancel", "Cancel")}
+                </button>
+              </>
+            ) : (
+              <button onClick={onRequestArchive} aria-label={t("locations.archive", "Archive location")}
+                style={{ padding: "7px 12px", borderRadius: 999, border: `1px solid ${T.border}`, background: "transparent", color: T.textSecondary, fontSize: 12, cursor: "pointer", fontFamily: FONT_FAMILY }}>
+                {t("locations.archive", "Archive")}
+              </button>
+            )}
+          </>
         )}
       </div>
     </div>
@@ -94,13 +116,21 @@ export function LocationsScreen({ onClose, onNavigateToRecord, onOpenManageLists
   const anonymise = useAnonymiseMode();
   const T = darkMode ? DARK : NEUTRAL;
   const [query, setQuery] = useState("");
+  const [typeFilter, setTypeFilter] = useState("");
   const [status, setStatus] = useState("");
+  const [revision, setRevision] = useState(0);
+  const [editing, setEditing] = useState(null); // null | { location }
+  const [confirmingArchiveId, setConfirmingArchiveId] = useState(null);
   const dialogRef = useRef(null);
   useEffect(() => { dialogRef.current?.focus(); }, []);
   // AX2 (25 Nov): Escape closes this settings dialog.
   useEscapeToClose(onClose);
 
-  const locations = useLoadedMemo(() => LocationsRepository.getAll().then((all) => all.filter((l) => !l.isArchived)), [], []);
+  // Re-read through the real repository whenever an edit or archive lands.
+  const locations = useLoadedMemo(
+    () => LocationsRepository.getAll().then((all) => all.filter((l) => !l.isArchived)),
+    [revision], []
+  );
   const contacts = useLoadedMemo(() => ContactRepository.getAll(), [], []);
   const encounters = useLoadedMemo(() => EncounterRepository.getAll(), [], []);
   const visits = useLoadedMemo(() => ClinicVisitsRepository.getAll(), [], []);
@@ -133,12 +163,18 @@ export function LocationsScreen({ onClose, onNavigateToRecord, onOpenManageLists
     return new Date(b.sortDate) - new Date(a.sortDate);
   }));
   const contactName = (id) => (contacts.find((c) => c.id === id)?.nickname || contacts.find((c) => c.id === id)?.name || "");
-  const groups = groupLocationsByType(locations);
-  const q = query.trim().toLowerCase();
-  const filtered = groups.map((g) => ({
-    ...g,
-    locations: q ? g.locations.filter((l) => [l.name, l.type, l.address, l.postcode].filter(Boolean).some((v) => String(v).toLowerCase().includes(q))) : g.locations,
-  })).filter((g) => g.locations.length > 0);
+  const allGroups = groupLocationsByType(locations);
+  const typeChips = allGroups.filter((g) => g.type).map((g) => ({ type: g.type, label: g.label }));
+  const filtered = groupLocationsByType(
+    filterLocationsForDirectory(locations, { type: typeFilter, query })
+  );
+  const showStatus = (msg) => { setStatus(msg); setTimeout(() => setStatus(""), 2500); };
+  const archiveLocation = async (id) => {
+    await LocationsRepository.archive(id);
+    setConfirmingArchiveId(null);
+    setRevision((r) => r + 1);
+    showStatus(t("locations.archivedStatus", "Location archived."));
+  };
 
   return (
     <div ref={dialogRef} role="dialog" aria-label={t("locations.title", "Locations")} tabIndex={0} style={{ position: "fixed", inset: 0, paddingTop: "env(safe-area-inset-top)", paddingBottom: "calc(80px + env(safe-area-inset-bottom))", background: T.bg, zIndex: 220, overflowY: "auto", fontFamily: FONT_FAMILY }}>
@@ -146,19 +182,55 @@ export function LocationsScreen({ onClose, onNavigateToRecord, onOpenManageLists
         <div aria-hidden="true" data-notch-band="1" style={{ position: "absolute", left: 0, right: 0, bottom: "100%", height: "env(safe-area-inset-top)", background: T.bg, pointerEvents: "none" }} />
         <ChevronLeft size={22} color={T.textPrimary} style={{ cursor: "pointer" }} onClick={onClose} role="button" tabIndex={0} aria-label={t("common.back", "Back")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClose(); } }} />
         <h1 style={{ ...TYPE.subScreenTitle, margin: 0, flex: 1, color: T.textPrimary }}>{t("locations.title", "Locations")}</h1>
-        {onOpenManageLists && (
-          <button onClick={onOpenManageLists} aria-label={t("locations.edit", "Edit locations")}
-            style={{ padding: "7px 12px", borderRadius: 999, border: `1px solid ${T.border}`, background: "transparent", color: T.textPrimary, fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: FONT_FAMILY }}>
-            {t("locations.edit", "Edit locations")}
-          </button>
+        {!anonymise && (
+          <>
+            <button onClick={() => setEditing({ location: null })} aria-label={t("locations.addOne", "Add location")}
+              style={{ padding: "7px 12px", borderRadius: 999, border: `1px solid ${ACCENTS.healthcare}`, background: T.textPrimary, color: BANNER_TEXT, fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: FONT_FAMILY }}>
+              {t("locations.addButton", "+ Add")}
+            </button>
+            {onOpenManageLists && (
+              <button onClick={onOpenManageLists} aria-label={t("locations.manageLists", "Manage lists")}
+                style={{ padding: "7px 12px", borderRadius: 999, border: `1px solid ${T.border}`, background: "transparent", color: T.textPrimary, fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: FONT_FAMILY }}>
+                {t("locations.manageLists", "Manage lists")}
+              </button>
+            )}
+          </>
         )}
       </div>
       <div style={{ padding: 16 }}>
         <div style={{ fontSize: 12, color: T.textSecondary, marginBottom: 12, lineHeight: 1.45 }}>
-          {t("locations.intro", "Saved places with their addresses, linked encounters and clinic visits. Copy an address or open it in Maps for directions.")}
+          {t("locations.intro", "Saved places with their addresses, linked encounters and clinic visits. Copy an address, open it in Maps, or edit with Save.")}
         </div>
+        {editing && (
+          <LocationEditor location={editing.location} T={T}
+            onSave={() => {
+              setEditing(null);
+              setRevision((r) => r + 1);
+              showStatus(t("locations.savedStatus", "Location saved."));
+            }}
+            onCancel={() => setEditing(null)} />
+        )}
         <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("locations.search", "Search locations")} aria-label={t("locations.search", "Search locations")}
-          style={{ width: "100%", padding: "10px 12px", borderRadius: RADIUS.sm, border: `1px solid ${T.border}`, background: T.surfaceVariant, color: T.textPrimary, fontFamily: FONT_FAMILY, fontSize: TYPE.control.fontSize, boxSizing: "border-box", marginBottom: 12 }} />
+          style={{ width: "100%", padding: "10px 12px", borderRadius: RADIUS.sm, border: `1px solid ${T.border}`, background: T.surfaceVariant, color: T.textPrimary, fontFamily: FONT_FAMILY, fontSize: TYPE.control.fontSize, boxSizing: "border-box", marginBottom: 10 }} />
+        {typeChips.length > 0 && (
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 10 }}>
+            <div onClick={() => setTypeFilter("")} role="button" tabIndex={0} aria-pressed={typeFilter === ""}
+              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setTypeFilter(""); } }}
+              style={{ padding: "5px 10px", borderRadius: 999, fontSize: 11, fontWeight: 600, cursor: "pointer", border: `1px solid ${!typeFilter ? T.textPrimary : T.border}`, color: !typeFilter ? T.surface : T.textSecondary, background: !typeFilter ? T.textPrimary : "transparent" }}>
+              {t("locations.allTypes", "All types")}
+            </div>
+            {typeChips.map((c) => {
+              const active = typeFilter === c.type;
+              return (
+                <div key={c.type} onClick={() => setTypeFilter(active ? "" : c.type)} role="button" tabIndex={0} aria-pressed={active}
+                  onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setTypeFilter(active ? "" : c.type); } }}
+                  style={{ padding: "5px 10px", borderRadius: 999, fontSize: 11, fontWeight: 600, cursor: "pointer", border: `1px solid ${active ? T.textPrimary : T.border}`, color: active ? T.surface : T.textSecondary, background: active ? T.textPrimary : "transparent" }}>
+                  {c.label}
+                </div>
+              );
+            })}
+          </div>
+        )}
         <div aria-live="polite" role="status" style={{ fontSize: 12, color: T.textSecondary, minHeight: 18, marginBottom: 8 }}>{status}</div>
         {filtered.length === 0 && <div style={{ fontSize: 12, color: T.textDisabled }}>{t("locations.empty", "No locations saved yet.")}</div>}
         {filtered.map((g) => (
@@ -168,8 +240,13 @@ export function LocationsScreen({ onClose, onNavigateToRecord, onOpenManageLists
               {g.locations.map((loc) => (
                 <LocationCard key={loc.id} location={loc} contactName={contactName(loc.relatedContactId)} linked={linkedByLocation[loc.id] || []} anonymise={anonymise} T={T} darkMode={darkMode}
                   onNavigateToRecord={onNavigateToRecord}
-                  onCopied={() => { setStatus(t("locations.copiedStatus", "Address copied.")); setTimeout(() => setStatus(""), 2500); }}
-                  onError={(msg) => { setStatus(msg); setTimeout(() => setStatus(""), 2500); }} />
+                  onEdit={() => setEditing({ location: loc })}
+                  onRequestArchive={() => setConfirmingArchiveId(loc.id)}
+                  onConfirmArchive={() => archiveLocation(loc.id)}
+                  onCancelArchive={() => setConfirmingArchiveId(null)}
+                  confirmingArchive={confirmingArchiveId === loc.id}
+                  onCopied={() => showStatus(t("locations.copiedStatus", "Address copied."))}
+                  onError={showStatus} />
               ))}
             </div>
           </div>

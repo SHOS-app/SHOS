@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   formatAddress, hasAddress, buildMapsQuery, buildMapsSearchUrl,
-  groupLocationsByType, needsAddressNudge, MAPS_SEARCH_BASE,
+  groupLocationsByType, needsAddressNudge, filterLocationsForDirectory, MAPS_SEARCH_BASE,
 } from "./locationDirectory.js";
 
 describe("location directory", () => {
@@ -35,5 +35,19 @@ describe("location directory", () => {
     expect(needsAddressNudge({ name: "Clinic", type: "🏥 Clinic" }, { usedByCount: 0 })).toBe(true);
     expect(needsAddressNudge({ name: "C", address: "x" }, { usedByCount: 3 })).toBe(false);
     expect(needsAddressNudge({ name: "" })).toBe(false);
+  });
+
+  it("filters by type chip and query, excluding archived and unnamed", () => {
+    const rows = [
+      { name: "Steamworks", type: "🛀 Sauna", address: "Shoreditch" },
+      { name: "His flat", type: "🏠 His House", postcode: "HU1 1AA", notes: "quiet" },
+      { name: "Archived", type: "🛀 Sauna", isArchived: true },
+      { name: "", type: "🛀 Sauna" },
+    ];
+    expect(filterLocationsForDirectory(rows)).toHaveLength(2);
+    expect(filterLocationsForDirectory(rows, { type: "🛀 Sauna" }).map((l) => l.name)).toEqual(["Steamworks"]);
+    expect(filterLocationsForDirectory(rows, { query: "hu1" }).map((l) => l.name)).toEqual(["His flat"]);
+    expect(filterLocationsForDirectory(rows, { query: "quiet", type: "🏠 His House" })).toHaveLength(1);
+    expect(filterLocationsForDirectory(rows, { query: "nomatch" })).toEqual([]);
   });
 });
