@@ -47,7 +47,7 @@ import { medicationStatsForTab } from "../calculations/medicationSummaryByTab";
 // it after" case. Same shared "Now" helper and plain-string-slicing
 // safety already established by Encounters'/Clinic Visits' own
 // DateTimeField — no Date-object round-trip, no silent BST/UTC shift.
-import { nowAsDateTimeLocalString, nowAsStoredDateTime, realTimestampFromStored, daysSinceStoredDay, currentTimezoneOffsetMinutes } from "../calculations/dateInputHelpers";
+import { nowAsDateTimeLocalString, nowAsStoredDateTime, storedDateTimeFromLocalInput, isFutureStoredDateTime, realTimestampFromStored, daysSinceStoredDay, currentTimezoneOffsetMinutes } from "../calculations/dateInputHelpers";
 // ADDED 19 Aug 2026 — real ask: allergies visible "± medications at
 // the top" too, not just on Clinic Card. Read-only here — Allergies
 // itself is edited on My Profile, this is just a visibility surface.
@@ -430,6 +430,8 @@ function MedicationCard({ med, onLogDose, onLogRefill, onLogWaste, onCorrectStoc
   // accidental double-tap days apart can't accidentally trigger this —
   // only a genuine second tap within the window counts.
   const [lockFlash, setLockFlash] = useState(false);
+  const [customOpen, setCustomOpen] = useState(false);
+  const [customTime, setCustomTime] = useState(nowAsDateTimeLocalString());
   const handleLogTap = () => {
     if (doseLocked) {
       if (lockFlash) {
@@ -442,6 +444,12 @@ function MedicationCard({ med, onLogDose, onLogRefill, onLogWaste, onCorrectStoc
       return;
     }
     onLogDose(med.id);
+  };
+  const logAtCustomTime = () => {
+    const iso = storedDateTimeFromLocalInput(customTime);
+    if (!iso || isFutureStoredDateTime(iso)) return;
+    onLogDose(med.id, iso);
+    setCustomOpen(false);
   };
 
   // ── Byline facts (DESIGN-MANUAL §10.2.1): what the dose is, then when it
@@ -777,12 +785,28 @@ function MedicationCard({ med, onLogDose, onLogRefill, onLogWaste, onCorrectStoc
           <span style={{ fontSize: 14, fontWeight: 800, lineHeight: 1, letterSpacing: "-0.02em" }}>+1</span> {doseLocked ? "Already logged" : "Log dose"}
         </button>
         {stock.tracked && <button onClick={() => onLogRefill(med.id)} style={btnStyle(T.medsBlue, "outline", false)}><RefreshCcw size={14} /> {tr("medication.logRefill", "Log refill")}</button>}
+        <button onClick={() => { setCustomTime(nowAsDateTimeLocalString()); setCustomOpen((v) => !v); }} aria-label="Log dose at custom time" aria-expanded={customOpen}
+          style={btnStyle(T.medsBlue, "outline", false)}>
+          <Clock size={14} /> {tr("medication.customTime", "Time")}
+        </button>
         {lockFlash && (
           <div role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} onClick={handleLogTap} style={{ position: "absolute", bottom: "100%", left: 0, right: 0, marginBottom: 6, padding: "6px 10px", background: T.textPrimary, color: T.bg, fontSize: 11, fontWeight: 600, borderRadius: radius.sm, textAlign: "center", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center"}}>
             Locked until {lockoutEndsEstimate(med, lastDose?.date)} — tap again to log anyway
           </div>
         )}
       </div>
+      {customOpen && (
+        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginTop: 8 }}>
+          <input type="datetime-local" value={customTime} max={nowAsDateTimeLocalString()}
+            onChange={(e) => setCustomTime(e.target.value)} aria-label="Dose time"
+            style={{ flex: "1 1 180px", padding: "8px 10px", borderRadius: radius.sm, border: `1px solid ${T.border}`, background: T.surfaceVariant, color: T.textPrimary, fontFamily: FONT_FAMILY, fontSize: TYPE.control.fontSize, boxSizing: "border-box", minHeight: 44 }} />
+          <button onClick={logAtCustomTime} disabled={!customTime || isFutureStoredDateTime(storedDateTimeFromLocalInput(customTime))}
+            style={btnStyle(T.medsBlue, "filled", !customTime || isFutureStoredDateTime(storedDateTimeFromLocalInput(customTime)), T)}>
+            {tr("medication.logAtTime", "Log at time")}
+          </button>
+          <button onClick={() => setCustomOpen(false)} style={btnStyle(T.medsBlue, "outline", false)}>{tr("common.cancel", "Cancel")}</button>
+        </div>
+      )}
     </div>
   );
 }
@@ -2154,6 +2178,8 @@ export default function MedicationDashboard({ openAddOnMount = false, onConsumed
   // ADDED 18 Aug 2026 — same "keep it visible, flash instead of nothing"
   // fix as the individual card, applied to the bulk button.
   const [bulkLockFlash, setBulkLockFlash] = useState(false);
+  const [bulkCustomOpen, setBulkCustomOpen] = useState(false);
+  const [bulkCustomTime, setBulkCustomTime] = useState(nowAsDateTimeLocalString());
   // CHANGED 19 Aug 2026 — now uses the real shared hook
   // (darkModePreference.js) instead of duplicating this logic
   // in-module — same behavior, now genuinely reusable.
@@ -2231,10 +2257,10 @@ export default function MedicationDashboard({ openAddOnMount = false, onConsumed
     await syncMedicationReminders(true);
     refreshMeds();
   };
-  const logDose = async (id) => {
+  const logDose = async (id, customDateTime = null) => {
     const med = await MedicationRepository.getById(id);
     if (!med) return;
-    const entry = await LogRepository.create({ medicationId: id, type: "dose", delta: -med.unitsPerDose, date: nowAsStoredDateTime(), tzOffsetMinutes: currentTimezoneOffsetMinutes() });
+    const entry = await LogRepository.create({ medicationId: id, type: "dose", delta: -med.unitsPerDose, date: customDateTime || nowAsStoredDateTime(), tzOffsetMinutes: currentTimezoneOffsetMinutes() });
     setLastLoggedEntry(entry);
     setRedoAvailable(null);
     setTimeout(() => setLastLoggedEntry((current) => (current?.id === entry.id ? null : current)), 8000);
@@ -2252,13 +2278,13 @@ export default function MedicationDashboard({ openAddOnMount = false, onConsumed
 
   // Bulk-log — all Daily-pattern medications at once, sharing one timestamp so they group
   // together in the Log tab automatically.
-  const logAllDaily = async () => {
+  const logAllDaily = async (customDateTime = null) => {
     if (dueDailyMeds.length === 0) {
       setBulkLockFlash(true);
       setTimeout(() => setBulkLockFlash(false), 1800);
       return;
     }
-    const timestamp = nowAsStoredDateTime();
+    const timestamp = customDateTime || nowAsStoredDateTime();
     const offset = currentTimezoneOffsetMinutes();
     for (const m of dueDailyMeds) await LogRepository.create({ medicationId: m.id, type: "dose", delta: -m.unitsPerDose, date: timestamp, tzOffsetMinutes: offset });
     syncDoxyPepAlert();
@@ -2689,6 +2715,28 @@ export default function MedicationDashboard({ openAddOnMount = false, onConsumed
                 <div style={{ fontSize: 11, color: T.textDisabled, textAlign: "center", marginTop: 4 }}>
                   {dueDailyMeds.length > 0 ? `Includes: ${dueDailyMeds.map((m) => m.name.split(" (")[0]).join(", ")}` : "Nothing due right now"}
                 </div>
+                {dueDailyMeds.length > 0 && (
+                  <div style={{ marginTop: 8 }}>
+                    <button onClick={() => { setBulkCustomTime(nowAsDateTimeLocalString()); setBulkCustomOpen((v) => !v); }}
+                      aria-expanded={bulkCustomOpen} style={{ ...btnStyle(T.medsBlue, "outline", false, T), width: "100%", padding: 8 }}>
+                      <Clock size={14} /> {tr("medication.logAllCustom", "Log all daily meds at custom time")}
+                    </button>
+                    {bulkCustomOpen && (
+                      <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginTop: 8 }}>
+                        <input type="datetime-local" value={bulkCustomTime} max={nowAsDateTimeLocalString()}
+                          onChange={(e) => setBulkCustomTime(e.target.value)} aria-label="Custom dose time for all daily meds"
+                          style={{ flex: "1 1 180px", padding: "8px 10px", borderRadius: radius.sm, border: `1px solid ${T.border}`, background: T.surfaceVariant, color: T.textPrimary, fontFamily: FONT_FAMILY, fontSize: TYPE.control.fontSize, boxSizing: "border-box", minHeight: 44 }} />
+                        <button onClick={() => {
+                          const iso = storedDateTimeFromLocalInput(bulkCustomTime);
+                          if (!iso || isFutureStoredDateTime(iso)) return;
+                          logAllDaily(iso);
+                          setBulkCustomOpen(false);
+                        }} style={btnStyle(T.medsBlue, "filled", false, T)}>{tr("medication.logAllAtTime", "Log all at time")}</button>
+                        <button onClick={() => setBulkCustomOpen(false)} style={btnStyle(T.medsBlue, "outline", false)}>{tr("common.cancel", "Cancel")}</button>
+                      </div>
+                    )}
+                  </div>
+                )}
                 {bulkLockFlash && (
                   <div style={{ position: "absolute", bottom: "100%", left: 16, right: 16, marginBottom: 6, padding: "6px 10px", background: T.textPrimary, color: T.bg, fontSize: 11, fontWeight: 600, borderRadius: radius.sm, textAlign: "center" }}>
                     Locked{earliestBulkUnlock ? ` until ${earliestBulkUnlock}` : ""}

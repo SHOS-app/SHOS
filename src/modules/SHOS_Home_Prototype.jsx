@@ -19,7 +19,7 @@ import ClearSampleDataConfirm from "../components/ClearSampleDataConfirm";
 // every line of actual behavior below is unchanged from what was
 // working in App.jsx; only the file it lives in has changed.
 import React, { useState, useEffect, useRef } from "react";
-import { NEUTRAL, ACCENTS, ACTION, ACCENT_TEXT_SAFE, RADIUS, TYPE, deriveLightAccent, resolveDarkAccent, deriveDarkAccent } from "../calculations/designTokens";
+import { NEUTRAL, ACCENTS, ACTION, ACCENT_TEXT_SAFE, BANNER_TEXT, RADIUS, TYPE, deriveLightAccent, resolveDarkAccent, deriveDarkAccent } from "../calculations/designTokens";
 // CHANGED 2 Sep 2026 — real ask: "no hardcoded hexes" (medication blue
 // specifically), then a follow-up real ask: "meds blue on recent
 // activity looks awry — might match period colour." Root cause found:
@@ -41,7 +41,7 @@ import { NEUTRAL, ACCENTS, ACTION, ACCENT_TEXT_SAFE, RADIUS, TYPE, deriveLightAc
 // actionGreenColor/homeColor just after the darkMode hook.
 import { formatRelativeDate } from "../calculations/encounterCalculations";
 import { unclearedPriorityInfectionsForEncounter } from "../calculations/exposureWindows";
-import { storedDayKey, localDayKey, calendarDaysBetween, daysSinceStoredDay, nowAsStoredDateTime, currentTimezoneOffsetMinutes } from "../calculations/dateInputHelpers";
+import { storedDayKey, localDayKey, calendarDaysBetween, daysSinceStoredDay, nowAsStoredDateTime, nowAsDateTimeLocalString, storedDateTimeFromLocalInput, isFutureStoredDateTime, currentTimezoneOffsetMinutes } from "../calculations/dateInputHelpers";
 // ADDED — real ask: a "status at a glance" visual layer, the biggest
 // opportunity surfaced by comparing SHOS against similar apps (Natural
 // Cycles' day-status colour, XtrkR's adherence rings) — trading a
@@ -75,7 +75,7 @@ import {
   TestTubeIcon as TestTube, StethoscopeIcon as Stethoscope,
   SyringeIcon as Syringe, ThermometerIcon as Thermometer, CalendarIcon as Calendar, StackIcon as Stack, DropIcon as Drop, MapPinIcon as MapPin,
   IdentificationBadgeIcon as CreditCard, DownloadSimpleIcon as Download, LockIcon as Lock,
-  BellIcon as Bell, XIcon as X, InfoIcon, ListChecksIcon as ListChecks,
+  BellIcon as Bell, XIcon as X, InfoIcon, ListChecksIcon as ListChecks, ClockIcon as Clock,
 } from "@phosphor-icons/react";
 import { PrivacySettingsRepository } from "../repositories/privacySettingsRepository";
 import { ContactRepository } from "../repositories/contactRepository";
@@ -389,6 +389,10 @@ function HomeScreen({ onQuickAdd, onOpenSettings, onOpenSearch, onNavigateToReco
   // with its tap-again override and its visible feedback. A locked button is
   // ghosted but stays tappable: first tap explains, second tap within the
   // window is the deliberate "accept the risk" confirmation.
+  // 27 Dec: retroactive batch logging, so a catch-up taken ~2h earlier does
+  // not require editing every individual log afterwards.
+  const [homeCustomOpen, setHomeCustomOpen] = useState(false);
+  const [homeCustomTime, setHomeCustomTime] = useState(nowAsDateTimeLocalString());
   const logMedicationDose = async (med) => {
     if (!med) return false;
     const logs = await LogRepository.getForMedication(med.id);
@@ -411,7 +415,7 @@ function HomeScreen({ onQuickAdd, onOpenSettings, onOpenSearch, onNavigateToReco
     setRoutineDueCount(fresh.dueCount);
     return true;
   };
-  const logAllDueDailyMeds = async () => {
+  const logAllDueDailyMeds = async (customDateTime = null) => {
     const allMeds = await MedicationRepository.getAll();
     const logsByMed = {};
     for (const m of allMeds || []) logsByMed[m.id] = await LogRepository.getForMedication(m.id);
@@ -423,7 +427,7 @@ function HomeScreen({ onQuickAdd, onOpenSettings, onOpenSearch, onNavigateToReco
       showDoseFlash("All daily meds logged — nothing due right now.");
       return;
     }
-    const timestamp = nowAsStoredDateTime();
+    const timestamp = customDateTime || nowAsStoredDateTime();
     const offset = currentTimezoneOffsetMinutes();
     for (const m of due) await LogRepository.create({ medicationId: m.id, type: "dose", delta: -m.unitsPerDose, date: timestamp, tzOffsetMinutes: offset });
     syncDoxyPepAlert();
@@ -1678,6 +1682,23 @@ function HomeScreen({ onQuickAdd, onOpenSettings, onOpenSearch, onNavigateToReco
         )}
         <QuickAddButton icon={ListChecks} label="Log all due routine meds" color={medsBlue} onClick={logAllDueDailyMeds} size="compact" muted={routineDueCount === 0} />
       </QuickAddGroup>
+      <div style={{ marginTop: 8 }}>
+        <QuickAddButton icon={Clock} label="Log routine meds at custom time" color={medsBlue} onClick={() => { setHomeCustomTime(nowAsDateTimeLocalString()); setHomeCustomOpen((v) => !v); }} size="compact" muted={routineDueCount === 0} />
+        {homeCustomOpen && (
+          <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", padding: "8px 0" }}>
+            <input type="datetime-local" value={homeCustomTime} max={nowAsDateTimeLocalString()}
+              onChange={(e) => setHomeCustomTime(e.target.value)} aria-label="Custom time for all routine meds"
+              style={{ flex: "1 1 180px", padding: "8px 10px", borderRadius: 8, border: `1px solid ${darkMode ? DARK.border : NEUTRAL.border}`, background: darkMode ? DARK.surfaceVariant : NEUTRAL.surfaceVariant, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary, fontFamily: FONT_FAMILY, fontSize: 14, boxSizing: "border-box", minHeight: 44 }} />
+            <button onClick={() => {
+              const iso = storedDateTimeFromLocalInput(homeCustomTime);
+              if (!iso || isFutureStoredDateTime(iso)) return;
+              logAllDueDailyMeds(iso);
+              setHomeCustomOpen(false);
+            }} style={{ padding: "10px 14px", borderRadius: 999, border: "none", background: medsBlue, color: BANNER_TEXT, fontSize: TYPE.control.fontSize, fontWeight: 700, cursor: "pointer", fontFamily: FONT_FAMILY, minHeight: 44 }}>Log all</button>
+            <button onClick={() => setHomeCustomOpen(false)} style={{ padding: "10px 14px", borderRadius: 999, border: `1px solid ${darkMode ? DARK.border : NEUTRAL.border}`, background: "transparent", color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary, fontSize: TYPE.control.fontSize, fontWeight: 600, cursor: "pointer", fontFamily: FONT_FAMILY, minHeight: 44 }}>Cancel</button>
+          </div>
+        )}
+      </div>
       <div style={{ ...TYPE.sectionLabel, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary, margin: "0 0 6px" }}>{tr("home.healthcare", "Healthcare")}</div>
       <QuickAddGroup>
         <QuickAddButton icon={TestTube} label="Log test" color={healthcareColor} onClick={() => onQuickAdd("healthcare", "testing")} size="compact" />

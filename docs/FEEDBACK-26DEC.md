@@ -128,3 +128,30 @@ Design recorded in `docs/DESIGN-MANUAL.md` §10.3 and guarded by
   footer and 10px icon byline (`DESIGN-MANUAL.md` 10.3) — visual redesign needs
   browser/device eyes; WCAG 1.4.12 text-spacing override check; human TalkBack
   conformance pass.
+
+## 27 Dec third pass — custom time, dot CVD, rating quick-fill, Stats trends
+
+- **Retroactive dose logging (batch + individual).** `storedDateTimeFromLocalInput`
+  and `isFutureStoredDateTime` in `dateInputHelpers.js` convert a
+  `datetime-local` wall-clock value into the app's fake-UTC stored format
+  without ever constructing a Date from it, and reject future times. Home and
+  Medication Dashboard gained "Log all daily meds at custom time"; each
+  MedicationCard gained a "Time" button for a single backdated dose. Both
+  paths pass `tzOffsetMinutes`, so a 2-hours-ago catch-up survives BST/DST.
+- **Active-dot CVD/dark-mode gaps closed.** `ACTION.goldDark` (9.17:1 on
+  `DARK.surface`) and `CVD_SAFE_PALETTE.gold` (3.37:1 on white, distinct from
+  CVD actionRed) now own the meaning-bearing nav dot; its shape changed from a
+  filled circle to a hollow gold ring so it is not hue-only against filled
+  healthcare status dots. `designTokens.js`'s comment no longer calls gold
+  "purely decorative".
+- **Encounter rating quick-fill.** Per-encounter rating stays the owner of the
+  fact; an unrated encounter with a primary attendee offers "Same as last time
+  (N)" derived from the most recent rated encounter for that contact.
+- **Deterministic Stats trends** (no API/AI commonalities, no cloud):
+  `statsTrends.js` adds `getRatingTrendByContact`, `getMissedDoseTrend` (once-
+  daily meds, scheduled days without a logged dose) and `getLocationTrend`
+  (encounters + clinic visits), rendered in StatsScreen with honest
+  descriptions and Anonymise masking.
+- **Already shipped, no duplicate built:** attendee-based location suggestions
+  in the encounter form (`RegistrySinglePicker`), existing adherence/activity/
+  contact/kink trends in Stats, and both forms' three `FormTabs` groups.

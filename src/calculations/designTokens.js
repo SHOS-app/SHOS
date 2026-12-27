@@ -237,8 +237,8 @@ const DEFAULT_ACTION_COLORS = {
 // same override store as ACCENTS above (moduleColorRepository.js),
 // just two more possible keys ("actionRed"/"actionGreen") in the same
 // storage rather than a second repository — amber/gold stay fixed,
-// purely decorative, not meaning-bearing the way red/green are, so
-// they're not part of this.
+// meaning-bearing on the bottom-nav "acknowledged but outstanding" dot,
+// so gold now has a dark-mode companion and a CVD-safe preset value too.
 export const ACTION = {
   ...DEFAULT_ACTION_COLORS,
   red: overrides.actionRed || DEFAULT_ACTION_COLORS.red,
@@ -262,6 +262,9 @@ export const ACTION = {
   // fill — Home's backup-reminder banner, Timeline's coverage status)
   // — verified 5.69:1 on white, real margin, not a razor-thin pass.
   gold: "#7A6500",
+  // Dark-mode companion for the nav dot's meaning-bearing gold: 9.17:1 on
+  // DARK.surface (#1C1C1F), vs 2.99:1 for the light-mode gold.
+  goldDark: "#E6B84C",
 };
 
 // ADDED 10 Sep 2026 — real Known Issues follow-up: "every module's own
@@ -360,7 +363,10 @@ export function applyRealAccentOverrides(realOverrides) {
     amber: "#F59E0B",
     amberText: "#926100",
     amberSurface: "#FFF3C4",
-    gold: "#7A6500",
+    // The CVD-safe preset owns gold too, because the bottom-nav dot relies
+    // on it as a meaning-bearing status colour (not merely decorative).
+    gold: realOverrides.gold || DEFAULT_ACTION_COLORS.gold,
+    goldDark: "#E6B84C",
   });
 }
 

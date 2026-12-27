@@ -3565,7 +3565,12 @@ const [acknowledgedReminders, setAcknowledgedReminders] = useState([]);
           // Contacts' card. The information is in the description instead.
           const UnackDot = unacknowledgedHere ? (
             <>
-              <span aria-hidden="true" style={{ position: "absolute", top: -2, right: -4, width: 10, height: 10, borderRadius: 999, background: ACTION.gold, border: `2px solid ${darkMode ? DARK.surface : NEUTRAL.surface}` }} />
+              {/* 27 Dec CVD fix: hollow gold ring rather than another filled
+                  circle, so the acknowledged-outstanding dot is distinct by
+                  SHAPE from every filled healthcare status dot under any
+                  colour-vision deficiency. Dark-mode gold clears 9:1 on the
+                  nav surface; CVD preset owns its own gold value. */}
+              <span aria-hidden="true" style={{ position: "absolute", top: -2, right: -4, width: 10, height: 10, borderRadius: 999, background: "transparent", border: `2px solid ${darkMode ? ACTION.goldDark : ACTION.gold}` }} />
               {/* Visually hidden, but real content - the same pattern the
                   aria-live regions in this app already use. A dot with no
                   explanation anywhere is what the icon-only-UI rule exists to

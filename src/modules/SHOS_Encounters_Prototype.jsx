@@ -50,6 +50,7 @@ import { TrashRepository } from "../repositories/trashRepository";
 import { EpisodeRepository } from "../repositories/episodeRepository";
 import { exportRecordAsFile } from "../storage/recordExportService";
 import { timeOfDay, sortByDateDesc, formatRelativeDate } from "../calculations/encounterCalculations";
+import { lastRatingForEncounter } from "../calculations/encounterRatingHelper";
 import { formatEncounterLocation } from "../calculations/encounterLocationLabel.js";
 import { inferProtectionContext, findPrEPMedication, resolveDoxyPepDisplay } from "../calculations/encounterProtectionContext";
 import { findDoxyPepMedication } from "../calculations/doxyPepCalculations";
@@ -2112,6 +2113,8 @@ function EncounterEditSheet({ T, encounterId, initialSessionId = "", onClose, on
   useEffect(() => { editSheetRef.current?.focus(); }, []);
   const [contacts, setContacts] = useLoadedState(loadContacts, [], []);
   const [sessions] = useLoadedState(loadSessions, [], []);
+  // 27 Dec: "same as last time" quick-fill for the per-encounter rating.
+  const [allEncounters] = useLoadedState(loadEncounters, [], []);
   const kinkNameById = useLoadedMemo(async () => new Map((await KinkRegistry.getAll()).map((kink) => [kink.id, kink.name])), [], new Map());
   // ADDED 8 Nov 2026 — needed to decide whether the selected protection
   // entries include an actual barrier (condom/dental dam). See
@@ -2570,6 +2573,19 @@ function EncounterEditSheet({ T, encounterId, initialSessionId = "", onClose, on
             <TextField label={tr("encounters.sessionOther", "Session (other — not listed)")} value={form.sessionNote} onChange={set("sessionNote")} T={T} placeholder="Brief note if this does not match a saved session" />
           )}
           <TextField label={tr("encounters.enjoymentRating", "Enjoyment rating (0–100)")} value={form.enjoymentRating} onChange={set("enjoymentRating")} T={T} type="number" />
+          {!form.enjoymentRating && (() => {
+            const last = lastRatingForEncounter(allEncounters, form.attendeeIds, encounterId);
+            return last != null ? (
+              <div style={{ paddingBottom: 8 }}>
+                <span role="button" tabIndex={0}
+                  onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); set("enjoymentRating")(last); } }}
+                  onClick={() => set("enjoymentRating")(last)}
+                  style={{ fontSize: 12, fontWeight: 700, color: T.encountersPink, cursor: "pointer" }}>
+                  + {tr("encounters.sameRatingAsLast", "Same as last time ({rating})", { rating: last })}
+                </span>
+              </div>
+            ) : null;
+          })()}
           {/* 11 Dec (owner): these two belonged with protection, not with
               the rating on Basics. Moved into the Activity & protection
               tab's Protection & medication context card below. */}

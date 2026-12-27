@@ -182,6 +182,18 @@ describe('dateInputHelpers', () => {
       const fs = require("fs");
       const path = require("path");
       const srcDir = path.join(__dirname, "..", "modules");
+      // 27 Dec: input-only uses for retroactive dose logging (datetime-local
+      // value/max/state initialiser) are legitimate — they are never stored.
+      // The stored value is produced by storedDateTimeFromLocalInput(), which
+      // appends the fake-UTC suffix explicitly. These patterns are enumerated
+      // rather than a blanket allowance so any new raw stored use still fails.
+      const INPUT_ONLY = [
+        "useState(nowAsDateTimeLocalString())",
+        "setBulkCustomTime(nowAsDateTimeLocalString())",
+        "setCustomTime(nowAsDateTimeLocalString())",
+        "setHomeCustomTime(nowAsDateTimeLocalString())",
+        "max={nowAsDateTimeLocalString()}",
+      ];
       const offenders = [];
       for (const file of fs.readdirSync(srcDir)) {
         if (!file.endsWith(".jsx") && !file.endsWith(".js")) continue;
@@ -190,6 +202,7 @@ describe('dateInputHelpers', () => {
         lines.forEach((line, i) => {
           if (!line.includes("nowAsDateTimeLocalString()")) return;
           if (line.includes(":00.000Z")) return; // correctly converted
+          if (INPUT_ONLY.some((p) => line.includes(p))) return; // input-only, never stored
           if (line.trimStart().startsWith("//") || line.trimStart().startsWith("*")) return;
           offenders.push(`${file}:${i + 1}`);
         });

@@ -46,6 +46,23 @@ export function nowAsStoredDateTime() {
   return `${nowAsDateTimeLocalString()}:00.000Z`;
 }
 
+// ADDED 27 Dec — custom-time dose logging (batch and individual). Converts a
+// datetime-local input's literal wall-clock digits into the app's fake-UTC
+// stored format without ever constructing a Date from the string, so a dose
+// logged "2 hours ago" cannot shift with BST/UTC/DST.
+export function storedDateTimeFromLocalInput(value) {
+  if (!value || typeof value !== "string") return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(value.trim());
+  if (!m) return null;
+  return `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:00.000Z`;
+}
+
+export function isFutureStoredDateTime(storedIso, now = new Date()) {
+  if (!storedIso) return true;
+  const ms = realTimestampFromStored(storedIso);
+  return Number.isNaN(ms) || ms > now.getTime();
+}
+
 export function nowAsStoredDate() {
   return `${nowAsDateString()}T00:00:00.000Z`;
 }

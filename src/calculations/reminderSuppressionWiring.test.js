@@ -147,7 +147,11 @@ describe("the passive dot is explained, and is not a nested interactive", () => 
     // from aria-label to aria-describedby, which is the standard way to say
     // more about a control without changing what it is called. A guard firing
     // on a legitimate change is worth reading twice, not loosening until green.
-    expect(APP_CODE).toMatch(/aria-hidden="true"[^}]*borderRadius: 999[^}]*background: ACTION\.gold/);
+    // CHANGED 27 Dec (CVD fix): the dot is now a hollow gold ring with a
+    // dark-mode companion so it is distinct by shape, not hue alone, from
+    // the filled healthcare status dots. Still aria-hidden with a real
+    // explanation in aria-describedby.
+    expect(APP_CODE).toMatch(/aria-hidden="true"[^}]*borderRadius: 999[^}]*background: "transparent", border: `2px solid \$\{darkMode \? ACTION\.goldDark : ACTION\.gold\}`/);
     expect(APP_CODE).toMatch(/you've stopped being reminded about/);
     expect(APP_CODE, "the explanation must be real DOM content, not a label in disguise")
       .toMatch(/id=\{unackDescId\}/);

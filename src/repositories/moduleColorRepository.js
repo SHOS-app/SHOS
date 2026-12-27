@@ -143,6 +143,11 @@ export const CVD_SAFE_PALETTE = {
   home: "#381579",
   actionRed: "#AD4D00",
   actionGreen: "#009E73",
+  // Meaning-bearing gold for the bottom-nav acknowledged-outstanding dot:
+  // lighter than the CVD actionRed vermillion while clearing 3:1 on white
+  // (3.37:1) and 5:1 on dark surfaces, and paired with a hollow-ring shape
+  // cue so it is never hue-only.
+  gold: "#C27D00",
   menstrual: "#6D172E",
 };
 

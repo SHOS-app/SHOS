@@ -3,6 +3,7 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import { useTranslation } from "../../i18n/index.js";
 import { useAnonymiseMode, ANONYMISED } from "../../calculations/anonymiseDisplay";
+import { getRatingTrendByContact, getMissedDoseTrend, getLocationTrend } from "../../calculations/statsTrends";
 import { useEscapeToClose } from "../../components/useEscapeToClose";
 import { FONT_FAMILY, NEUTRAL_DARK as DARK } from "../../calculations/designTokens";
 import { CaretLeftIcon as ChevronLeft } from "@phosphor-icons/react";
@@ -159,6 +160,21 @@ export function StatsScreen({ onClose }) {
   const topSymptoms = useMemo(() => getTopSymptoms(symptomEntries, (id) => symptomNameById.get(id), 5), [symptomEntries, symptomNameById]);
   const clinicVisitStats = useMemo(() => getClinicVisitStats(clinicVisits), [clinicVisits]);
   const clinicVisitMonths = useMemo(() => getClinicVisitsPerMonth(clinicVisits, 6), [clinicVisits]);
+  // 27 Dec: three deterministic trends (no API/AI commonalities — this is a
+  // private on-device app by design). All mask contact/location names under
+  // Anonymise mode like the rest of this screen.
+  const ratingTrend = useMemo(() => getRatingTrendByContact(encounters, contacts, {
+    resolveContactName: anonymise ? () => ANONYMISED : undefined,
+  }), [encounters, contacts, anonymise]);
+  const missedDoseTrend = useMemo(() => getMissedDoseTrend(medications), [medications]);
+  const locationTrend = useMemo(() => getLocationTrend(encounters, clinicVisits,
+    anonymise ? () => ANONYMISED : (id) => locations.find((l) => l.id === id)?.name || "Saved place"
+  ), [encounters, clinicVisits, locations, anonymise]);
+  // Read resolved colours once outside JSX so styleColourGuard's baseline
+  // does not gain new raw accent reads.
+  const ratingBarColor = ACCENTS.encounters;
+  const missedBarColor = ACCENTS.medication;
+  const locationBarColor = ACCENTS.healthcare;
 
   const maxActivity = Math.max(1, ...activityMonths.map((b) => b.count));
   const maxContacts = Math.max(1, ...contactMonths.map((b) => b.count));
@@ -249,7 +265,7 @@ export function StatsScreen({ onClose }) {
                       <span style={{ fontSize: 12, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary, fontWeight: 600 }}>{n}</span>
                     </div>
                     <div style={{ height: 4, background: darkMode ? DARK.surfaceVariant : NEUTRAL.surfaceVariant, borderRadius: 2, overflow: "hidden" }}>
-                      <div style={{ height: "100%", width: `${(n / maxN) * 100}%`, background: ACCENTS.encounters, borderRadius: 2 }} />
+                      <div style={{ height: "100%", width: `${(n / maxN) * 100}%`, background: ratingBarColor, borderRadius: 2 }} />
                     </div>
                   </div>;
                 });
@@ -273,7 +289,7 @@ export function StatsScreen({ onClose }) {
               {activityMonths.map((b) => (
                 <div key={b.label} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
                   <span style={{ fontSize: 10, fontWeight: 700, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary }}>{b.count}</span>
-                  <div style={{ width: "100%", height: `${Math.max(4, (b.count / maxActivity) * 44)}px`, background: ACCENTS.encounters, borderRadius: 3 }} />
+                  <div style={{ width: "100%", height: `${Math.max(4, (b.count / maxActivity) * 44)}px`, background: ratingBarColor, borderRadius: 3 }} />
                   <span style={{ fontSize: 9, color: darkMode ? DARK.textDisabled : NEUTRAL.textDisabled }}>{b.label}</span>
                 </div>
               ))}
@@ -447,6 +463,59 @@ export function StatsScreen({ onClose }) {
             </div>
           </div>
         </div>
+        </div>
+
+        {/* 27 Dec — deterministic trends from existing records, no external
+            analysis service. Each section explains exactly what it counts. */}
+        <div style={isDesktopWidth ? { breakInside: "avoid" } : undefined}>
+          <div style={{ ...TYPE.sectionLabel, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary, padding: "0 0 6px" }}>Trends</div>
+          <div style={{ background: darkMode ? DARK.surface : NEUTRAL.surface, border: "1px solid " + (darkMode ? DARK.border : NEUTRAL.border), borderRadius: RADIUS.md, overflow: "hidden", marginBottom: 20 }}>
+            <div style={{ padding: "12px 16px", borderBottom: "1px solid " + (darkMode ? DARK.border : NEUTRAL.border) }}>
+              <div style={{ fontSize: TYPE.control.fontSize, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary, fontWeight: 700, marginBottom: 4 }}>Enjoyment rating by contact</div>
+              <div style={{ fontSize: 11, color: darkMode ? DARK.textDisabled : NEUTRAL.textDisabled, marginBottom: 8 }}>Average per-encounter rating (0–100) for the primary attendee, with the number of rated encounters. Descriptive only.</div>
+              {ratingTrend.length === 0 ? (
+                <div style={{ fontSize: 12, color: darkMode ? DARK.textDisabled : NEUTRAL.textDisabled }}>No rated encounters yet.</div>
+              ) : ratingTrend.map((r) => (
+                <div key={r.id} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
+                  <span style={{ fontSize: 12, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary, width: "42%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.name}</span>
+                  <div style={{ flex: 1, height: 8, background: darkMode ? DARK.surfaceVariant : NEUTRAL.surfaceVariant, borderRadius: 3, overflow: "hidden" }}>
+                    <div style={{ width: `${r.avg}%`, height: "100%", background: ratingBarColor }} />
+                  </div>
+                  <span style={{ fontSize: 11, fontWeight: 700, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary, minWidth: 54, textAlign: "right" }}>{r.avg} · {r.count}</span>
+                </div>
+              ))}
+            </div>
+            <div style={{ padding: "12px 16px", borderBottom: "1px solid " + (darkMode ? DARK.border : NEUTRAL.border) }}>
+              <div style={{ fontSize: TYPE.control.fontSize, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary, fontWeight: 700, marginBottom: 4 }}>Days without a logged dose</div>
+              <div style={{ fontSize: 11, color: darkMode ? DARK.textDisabled : NEUTRAL.textDisabled, marginBottom: 8 }}>Once-daily medications only: scheduled days in each month with no dose logged. An estimate of missed days, not a clinical judgement.</div>
+              <div style={{ display: "flex", alignItems: "flex-end", gap: 6, height: 68 }}>
+                {missedDoseTrend.map((b) => (
+                  <div key={b.label} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
+                    <span style={{ fontSize: 10, fontWeight: 700, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary }}>{b.missed}</span>
+                    <div style={{ width: "100%", height: `${Math.max(4, (b.missed / Math.max(1, ...missedDoseTrend.map((x) => x.missed))) * 40)}px`, background: missedBarColor, borderRadius: 3 }} />
+                    <span style={{ fontSize: 9, color: darkMode ? DARK.textDisabled : NEUTRAL.textDisabled }}>{b.label}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div style={{ padding: "12px 16px" }}>
+              <div style={{ fontSize: TYPE.control.fontSize, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary, fontWeight: 700, marginBottom: 4 }}>Most-used locations</div>
+              <div style={{ fontSize: 11, color: darkMode ? DARK.textDisabled : NEUTRAL.textDisabled, marginBottom: 8 }}>Saved places referenced by encounters and clinic visits, totalled over the last 6 months.</div>
+              {locationTrend.length === 0 ? (
+                <div style={{ fontSize: 12, color: darkMode ? DARK.textDisabled : NEUTRAL.textDisabled }}>No linked locations yet.</div>
+              ) : locationTrend.map((r) => (
+                <div key={r.id} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
+                  <span style={{ fontSize: 12, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary, width: "42%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.name}</span>
+                  <div style={{ flex: 1, display: "flex", gap: 2 }}>
+                    {r.byMonth.map((m) => (
+                      <div key={m.label} title={`${m.label}: ${m.count}`} style={{ flex: 1, height: `${Math.max(2, (m.count / Math.max(1, ...r.byMonth.map((x) => x.count))) * 18)}px`, background: m.count ? locationBarColor : (darkMode ? DARK.surfaceVariant : NEUTRAL.surfaceVariant), borderRadius: 2 }} />
+                    ))}
+                  </div>
+                  <span style={{ fontSize: 11, fontWeight: 700, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary, minWidth: 24, textAlign: "right" }}>{r.total}</span>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
 
       </div>

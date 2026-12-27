@@ -162,6 +162,7 @@
     "encounterType": "Encounter type",
     "wouldMeetAgain": "Would meet again",
     "enjoymentRating": "Enjoyment rating (0–100)",
+    "sameRatingAsLast": "Same as last time ({rating})",
     "protectionFailure": "Contraceptive failure",
     "aftercare": "Aftercare / how it felt",
     "moreOptions": "More options",
