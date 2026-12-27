@@ -579,27 +579,26 @@ async function testSymptomTestTwoWayLink(page) {
 }
 
 async function testLocationsExtraFields(page) {
-  console.log("\n[5/32] Locations registry — extra fields (added 2 Sep 2026)");
-  // the Settings gear only lives on the Home dashboard header — get back
-  // there first, since the previous check left us on Healthcare/Symptoms.
-  // The Home tab is icon-only (no text label — see App.jsx's bottom nav,
-  // it's the raised circular button), so this is a coordinate click
-  // tied to the 390x844 viewport set below, not a text/role locator.
+  console.log("\n[5/32] Locations directory — explicit Save/Cancel editor (unified 27 Dec)");
+  // 27 Dec: Locations is edited in one place, LocationsScreen + LocationEditor.
+  // Manage Lists' on-blur LocationExtraFields editor was retired, so this flow
+  // drives the real editor instead: Settings → Locations → Edit → fields +
+  // Save/Cancel. Same interaction-flow rule as every earlier smoke update.
   await goHomeThenOpenSettings(page);
-  await page.locator("text=Manage lists").click({ timeout: 5000 });
-  await page.waitForTimeout(600);
-  // 19 Nov — a top-level Settings > Locations row now exists too, so a bare
-  // text=Locations matches two elements (strict-mode violation). Scope to the
-  // Manage lists dialog and target the registry ROW (a labelled button), not
-  // a text node — the row is what opens the detail list.
-  const manageDialog = page.getByRole("dialog", { name: "Manage lists" });
-  await manageDialog.waitFor({ state: "visible", timeout: 10000 });
-  await manageDialog.getByRole("button", { name: /^Locations$/ }).click({ timeout: 8000 });
-  await page.waitForTimeout(600);
-  const chevron = page.locator('[title="Details"]').first();
-  await chevron.click({ timeout: 5000, force: true });
-  await page.locator("text=Related contact").first().waitFor({ state: "visible", timeout: 8000 }).catch(() => {});
-  assert(await page.locator("text=Related contact").count() > 0, "extra-fields panel (Type/Address/Related contact/Notes) expands without closing rename mode");
+  // Scope to the Settings dialog's labelled row: a bare text=Locations can
+  // resolve to a different element and be intercepted by a sibling row.
+  const settingsDialog = page.getByRole("dialog", { name: "Settings" });
+  await settingsDialog.waitFor({ state: "visible", timeout: 10000 });
+  await settingsDialog.getByRole("button", { name: "Locations", exact: true }).click({ timeout: 8000 });
+  const locationsDialog = page.getByRole("dialog", { name: "Locations" });
+  await locationsDialog.waitFor({ state: "visible", timeout: 10000 });
+  await locationsDialog.getByRole("button", { name: "Edit location" }).first().click({ timeout: 8000 });
+  await locationsDialog.getByRole("button", { name: "Save", exact: true }).waitFor({ state: "visible", timeout: 8000 });
+  assert(await locationsDialog.getByRole("button", { name: "Cancel", exact: true }).count() > 0, "LocationEditor offers explicit Cancel alongside Save");
+  assert(await locationsDialog.getByRole("textbox", { name: "Address" }).count() > 0, "LocationEditor exposes the Address field");
+  assert(await locationsDialog.getByRole("textbox", { name: "Postcode" }).count() > 0, "LocationEditor exposes the Postcode field");
+  assert(await locationsDialog.getByRole("combobox", { name: "Linked to" }).count() > 0, "LocationEditor exposes the Related contact field");
+  await locationsDialog.getByRole("button", { name: "Cancel", exact: true }).click({ timeout: 5000 });
 }
 
 // ADDED 9 Sep 2026 — real report: "show as hyperlink/click to open"
@@ -610,10 +609,10 @@ async function testLocationsExtraFields(page) {
 // list), never given permanent coverage until now.
 async function testResourceLinkClickable(page) {
   console.log("\n[7/32] Resources screen — links render as real clickable anchors (added 9 Sep 2026)");
-  // Reload first — the previous test (Locations registry) leaves the
-  // Manage Lists > Locations sub-screen open, a stacked Settings
-  // overlay that would otherwise sit on top of (and intercept clicks
-  // meant for) whatever this test opens next. Reload drops back to a
+  // Reload first — the previous test (Locations directory) leaves the
+  // Settings > Locations overlay open, a stacked Settings overlay that
+  // would otherwise sit on top of (and intercept clicks meant for)
+  // whatever this test opens next. Reload drops back to a
   // real bottom-tab screen via the existing resume-last-tab feature,
   // same trick openSettingsPrivacyScreen below already relies on.
   await page.reload({ waitUntil: "networkidle" });
