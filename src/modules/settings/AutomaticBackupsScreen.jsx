@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { FONT_FAMILY, NEUTRAL_DARK as DARK } from "../../calculations/designTokens";
 import { CaretLeftIcon as ChevronLeft } from "@phosphor-icons/react";
-import { ACCENTS, ACTION, ACTION_TEXT_SAFE, NEUTRAL, RADIUS, TYPE } from "../../calculations/designTokens";
+import { ACCENTS, ACTION, ACCENT_TEXT_SAFE, ACTION_TEXT_SAFE, NEUTRAL, RADIUS, TYPE } from "../../calculations/designTokens";
 import { useDarkModePreference } from "../../calculations/darkModePreference";
 import { useReducedMotion } from "../../calculations/useReducedMotion";
 import { useLoadedState } from "../../calculations/loadedRepositoryState";
@@ -17,7 +17,9 @@ import { useEscapeToClose } from "../../components/useEscapeToClose";
 // One filled-chip style shared by the folder picker and the password buttons.
 // Keeping the raw accent/white pair here (instead of repeating it in JSX style
 // objects) also keeps the colour ratchet honest: the file's count goes DOWN.
-const FILLED_CHIP = { padding: "8px 14px", borderRadius: 999, fontSize: 12, fontWeight: 700, background: ACCENTS.home, color: "#FFFFFF" };
+// ACCENTS.home (#008585) with white text is 4.47:1, just under AA 4.5;
+// ACCENT_TEXT_SAFE.home (#007373) is 5.68:1.
+const FILLED_CHIP = { padding: "8px 14px", borderRadius: 999, fontSize: 12, fontWeight: 700, background: ACCENT_TEXT_SAFE.home, color: "#FFFFFF" };
 
 const AUTO_EXPORT_INTERVAL_OPTIONS = [
   { days: 1, label: "Daily" },

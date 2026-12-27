@@ -229,7 +229,13 @@ function loadContacts() {
   return ContactRepository.getAll();
 }
 
-function btnStyle(color, variant) {
+function btnStyle(color, variant, disabled = false, T = null) {
+  // FIXED 27 Dec: the disabled Save button used white text on T.textDisabled,
+  // which is 3.42:1 in dark mode. Disabled state now uses themed surface/text
+  // tokens like the Medication Dashboard's helper, keeping >=4.5:1.
+  if (disabled) {
+    return { flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "8px 10px", borderRadius: radius.full, fontFamily: FONT_FAMILY, fontSize: TYPE.control.fontSize, fontWeight: 600, cursor: "default", minHeight: 44, border: `1px solid ${T ? T.border : NEUTRAL.border}`, background: T ? T.surfaceVariant : NEUTRAL.surfaceVariant, color: T ? T.textSecondary : NEUTRAL.textSecondary };
+  }
   return { flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "8px 10px", borderRadius: radius.full, fontFamily: FONT_FAMILY, fontSize: TYPE.control.fontSize, fontWeight: 600, cursor: "pointer", minHeight: 44, border: variant === "outline" ? `1px solid ${color}` : "none", background: variant === "filled" ? color : "transparent", color: variant === "filled" ? "#FFFFFF" : color };
 }
 
@@ -1250,7 +1256,7 @@ function RegistryTagPicker({ label, value, onChange, T, registry, placeholder, e
               <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                 {pendingSuggestion.specific.map((entry) => (
                   <div role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} key={entry.id} onMouseDown={(ev) => ev.preventDefault()} onClick={() => { finalizeEntry(entry.name, pendingSuggestion.role); setPendingSuggestion(null); }}
-                    style={{ padding: "4px 10px", borderRadius: radius.full, fontSize: TYPE.control.fontSize, fontWeight: 600, background: ACCENTS.contacts, color: "#FFFFFF", cursor: "pointer"}}>
+                    style={{ padding: "4px 10px", borderRadius: radius.full, fontSize: TYPE.control.fontSize, fontWeight: 600, background: ACCENT_TEXT_SAFE.contacts, color: "#FFFFFF", cursor: "pointer"}}>
                     Use "{entry.name}"
                   </div>
                 ))}
@@ -1267,7 +1273,7 @@ function RegistryTagPicker({ label, value, onChange, T, registry, placeholder, e
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                 <div role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} onMouseDown={(ev) => ev.preventDefault()} onClick={() => { finalizeEntry(pendingSuggestion.suggestion, pendingSuggestion.role); setPendingSuggestion(null); }}
-                  style={{ padding: "4px 10px", borderRadius: radius.full, fontSize: TYPE.control.fontSize, fontWeight: 600, background: ACCENTS.contacts, color: "#FFFFFF", cursor: "pointer"}}>
+                  style={{ padding: "4px 10px", borderRadius: radius.full, fontSize: TYPE.control.fontSize, fontWeight: 600, background: ACCENT_TEXT_SAFE.contacts, color: "#FFFFFF", cursor: "pointer"}}>
                   Yes, use "{pendingSuggestion.suggestion}"
                 </div>
                 <div role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} onMouseDown={(ev) => ev.preventDefault()} onClick={() => { finalizeEntry(pendingSuggestion.typedAs, pendingSuggestion.role); setPendingSuggestion(null); }}
@@ -2529,7 +2535,7 @@ function ContactEditSheet({ contact, contacts, onSave, onClose, refresh, T, onOp
         </div>
 
         <div style={{ padding: "14px 20px", borderTop: `1px solid ${T.border}`, flexShrink: 0 }}>
-          <button onClick={() => canSave && doSave()} disabled={!canSave} aria-disabled={!canSave} style={{ ...btnStyle(canSave ? T.contactsTeal : T.textDisabled, "filled"), width: "100%", padding: 16, fontSize: 16, fontWeight: 700, cursor: canSave ? "pointer" : "default" }}>
+          <button onClick={() => canSave && doSave()} disabled={!canSave} aria-disabled={!canSave} style={{ ...btnStyle(T.contactsTeal, "filled", !canSave, T), width: "100%", padding: 16, fontSize: 16, fontWeight: 700 }}>
             {isNew ? tr("contacts.addContact", "Add contact") : tr("contacts.saveChanges", "Save changes")}
           </button>
         </div>

@@ -155,3 +155,25 @@ Design recorded in `docs/DESIGN-MANUAL.md` §10.3 and guarded by
 - **Already shipped, no duplicate built:** attendee-based location suggestions
   in the encounter form (`RegistrySinglePicker`), existing adherence/activity/
   contact/kink trends in Stats, and both forms' three `FormTabs` groups.
+
+## 27 Dec fourth pass — button state contrast
+
+Measured WCAG contrast failures in button/chip states, fixed at the token level
+with no layout rewrite (`buttonContrastGuard.test.js` computes the ratios and
+pins each site):
+
+- `TrashScreen` text buttons used raw `ACCENTS.medication` on `DARK.surface`
+  (**1.50:1**); now resolve the dark companion `#5B85F5` (**4.95:1**).
+- Contacts' disabled Save button put white text on `T.textDisabled` (**3.42:1**
+  in dark mode); `btnStyle` now has a themed disabled state using
+  `T.textSecondary` on `T.surfaceVariant` (**7.64:1** dark, **5.0:1** light).
+- Filled home chips/buttons used `ACCENTS.home #008585` with white text
+  (**4.47:1**); now use `ACCENT_TEXT_SAFE.home #007373` (**5.68:1**) in
+  `AutomaticBackupsScreen`, `ShareScreen` and `PrivacyScreen`. Share's outline
+  button resolves its dark accent too.
+- Contacts' filled chips used `ACCENTS.contacts` with white text (**4.27:1**
+  under the CVD preset); now use `ACCENT_TEXT_SAFE.contacts` (**5.4:1**).
+
+Left deliberately unchanged: `<select>` controls where the code documents they
+drive icons or technical state, and legacy-only fields (real data can be
+reallocated through the existing export/import path).

@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { FONT_FAMILY, NEUTRAL_DARK as DARK } from "../../calculations/designTokens";
 import { CaretLeftIcon as ChevronLeft, EyeIcon as Eye, EyeSlashIcon as EyeOff, LockIcon as Lock } from "@phosphor-icons/react";
-import { ACCENTS, ACTION, NEUTRAL, RADIUS, TYPE } from "../../calculations/designTokens";
+import { ACCENTS, ACCENT_TEXT_SAFE, ACTION, NEUTRAL, RADIUS, TYPE } from "../../calculations/designTokens";
 import { DISCLOSURE_LEVELS, normaliseDisclosureLevel } from "../../calculations/disclosureLevel";
 import { useDarkModePreference } from "../../calculations/darkModePreference";
 import { useReducedMotion } from "../../calculations/useReducedMotion";
@@ -439,8 +439,8 @@ useEffect(() => {
                   onClick={() => setPendingDisclosureLevel(level.id)}
                   style={{
                     flex: "1 1 90px", padding: "8px 10px", borderRadius: 999,
-                    border: `1px solid ${active ? ACCENTS.home : (darkMode ? DARK.border : NEUTRAL.border)}`,
-                    background: active ? ACCENTS.home : "transparent",
+                    border: `1px solid ${active ? ACCENT_TEXT_SAFE.home : (darkMode ? DARK.border : NEUTRAL.border)}`,
+                    background: active ? ACCENT_TEXT_SAFE.home : "transparent",
                     color: active ? "#FFFFFF" : (darkMode ? DARK.textSecondary : NEUTRAL.textSecondary),
                     fontWeight: 600, fontSize: 12, cursor: "pointer",
                   }}
@@ -460,7 +460,7 @@ useEffect(() => {
                 setDisclosureLevel(pendingDisclosureLevel);
                 refresh();
               }}
-              style={{ marginTop: 10, padding: "8px 16px", borderRadius: 999, border: "none", background: ACCENTS.home, color: "#FFFFFF", fontWeight: 700, fontSize: 12, cursor: "pointer" }}
+              style={{ marginTop: 10, padding: "8px 16px", borderRadius: 999, border: "none", background: ACCENT_TEXT_SAFE.home, color: "#FFFFFF", fontWeight: 700, fontSize: 12, cursor: "pointer" }}
             >
               Save disclosure level
             </button>
@@ -487,9 +487,9 @@ useEffect(() => {
                 when off, a solid ON badge when active — so the control
                 and its state are visible without tapping blind. */}
             {settings.anonymiseModeActive ? (
-              <span style={{ flexShrink: 0, padding: "5px 12px", borderRadius: 999, background: ACCENTS.home, color: "#FFFFFF", fontSize: 12, fontWeight: 700 }}>ON</span>
+              <span style={{ flexShrink: 0, padding: "5px 12px", borderRadius: 999, background: ACCENT_TEXT_SAFE.home, color: "#FFFFFF", fontSize: 12, fontWeight: 700 }}>ON</span>
             ) : (
-              <span style={{ flexShrink: 0, padding: "8px 16px", borderRadius: 999, background: ACCENTS.home, color: "#FFFFFF", fontSize: TYPE.control.fontSize, fontWeight: 700 }}>Turn on</span>
+              <span style={{ flexShrink: 0, padding: "8px 16px", borderRadius: 999, background: ACCENT_TEXT_SAFE.home, color: "#FFFFFF", fontSize: TYPE.control.fontSize, fontWeight: 700 }}>Turn on</span>
             )}
           </div>
           <div style={{ fontSize: 12, color: settings.anonymiseModeActive ? "#DCDCE1" : (darkMode ? DARK.textSecondary : NEUTRAL.textSecondary), marginTop: 6 }}>

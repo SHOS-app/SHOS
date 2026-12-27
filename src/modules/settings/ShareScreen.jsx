@@ -5,7 +5,7 @@
 import React, { useRef, useEffect } from "react";
 import { FONT_FAMILY, NEUTRAL_DARK as DARK } from "../../calculations/designTokens";
 import { CaretLeftIcon as ChevronLeft } from "@phosphor-icons/react";
-import { ACCENTS, NEUTRAL, RADIUS, TYPE, resolveDarkAccent } from "../../calculations/designTokens";
+import { ACCENTS, ACCENT_TEXT_SAFE, NEUTRAL, RADIUS, TYPE, resolveDarkAccent } from "../../calculations/designTokens";
 import { useDarkModePreference } from "../../calculations/darkModePreference";
 import { useIsDesktopWidth } from "../../calculations/responsive";
 import { useTranslation } from "../../i18n/index.js";
@@ -18,6 +18,8 @@ const BASE = (typeof import.meta !== "undefined" && import.meta.env && import.me
 export function ShareScreen({ onClose }) {
   const { t } = useTranslation();
   const [darkMode] = useDarkModePreference();
+  const filledAccent = ACCENT_TEXT_SAFE.home; // 5.68:1 with white text
+  const outlineAccent = darkMode ? resolveDarkAccent("medication", ACCENTS.medication, "#5B85F5") : ACCENT_TEXT_SAFE.home;
   const dialogRef = useRef(null);
   useEffect(() => { dialogRef.current?.focus(); }, []);
   // AX2 (25 Nov): Escape closes this settings dialog.
@@ -58,10 +60,10 @@ export function ShareScreen({ onClose }) {
           {card(t("share.android", "Android APK"), t("share.androidSub", "Scan, then tap to download the current beta APK. Updates install in place."), BASE + "share-qr-apk.png", APK_URL, "github.com/SHOS-app/SHOS/releases/download/latest/SHOS.apk")}
           {card(t("share.web", "Web app (PWA)"), t("share.webSub", "Scan to open SHOS in the browser. Install from there — it auto-updates to the latest deploy."), BASE + "share-qr-web.png", "https://SHOS-app.github.io/SHOS/", "SHOS-app.github.io/SHOS/")}
         </div>
-        <button onClick={shareLink} style={{ marginTop: 16, width: "100%", padding: "12px 16px", borderRadius: 999, border: "none", background: ACCENTS.home, color: "#FFFFFF", fontSize: 14, fontWeight: 700, cursor: "pointer" }}>
+        <button onClick={shareLink} style={{ marginTop: 16, width: "100%", padding: "12px 16px", borderRadius: 999, border: "none", background: filledAccent, color: "#FFFFFF", fontSize: 14, fontWeight: 700, cursor: "pointer" }}>
           {t("share.shareLink", "Share link")}
         </button>
-        <button onClick={() => { const url = "https://SHOS-app.github.io/SHOS/share.html"; try { if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser) { window.Capacitor.Plugins.Browser.open({ url }); return; } } catch (e) { /* fall through */ } window.open(url, "_blank"); }} style={{ marginTop: 8, width: "100%", padding: "12px 16px", borderRadius: 999, border: "1.5px solid " + ACCENTS.home, background: "transparent", color: ACCENTS.home, fontSize: 14, fontWeight: 700, cursor: "pointer" }}>
+        <button onClick={() => { const url = "https://SHOS-app.github.io/SHOS/share.html"; try { if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser) { window.Capacitor.Plugins.Browser.open({ url }); return; } } catch (e) { /* fall through */ } window.open(url, "_blank"); }} style={{ marginTop: 8, width: "100%", padding: "12px 16px", borderRadius: 999, border: "1.5px solid " + outlineAccent, background: "transparent", color: outlineAccent, fontSize: 14, fontWeight: 700, cursor: "pointer" }}>
           {t("share.savePdf", "Open share page (Save as PDF)")}
         </button>
         <div style={{ fontSize: 11, color: darkMode ? DARK.textDisabled : NEUTRAL.textDisabled, textAlign: "center", marginTop: 16 }}>
