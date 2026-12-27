@@ -81,7 +81,11 @@ export function ModuleBanner({
             <Search
               size={24}
               color={BANNER_TEXT}
-              style={{ cursor: "pointer", padding: 8, boxSizing: "content-box", marginTop: -8, marginRight: -8, marginBottom: -8, marginLeft: -8 }}
+              // 27 Dec 2026 — 24px glyph + 10px padding = 44px touch target,
+              // matching QuickExitButton and Home's header icons. The old 8px
+              // padding gave Search a 40px target while Quick Exit beside it
+              // was 44px, a measurable parity gap in the same icon cluster.
+              style={{ cursor: "pointer", padding: 10, boxSizing: "content-box", marginTop: -10, marginRight: -10, marginBottom: -10, marginLeft: -10 }}
               onClick={onSearch}
               role="button"
               tabIndex={0}

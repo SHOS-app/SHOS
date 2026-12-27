@@ -1125,7 +1125,12 @@ function HomeScreen({ onQuickAdd, onOpenSettings, onOpenSearch, onNavigateToReco
     const s = sizeMap[size] || sizeMap.compact
     return (
       <div role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} onClick={onClick}
-        style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: s.padding, minHeight: s.minHeight, borderRadius: RADIUS.sm, border: `1px solid ${muted ? (darkMode ? DARK.border : NEUTRAL.border) : color}`, borderStyle: muted ? "dashed" : "solid", background: darkMode ? DARK.surface : NEUTRAL.surface, color: muted ? (darkMode ? DARK.textDisabled : NEUTRAL.textDisabled) : undefined, opacity: muted ? 0.55 : 1, cursor: "pointer" }}>
+        // 27 Dec 2026 — a 0.55 opacity on top of textDisabled put these
+        // TAPPABLE locked shortcuts at 2.18:1 on the light surface (they are
+        // active controls, so WCAG's inactive-control exemption does not
+        // apply). Dashed neutral border + muted-but-legible textSecondary
+        // keeps the ghosted affordance at >=6.9:1 in both themes.
+        style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: s.padding, minHeight: s.minHeight, borderRadius: RADIUS.sm, border: `1px solid ${muted ? (darkMode ? DARK.border : NEUTRAL.border) : color}`, borderStyle: muted ? "dashed" : "solid", background: darkMode ? DARK.surface : NEUTRAL.surface, color: muted ? (darkMode ? DARK.textSecondary : NEUTRAL.textSecondary) : undefined, cursor: "pointer" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <Icon size={s.iconSize} color={color} />
           <span style={{ fontSize: s.fontSize, fontWeight: 700, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary }}>{label}</span>

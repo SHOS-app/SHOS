@@ -153,7 +153,7 @@ import MyProfileModule from "./SHOS_MyProfile_Prototype";
 // from the shared designTokens.js source of truth instead of being
 // retyped here, so this screen can't silently drift from every other
 // module's "same" color/radius. See designTokens.js.
-import { FONT_FAMILY, NEUTRAL, NEUTRAL_DARK, ACCENTS, ACTION, ACCENT_TEXT_SAFE, ACTION_TEXT_SAFE, RADIUS, TYPE, resolveDarkAccent, deriveDarkAccent, STICKY_SUBHEADING_TOP } from "../calculations/designTokens";
+import { FONT_FAMILY, NEUTRAL, NEUTRAL_DARK, ACCENTS, ACTION, ACCENT_TEXT_SAFE, ACTION_TEXT_SAFE, BANNER_TEXT, RADIUS, TYPE, resolveDarkAccent, deriveDarkAccent, STICKY_SUBHEADING_TOP } from "../calculations/designTokens";
 import { useDarkModePreference } from "../calculations/darkModePreference";
 import { useReducedMotion } from "../calculations/useReducedMotion";
 import { useTranslation } from "../i18n/index.js";
@@ -3437,12 +3437,15 @@ function ContactsList({ contacts, onOpen, onAdd, T, sortBy, setSortBy, query, se
                 <AlertTriangle size={12} color={T.actionAmberText} /> {duplicateCandidates.length}
               </div>
             )}
-            {onOpenImportProfile && <Download role="button" tabIndex={0} aria-label="Import profile from file" onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} size={24} color="#FFFFFF" style={{ cursor: "pointer", padding: 8, boxSizing: "content-box", marginTop: -8, marginRight: -8, marginBottom: -8, marginLeft: -8}} onClick={onOpenImportProfile} />}
-            {onOpenMyProfile && <User role="button" tabIndex={0} aria-label="Open My Profile" onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} size={24} color="#FFFFFF" style={{ cursor: "pointer", padding: 8, margin: "-8px" }} onClick={onOpenMyProfile} />}
+            {/* 27 Dec 2026 — 44px header icon parity with QuickExitButton
+                and ModuleBanner's Search (padding 10 + 24px glyph, margin -10
+                keeps the banner height unchanged). */}
+            {onOpenImportProfile && <Download role="button" tabIndex={0} aria-label="Import profile from file" onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} size={24} color={BANNER_TEXT} style={{ cursor: "pointer", padding: 10, boxSizing: "content-box", marginTop: -10, marginRight: -10, marginBottom: -10, marginLeft: -10 }} onClick={onOpenImportProfile} />}
+            {onOpenMyProfile && <User role="button" tabIndex={0} aria-label="Open My Profile" onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} size={24} color={BANNER_TEXT} style={{ cursor: "pointer", padding: 10, margin: "-10px" }} onClick={onOpenMyProfile} />}
           </>
         }
         settings={
-          onOpenContactsSettings ? <SettingsIcon size={24} color="#FFFFFF" style={{ cursor: "pointer", padding: 8, margin: "-8px" }} onClick={onOpenContactsSettings} role="button" tabIndex={0} aria-label="Contacts settings" onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpenContactsSettings(); } }} title="Contacts settings" /> : null
+          onOpenContactsSettings ? <SettingsIcon size={24} color={BANNER_TEXT} style={{ cursor: "pointer", padding: 10, margin: "-10px" }} onClick={onOpenContactsSettings} role="button" tabIndex={0} aria-label="Contacts settings" onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpenContactsSettings(); } }} title="Contacts settings" /> : null
         }
         onQuickExit={onQuickExit}
       />

@@ -351,3 +351,107 @@ Encounters linear attendee-name lookup, day-boundary clock samples, dynamic
 a11y, TalkBack, long-list thresholds, real OS notification timing, FHIR import
 round-trip, date edges (31st/DST). Private evidence:
 `SHOS-artifacts/browser-audit-3dec/`.
+
+## 27 Dec 2026 — pre-human beta simulator + cross-module parity
+
+Three local demo-data-only automata, all runnable on demand against a
+production `vite preview` build (no cloud service, no external AI sees data):
+
+1. `scripts/beta-sim.cjs` — five personas (P1 Privacy & safety, P2 New /
+   returning owner, P3 Daily adherence manager, P4 Social / encounter logger,
+   P5 Clinic / healthcare follower), 22 checks over realistic multi-step
+   journeys, expected vs actual DOM, axe-core run per persona, page-error
+   capture, findings in the §5.7 **works / polish / edge cases** format.
+2. `scripts/visual-parity.cjs` — direct cross-module comparison of 23 screens
+   (5 top-level modules + all 18 discovered Settings sub-screens): title-bar
+   shortcut icon position/size/padding/hit-height/colour, per-screen h1
+   presence, unlabelled controls, sub-24px targets, positive tabindex,
+   duplicate ids, live regions, WCAG 1.4.12 text-spacing override overflow and
+   clipping, horizontal overflow, axe-core, and a screen-reader label sample
+   (TalkBack phrasing proxy).
+3. `scripts/static-parity.cjs` — CPU-only source comparison of header icon
+   props, local button/form helper duplication, tight fixed line-heights,
+   tone/comfort sweep over `en.json`, and named secondary-screen coverage.
+
+Run with `npm run build`, then `npx vite preview --port 5183` in one terminal
+and `npm run beta:sim` / `npm run beta:parity` / `npm run beta:static` in
+another (or `SMOKE_TEST_URL=<url>` to target another preview). Private reports:
+`SHOS-artifacts/beta-sim/` (outside the public repo). All run on demo data
+only; the `beta_walkthrough` axis in `audit-tracker.json` records coverage.
+
+**Shipped from these findings:**
+- `StatsScreen`: two user-facing `<select>` filters had no accessible name
+  (`select-name`, 2 critical axe nodes); now `aria-label="Date range"` and
+  `"Group stats by"`.
+- `PrivacyScreen`: the Anonymise-off "Also hide kinks & physical attributes"
+  card used `opacity: 0.5`, putting its explanatory text at 3.24:1 and 2.18:1;
+  opacity removed, disabled semantics unchanged (`tabIndex=-1`, no handler).
+- `SHOS_Home_Prototype`: muted (locked/nothing-due) Quick Add buttons used
+  `opacity: 0.55` over `textDisabled`, putting *tappable* controls at 2.18:1;
+  now dashed neutral border + legible `textSecondary`.
+- `ModuleBanner` Search + Contacts' Import/Profile/Settings banner icons used
+  8px padding (40px hit targets) beside `QuickExitButton`'s 44px target and
+  Home's 44px Settings icon; all title-bar shortcut icons now use a 44px
+  target (24px glyph + 10px padding, negative margin preserves banner height),
+  and Contacts' icon colour uses `BANNER_TEXT`.
+
+**Final measured state:** 5 personas / 22 checks / 0 failed / 0 page errors /
+0 axe violations; 23 screens / 0 axe violations / 0 horizontal overflow /
+0 clipped labels under the 1.4.12 spacing override / 0 unlabelled interactive
+controls / 0 positive-tabindex / 0 duplicate-id / uniform 44px header icon
+targets.
+
+**Remaining measured gaps (not yet changed):** 23 sub-24px target outliers,
+chiefly global banner text actions (`Export backup` 56×23, `Refresh page`
+58×23, `Clear the demo data` 95×15, `Keep it for now` 86×15), Settings
+sub-screen `Back` chevrons (22×22), Contacts' favourite star (21×21), and
+module-banner `Select` chips (~39×16). `static-parity` also reports local
+`SectionCard` (6 modules), `ReadRow`/`TextField` (10), `SelectField` (8),
+`DateTimeField` (3) definitions, tight fixed line-heights in 5 modules,
+one "legacy availability" help string, one `vaginalHealth.urgent` tone item,
+and 13 secondary screens with no named smoke/beta check. These are recorded,
+not silently accepted as clean. TalkBack speech and subjective visual comfort
+still require a human pass; the label sample and spacing/layout probes are
+proxies only.
+
+### 27 Dec 2026 — longevity simulator (honest v1)
+
+`scripts/longevity-sim.cjs` (`npm run beta:longevity`, out-of-band, not on
+every push) applies the challenged v1 scope. Synthetic fixtures are built in
+Node from the repositories' own literal `DEFAULT_*` shapes via `@babel/parser`
+and injected through the **real** Settings → Backup & Export → Replace All
+file-input flow (no `src/` test hooks). Synthetic IDs use repository-native
+numbers ≥ 5001, above `LEGACY_SEED_ID_MAP`, so they never collide with seed
+IDs. `isDemoData()` classifies them as real user data, so fixtures and reports
+stay private in `SHOS-artifacts/longevity/` and every scenario uses a fresh
+BrowserContext. `page.clock.install()` + `setSystemTime()` drives time jumps
+without `runFor` timer storms or tripping `cryptoService`'s 8 s IDB timeout;
+all fixture dates are anchored to the target jump time, never Node's wall
+clock.
+
+- **V1-A — 24-month volume / round-trip / ID integrity:** 4 medications,
+  50 contacts, 1,000 encounters, 2,000 dose logs, 200 tests over 730 days.
+  Exact collection counts and encounter ID sets survive export/import; creating
+  one encounter through the UI produces `encounter_6001`, continuing above the
+  imported range with no legacy seed ID. Diagnostics on this 4 GB box:
+  1,000 unpaginated encounter cards, ~16.3 s Home mount, ~4.6 s Encounter nav,
+  ~2.8 s backup export (1.92 MB), 1.56 M localStorage chars, 0 page errors.
+- **V1-B — near-quota / rollback / expired-Trash byte leak:** 12 tests with
+  ~2.6 MB base64 attachments → ~3.95 M localStorage chars of ciphertext;
+  6 expired Trash entries hidden from the Trash UI and backup JSON. A second
+  ~6 MB Replace All exhausts quota and **rolls back cleanly** to the pre-restore
+  12 tests with a visible "Import failed" status (no silent partial corruption,
+  no page errors). Expired-Trash bytes persist on disk (2,643 extra chars after
+  the jump in V1-C): `purgeExpired()` has no caller, so hidden Trash is a real
+  slow storage leak.
+- **V1-C — same-timezone clock jump (UK spring DST, 29 Mar 2027):**
+  `setSystemTime` + reload + `visibilitychange` + one `runFor(60_000)`.
+  60 historical dose logs survive, expired Trash hides at the 30-day cutoff,
+  bytes are not reclaimed, 0 page errors. Deliberately labelled
+  *same-timezone clock jump*, not a timezone-traveller test.
+
+**Non-claims:** browser-only. This does not verify Android OS alarm
+scheduling, Doze, Keystore / Data Key disposal on relock, widgets,
+FLAG_SECURE, real notification delivery, or TalkBack. Multi-timezone context
+transfer (via plaintext backup re-import) and App Lock/quiet-hours cycles are
+deferred to v2; the browser timing figures are diagnostics, not CI thresholds.

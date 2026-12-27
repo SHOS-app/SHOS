@@ -545,7 +545,12 @@ useEffect(() => {
             unless Anonymise mode is actually on. Toggling "further"
             hiding when the base tier isn't even active never made
             sense — there'd be nothing for it to add on top of. */}
-        <div style={{ background: darkMode ? DARK.surface : NEUTRAL.surface, border: "1px solid " + (darkMode ? DARK.border : NEUTRAL.border), borderRadius: RADIUS.md, padding: 16, marginBottom: 16, opacity: settings.anonymiseModeActive ? 1 : 0.5 }}>
+        {/* 27 Dec 2026 — no opacity fade when Anonymise is off: 0.5 opacity
+            left this explanatory card's text at 2.18:1 on the light surface.
+            The disabled switch still has tabIndex=-1, no click handler, and
+            the explanatory line below, so the state is clear without fading
+            the words to near-unreadable. */}
+        <div style={{ background: darkMode ? DARK.surface : NEUTRAL.surface, border: "1px solid " + (darkMode ? DARK.border : NEUTRAL.border), borderRadius: RADIUS.md, padding: 16, marginBottom: 16 }}>
           <div onClick={settings.anonymiseModeActive ? async () => { await PrivacySettingsRepository.update({ hideFurtherEnabled: !settings.hideFurtherEnabled }); refresh(); } : undefined}
             role="switch" tabIndex={settings.anonymiseModeActive ? 0 : -1} aria-checked={settings.hideFurtherEnabled} aria-label="Also hide kinks & physical attributes"
             onKeyDown={settings.anonymiseModeActive ? async (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); await PrivacySettingsRepository.update({ hideFurtherEnabled: !settings.hideFurtherEnabled }); refresh(); } } : undefined}

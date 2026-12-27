@@ -80,5 +80,31 @@
     "clinic_visits": "done",
     "calendar_screen": "done",
     "remaining": []
+  },
+  "beta_walkthrough": {
+    "date": "2026-12-27",
+    "automata": ["scripts/beta-sim.cjs", "scripts/visual-parity.cjs", "scripts/static-parity.cjs"],
+    "personas": 5,
+    "checks": 22,
+    "failed": 0,
+    "screens_measured": 23,
+    "axe_violations": 0,
+    "page_errors": 0,
+    "header_icon_hit_targets_uniform_px": 44,
+    "remaining_sub_24px_target_outliers": 23,
+    "human_talkback_verdict": "still needed (adb focus gesture pass was inconclusive on 8 Dec)",
+    "notes": "Demo data only; private reports in SHOS-artifacts/beta-sim/. Findings and fixes in docs/audits.md."
+  },
+  "longevity_walkthrough": {
+    "date": "2026-12-27",
+    "script": "scripts/longevity-sim.cjs",
+    "scenarios": 3,
+    "checks": 23,
+    "failed": 0,
+    "page_errors": 0,
+    "scope": "V1-A 24-month volume + backup round-trip + post-import ID counter; V1-B near-quota rollback + expired-Trash byte leak; V1-C same-timezone UK DST clock jump",
+    "diagnostics": "1000 unpaginated encounter cards, ~16.3s Home mount, ~2.8s 1.92MB backup export, 3.95M localStorage chars near quota, expired Trash bytes persist",
+    "non_claims": "Browser-only; no Android OS alarms/Doze/Keystore/Data Key disposal/widgets/TalkBack",
+    "notes": "Synthetic non-seed_ fixtures classified as real data by isDemoData(); private reports in SHOS-artifacts/longevity/. Findings in docs/audits.md."
   }
 }

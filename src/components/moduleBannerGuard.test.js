@@ -159,17 +159,20 @@ describe("BACKLOG 0b shared module banner", () => {
   it("Contacts header icons share one visual footprint", () => {
     // Owner flagged 3 Dec: measured centre gaps were 71/94/116/121px because
     // Search and Download used negative margins on all sides while Profile,
-    // Settings and Quick Exit only negated the vertical ones. All five now
-    // use all-side negative margins: 24px visual footprint, 40/44px hit area.
+    // Settings and Quick Exit only negated the vertical ones. All-side
+    // negative margins keep the 24px visual footprint; 27 Dec visual-parity
+    // then measured Search/Download/Profile/Settings at 40px hit targets
+    // beside QuickExitButton's 44px, so all header icon controls now use
+    // padding 10 + -10px margins for a uniform 44px target.
     const banner = read("src/components/ModuleBanner.jsx");
     const contacts = read("src/modules/SHOS_Contacts_Prototype.jsx");
     expect(banner, "banner Search uses all-side negative margins").toMatch(
-      /marginTop: -8, marginRight: -8, marginBottom: -8, marginLeft: -8/,
+      /marginTop: -10, marginRight: -10, marginBottom: -10, marginLeft: -10/,
     );
     expect(contacts, "Download uses all-side negative margins").toMatch(
-      /marginTop: -8, marginRight: -8, marginBottom: -8, marginLeft: -8/,
+      /marginTop: -10, marginRight: -10, marginBottom: -10, marginLeft: -10/,
     );
-    const negativeMarginIcons = contacts.match(/margin: "-8px"/g) || [];
+    const negativeMarginIcons = contacts.match(/margin: "-10px"/g) || [];
     expect(negativeMarginIcons.length, "Profile and Settings both changed").toBe(2);
     expect(contacts, "no vertical-only margin remains on the header icons").not.toMatch(
       /margin: "-8px 0"/,

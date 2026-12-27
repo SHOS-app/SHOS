@@ -42,11 +42,16 @@ describe("Home medication shortcuts use the shared rules and give feedback", () 
     expect(HOME).toMatch(/dueRoutineMedications\(allMeds, logsByMed\)/);
   });
 
-  it("ghosts locked-out and nothing-due buttons", () => {
+  it("ghosts locked-out and nothing-due buttons without fading tappable text below 4.5:1", () => {
     expect(HOME).toMatch(/muted=\{doxyLocked\}/);
     expect(HOME).toMatch(/muted=\{prepLocked\}/);
     expect(HOME).toMatch(/muted=\{routineDueCount === 0\}/);
-    expect(HOME).toMatch(/opacity: muted \? 0\.55 : 1/);
+    // 27 Dec: 0.55 opacity over textDisabled put these tappable controls at
+    // 2.18:1 on the light surface. Dashed neutral border + textSecondary
+    // keeps the ghosted affordance legible in both themes.
+    expect(HOME).toMatch(/borderStyle: muted \? "dashed" : "solid"/);
+    expect(HOME).toMatch(/color: muted \? \(darkMode \? DARK\.textSecondary : NEUTRAL\.textSecondary\)/);
+    expect(HOME).not.toMatch(/opacity: muted \? 0\.55 : 1/);
   });
 
   it("actually renders the flash it sets, as a live status", () => {

@@ -177,3 +177,22 @@ pins each site):
 Left deliberately unchanged: `<select>` controls where the code documents they
 drive icons or technical state, and legacy-only fields (real data can be
 reallocated through the existing export/import path).
+
+## 27 Dec fifth pass — beta automata & cross-module parity
+
+Three local demo-data-only automata now run before human beta testers:
+`scripts/beta-sim.cjs` (5 personas / 22 checks + axe), `scripts/visual-parity.cjs`
+(23 screens: header icon geometry, hit targets, TalkBack phrasing proxy,
+WCAG 1.4.12 spacing override, axe), and `scripts/static-parity.cjs` (helper
+duplication, tone/comfort sweep, secondary-screen coverage). Full findings,
+measurements, shipped fixes and remaining gaps are recorded in `docs/audits.md`
+under "27 Dec 2026 — pre-human beta simulator + cross-module parity", with
+coverage on the `beta_walkthrough` axis of `audit-tracker.json`.
+
+A fourth automaton, `scripts/longevity-sim.cjs` (`npm run beta:longevity`,
+out-of-band), adds three challenged time/data-shape scenarios: 24-month volume
++ backup round-trip + post-import ID counter; near-quota rollback + expired
+Trash byte leak; and a same-timezone UK DST clock jump. All 23 checks green,
+0 page errors; measurements, real findings and explicit browser-only
+non-claims are in `docs/audits.md` and `audit-tracker.json`
+(`longevity_walkthrough`).
