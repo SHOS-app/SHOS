@@ -18,7 +18,7 @@ import { ClinicVisitsRepository } from "../repositories/clinicVisitsRepository";
 import { saveDraft, loadDraft, clearDraft } from "../storage/draftStorage";
 import { useEditUndo } from "../calculations/editUndoHelpers";
 import { optionValue, optionLabel } from "../calculations/optionShape";
-import { nowAsDateString, formatStoredDate, formatInstantDate } from "../calculations/dateInputHelpers";
+import { nowAsDateString, formatStoredDate, formatInstantDate, daysSinceStoredDay } from "../calculations/dateInputHelpers";
 import { useLoadedState, useLoadedMemo } from "../calculations/loadedRepositoryState";
 import { getHepatitisBGuidance, isHepatitisB } from "../calculations/hepBGuidance";
 import { deriveHivStatus, resolveHivStatus } from "../calculations/hivStatusCalculations";
@@ -703,7 +703,7 @@ function VaccinationDetail({ vaccinationId, onBack, onEdit, T, triggerDelete, re
       )}
       <div style={{ padding: "0 16px 100px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
-          <span style={{ width: 10, height: 10, borderRadius: radius.full, background: overdue ? T.actionRed : T.healthcare, display: "inline-block" }} />
+          <span style={{ width: 8, height: 8, borderRadius: radius.full, background: overdue ? T.actionRed : T.healthcare, display: "inline-block" }} />
           <h1 style={{ ...TYPE.recordTitle, margin: 0, color: T.textPrimary }}>{v.title}</h1>
         </div>
         <div style={{ fontSize: 12, color: T.textSecondary, marginLeft: 20, fontFamily: FONT_FAMILY }}>{formatDate(v.date)}</div>
@@ -1001,7 +1001,7 @@ function VaccinationsLanding({ onOpen, onAdd, T, tr, vaccinations, refresh, dele
               <div style={{ ...TYPE.sectionLabel, color: T.textSecondary, marginBottom: 8 }}>{group.key}</div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(380px, 1fr))", gap: 10 }}>
                 {group.items.map((v) => (
-                  <VaccinationRow key={v.id} v={v} T={T} tr={tr} selectMode={selectMode} selectedIds={selectedIds} toggleSelected={toggleSelected} onOpen={onOpen} startPress={startPress} cancelPress={cancelPress} handleTouchMove={handleTouchMove} />
+                  <VaccinationRow key={v.id} v={v} allVaccinations={vaccinations} T={T} tr={tr} selectMode={selectMode} selectedIds={selectedIds} toggleSelected={toggleSelected} onOpen={onOpen} startPress={startPress} cancelPress={cancelPress} handleTouchMove={handleTouchMove} />
                 ))}
               </div>
             </div>
@@ -1016,7 +1016,7 @@ function VaccinationsLanding({ onOpen, onAdd, T, tr, vaccinations, refresh, dele
             />
           )}
           {sorted.map((v) => (
-            <VaccinationRow key={v.id} v={v} T={T} tr={tr} selectMode={selectMode} selectedIds={selectedIds} toggleSelected={toggleSelected} onOpen={onOpen} startPress={startPress} cancelPress={cancelPress} handleTouchMove={handleTouchMove} />
+            <VaccinationRow key={v.id} v={v} allVaccinations={vaccinations} T={T} tr={tr} selectMode={selectMode} selectedIds={selectedIds} toggleSelected={toggleSelected} onOpen={onOpen} startPress={startPress} cancelPress={cancelPress} handleTouchMove={handleTouchMove} />
           ))}
         </div>
       )}
@@ -1038,31 +1038,50 @@ function VaccinationsLanding({ onOpen, onAdd, T, tr, vaccinations, refresh, dele
 // ADDED — pulled out of VaccinationsLanding's own inline .map() body so
 // the desktop-grid month-grouping pass and the mobile flat list both
 // render the exact same row markup, unchanged.
-function VaccinationRow({ v, T, tr, selectMode, selectedIds, toggleSelected, onOpen, startPress, cancelPress, handleTouchMove }) {
+// SETTLED 27 Dec (DESIGN-MANUAL.md 10.3): same older-record rule as Testing —
+// within 90 calendar days OR one of the two most recent doses by date stays
+// current; anything else is faded with an "Older dose" pill. Dot meaning
+// (red overdue / accent up to date) never changes with age.
+const RECENT_VACCINATION_WINDOW_DAYS = 90;
+function isRecentVaccination(v, all) {
+  const day = getVaccinationDate(v);
+  if (!day) return false;
+  if ((daysSinceStoredDay(day) ?? Infinity) <= RECENT_VACCINATION_WINDOW_DAYS) return true;
+  return (all || []).filter((x) => getVaccinationDate(x))
+    .sort((a, b) => String(getVaccinationDate(b)).localeCompare(String(getVaccinationDate(a))))
+    .findIndex((x) => x.id === v.id) < 2;
+}
+
+function VaccinationRow({ v, allVaccinations, T, tr, selectMode, selectedIds, toggleSelected, onOpen, startPress, cancelPress, handleTouchMove }) {
   const rowNextDue = getVaccinationNextDue(v);
   const overdue = isVaccinationOverdue(v);
   const isSelected = selectedIds.includes(v.id);
+  const isOlder = !isRecentVaccination(v, allVaccinations);
+  const rowT = isOlder
+    ? { ...T, surface: T.surfaceVariant, textPrimary: T.textSecondary, textSecondary: T.textDisabled }
+    : T;
   return (
     <div onClick={() => selectMode ? toggleSelected(v.id) : onOpen(v.id)}
       onMouseDown={() => startPress(v.id)} onMouseUp={cancelPress} onMouseLeave={cancelPress} onTouchStart={(evt) => startPress(v.id, evt)} onTouchMove={handleTouchMove} onTouchEnd={cancelPress}
       role={selectMode ? "checkbox" : "button"} aria-checked={selectMode ? isSelected : undefined} aria-label={v.title} tabIndex={0}
       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectMode ? toggleSelected(v.id) : onOpen(v.id); } }}
-      style={{ background: isSelected ? `${T.healthcare}10` : T.surface, border: `1px solid ${isSelected ? T.healthcare : overdue ? T.actionRed : T.border}`, borderRadius: radius.md, padding: 14, cursor: "pointer", gap: 10, alignItems: "center", justifyContent: "center"}}>
+      style={{ background: isSelected ? `${T.healthcare}10` : rowT.surface, border: `1px solid ${isSelected ? T.healthcare : overdue ? T.actionRed : T.border}`, borderRadius: radius.md, padding: 14, cursor: "pointer", gap: 10, alignItems: "center", justifyContent: "center"}}>
       {selectMode && (
         <div style={{ width: 22, height: 22, borderRadius: radius.full, border: `2px solid ${isSelected ? T.healthcare : T.border}`, background: isSelected ? T.healthcare : "transparent", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, alignSelf: "center" }}>
           {isSelected && <Check size={13} color="#FFFFFF" />}
         </div>
       )}
       <div style={{ flex: 1, minWidth: 0 }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <span style={{ width: 8, height: 8, borderRadius: radius.full, background: overdue ? T.actionRed : T.healthcare, display: "inline-block" }} />
-        <span style={{ fontSize: 15, fontWeight: 600, color: T.textPrimary }}>{v.title}</span>{v.isDemo && <span style={{ fontSize: 9, fontWeight: 700, color: "#FFFFFF", background: T.textDisabled, borderRadius: 4, padding: "1px 4px", marginLeft: 6, verticalAlign: "middle" }}>DEMO</span>}
+      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+        <span style={{ width: 8, height: 8, borderRadius: radius.full, background: overdue ? T.actionRed : T.healthcare, display: "inline-block", opacity: isOlder ? 0.5 : 1 }} />
+        <span style={{ fontSize: 15, fontWeight: 600, color: rowT.textPrimary }}>{v.title}</span>{v.isDemo && <span style={{ fontSize: 9, fontWeight: 700, color: "#FFFFFF", background: T.textDisabled, borderRadius: 4, padding: "1px 4px", verticalAlign: "middle" }}>DEMO</span>}
+        {isOlder && <span style={{ fontSize: 10, fontWeight: 700, color: T.textSecondary, background: T.surface, border: `1px solid ${T.border}`, borderRadius: 999, padding: "2px 6px", whiteSpace: "nowrap" }}>Older dose</span>}
       </div>
-      <div style={{ fontSize: 12, color: T.textSecondary, marginLeft: 16, marginTop: 2, fontFamily: FONT_FAMILY }}>{formatDate(v.date)}</div>
+      <div style={{ fontSize: 12, color: rowT.textSecondary, marginLeft: 16, marginTop: 2, fontFamily: FONT_FAMILY }}>{formatDate(v.date)}</div>
       {rowNextDue && (
         <div style={{ display: "flex", alignItems: "center", gap: 6, marginLeft: 16, marginTop: 4 }}>
           <StatusPill T={T} tone={overdue ? "bad" : "good"} label={overdue ? "Overdue" : "Up to date"} />
-          <span style={{ fontSize: 12, color: T.textSecondary }}>
+          <span style={{ fontSize: 12, color: rowT.textSecondary }}>
             {overdue ? tr("vaccinations.overdueSince", "Overdue since") : tr("vaccinations.nextDue", "Next due")} {formatDate(rowNextDue)}
           </span>
         </div>

@@ -1723,8 +1723,10 @@ export default function App() {
     const vaccination = await getVaccinationDueState();
     setVaccinationDue(vaccination.due ? vaccination : null);
     const totalDue = due.length + refill.length + (testing.due ? 1 : 0) + (clinicVisit.due ? 1 : 0) + (vaccination.due ? 1 : 0);
-    const { updateAppBadge, getDeliveredNotifications } = await import("./storage/notificationService");
-    updateAppBadge(totalDue);
+    // Badge is derived in the effect below from totalDue minus acknowledged
+    // items, so the web/PWA badge agrees with the in-app tab dot.
+    setTotalDueCount(totalDue);
+    const { getDeliveredNotifications } = await import("./storage/notificationService");
     // ADDED — real bug found investigating "notification history screen
     // is blank": the live addNotificationReceivedListener effect below
     // structurally misses most real deliveries, since Android routinely
@@ -1848,6 +1850,7 @@ export default function App() {
   // actively dangerous before this is true, and would delete every
   // acknowledgement the user has ever made on the next app open.
   const [dueStateReady, setDueStateReady] = useState(false);
+  const [totalDueCount, setTotalDueCount] = useState(0);
   // Acknowledgements ARE persisted, so "don't remind me about this" means it
   // across restarts too.
 const [acknowledgedReminders, setAcknowledgedReminders] = useState([]);
@@ -2032,10 +2035,24 @@ const [acknowledgedReminders, setAcknowledgedReminders] = useState([]);
     [REMINDER_KIND.CLINIC_VISIT, clinicVisitDue?.due ? 1 : 0, clinicVisitSignature, "healthcare"],
     [REMINDER_KIND.VACCINATION, vaccinationDue?.due ? 1 : 0, vaccinationSignature, "healthcare"],
     ];
-    return kinds.filter(([kind, count, signature]) =>
+    const outstanding = kinds.filter(([kind, count, signature]) =>
       hasOutstandingAcknowledged({ dueCount: count, signature, kind, acknowledgements: acknowledgedReminders })
-    ).map(([kind, , , tabKey]) => tabKey);
+    );
+    return {
+      tabs: outstanding.map(([, , , tabKey]) => tabKey),
+      count: outstanding.reduce((sum, [, count]) => sum + count, 0),
+    };
   }, [dueMeds, refillDue, testingDue, clinicVisitDue, vaccinationDue, medsSignature, refillSignature, testingSignature, clinicVisitSignature, vaccinationSignature, acknowledgedReminders]);
+
+  // FIXED 27 Dec: the web/PWA app badge used to receive totalDue, so an
+  // in-app-only acknowledgement hid the banner and tab dot while the badge
+  // still counted the acknowledged item. Both now use the same subtraction.
+  useEffect(() => {
+    if (!dueStateReady) return;
+    import("./storage/notificationService").then(({ updateAppBadge }) =>
+      updateAppBadge(Math.max(0, totalDueCount - outstandingAcknowledged.count))
+    );
+  }, [dueStateReady, totalDueCount, outstandingAcknowledged.count]);
 
   // ADDED 28 Sep 2026 (Phase 3) — the one-time explanation of the passive
   // dot. Required by this project's own standing rule that icon-only UI must
@@ -2045,7 +2062,7 @@ const [acknowledgedReminders, setAcknowledgedReminders] = useState([]);
   // and can no longer find is worse than one they see each session.
   const unackExplainedRef = useRef(false);
   useEffect(() => {
-    if (!outstandingAcknowledged.length || unackExplainedRef.current) return;
+    if (!outstandingAcknowledged.tabs.length || unackExplainedRef.current) return;
     unackExplainedRef.current = true;
     showNotifToast("The dot on a tab means something is still outstanding that you've stopped being reminded about");
   }, [outstandingAcknowledged]);
@@ -3527,7 +3544,7 @@ const [acknowledgedReminders, setAcknowledgedReminders] = useState([]);
           // below - see the effect that announces it. That satisfies the rule's
           // intent (a dot must not be unexplained) without reintroducing the
           // violation.
-          const unacknowledgedHere = outstandingAcknowledged.filter((k) => k === tab.key).length;
+          const unacknowledgedHere = outstandingAcknowledged.tabs.filter((k) => k === tab.key).length;
           // FIXED 28 Sep 2026 (Phase 3) - the dot's explanation used to be
           // BAKED INTO the tab's accessible name, which broke the smoke
           // suite's `nav()` helper: it matches tabs by exact name, and it

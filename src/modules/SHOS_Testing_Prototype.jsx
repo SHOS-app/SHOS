@@ -1328,7 +1328,7 @@ function TestDetail({ testId, onBack, onEdit, onOpenRecord, onNavigateToRecord, 
               — the fix here just hadn't reached this screen too.
               Shares the same recency-aware logic as the list row now
               (see computeTestDotColor's own comment). */}
-          <span style={{ width: 10, height: 10, borderRadius: radius.full, background: computeTestDotColor(test, allTests || [test], T, resultNameById, revealEarly), display: "inline-block", opacity: isOlder ? 0.5 : 1 }} />
+          <span style={{ width: 8, height: 8, borderRadius: radius.full, background: computeTestDotColor(test, allTests || [test], T, resultNameById, revealEarly), display: "inline-block", opacity: isOlder ? 0.5 : 1 }} />
           <h1 style={{ ...TYPE.recordTitle, margin: 0, color: isOlder ? T.textSecondary : T.textPrimary }}>{test.title || tr("testing.untitledTest", "Untitled test")}</h1>
         </div>
         <div style={{ fontSize: 12, color: isOlder ? T.textDisabled : T.textSecondary, marginLeft: 20, fontFamily: FONT_FAMILY }}>{formatDate(test.date)}</div>

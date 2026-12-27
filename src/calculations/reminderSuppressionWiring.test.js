@@ -165,6 +165,10 @@ describe("the passive dot is explained, and is not a nested interactive", () => 
     // Acknowledged is the whole mechanism.
     expect(APP_CODE).toMatch(/hasOutstandingAcknowledged\(\{/);
   });
+
+  it("the web/PWA badge subtracts acknowledged due items like the tab dot", () => {
+    expect(APP_CODE).toMatch(/updateAppBadge\(Math\.max\(0, totalDueCount - outstandingAcknowledged\.count\)\)/);
+  });
 });
 
 describe("a spent acknowledgement is dropped, and only once the due state is known", () => {

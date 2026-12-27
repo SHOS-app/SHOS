@@ -104,3 +104,27 @@ Design recorded in `docs/DESIGN-MANUAL.md` §10.3 and guarded by
 - **Device pass prepared** (not yet run — `adb devices` empty): see
   `docs/DEVICE-PASS-27DEC.md` for the fresh APK, backup/restore round-trip,
   process-death, airplane-mode, TalkBack/widget and 27 Dec spot-check steps.
+
+## 27 Dec second pass — dots, badge, docs and forms
+
+- **Web/PWA badge aligned with the active dot.** `updateAppBadge` now receives
+  `totalDueCount - outstandingAcknowledged.count`, so an in-app-only
+  acknowledgement no longer leaves a badge count behind.
+- **Healthcare status dots standardised to 8px** across Testing, Vaccinations,
+  Symptom Log, Timeline and Clinic Visits. Clinic visits now renders the
+  documented 4-state dot (red positive linked test, amber follow-up due/soon,
+  accent future appointment, muted completed) via `reviewStatusFor`;
+  Vaccinations now fades older doses with an "Older dose" pill using the same
+  90-day / two-most-recent rule as Testing, without changing dot meaning.
+- **Audit-doc reconciliation:** `audit-tracker.json` (19 Nov → 27 Dec;
+  "Encounters search pending" corrected) and `docs/audits.md` (t184 `minHeight:44`
+  note reconciled against the pool list). `onboarding_verified: 0` stays honest.
+- **Form structure audited, not duplicated:** both Encounters and Contacts edit
+  sheets already use three contextual `FormTabs` groups with progressive
+  disclosure and draft autosave, which satisfies the requested
+  Calgary-Cambridge-style grouping without field reorder. Pinned by
+  `formFlowGuard.test.js`.
+- **Still deferred:** the four Healthcare lists' grouped chip cloud, summary
+  footer and 10px icon byline (`DESIGN-MANUAL.md` 10.3) — visual redesign needs
+  browser/device eyes; WCAG 1.4.12 text-spacing override check; human TalkBack
+  conformance pass.

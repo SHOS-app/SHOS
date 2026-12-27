@@ -8,7 +8,7 @@ time it was written; use `docs/HISTORY.md` and current code for status.
 ## Touch targets
 - Scope: all modules + App.jsx + settings.
 - Finding: interactive icons <20px across 12 modules, App.jsx, settings.
-- Action: enlarged to 20px + padding. Shipped ff37902, 963ecae, fc75a12, 2f7eb4e. Settings still has ~100 cursor:pointer sites without minHeight:44 (t184).
+- Action: enlarged to 20px + padding. Shipped ff37902, 963ecae, fc75a12, 2f7eb4e. The ~100 Settings `cursor:pointer` sites without `minHeight:44` were tracked as t184 and marked done in the pool list (reconciled 27 Dec); 27 Dec also raised five tap-to-reveal info affordances to >=24px hit targets (`iconTargetSizeGuard.test.js`).
 
 ## Icon-only UI
 - Scope: all src.
@@ -42,7 +42,7 @@ time it was written; use `docs/HISTORY.md` and current code for status.
 ## Touch targets (settings)
 - Scope: settings screens.
 - Finding: ~100 cursor:pointer sites without minHeight:44.
-- Action: extracted to pool (t186).
+- Action: t186 marked done in pool list (reconciled 27 Dec); see the touch-target note above.
 ## Dark-mode accent resolution
 - Scope: modules.
 - Finding: Home active-session border uses ACCENTS.encounters in dark mode without resolveDarkAccent.

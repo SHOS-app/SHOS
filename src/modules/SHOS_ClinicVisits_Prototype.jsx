@@ -58,7 +58,7 @@ import { suggestedQuantity, round2 } from "../calculations/takeHomeQuantity";
 // ADDED 1 Oct 2026 - the "why did you come today?" guidance. `reasonForVisit`
 // already existed but was inert: selecting it changed nothing else on the form.
 // See clinicVisitShape.js for why an UNRECOGNISED reason must hide nothing.
-import { fieldGroupsForReasons, shouldGuideForm, clearPlan, applyFieldClear } from "../calculations/clinicVisitShape";
+import { fieldGroupsForReasons, shouldGuideForm, clearPlan, applyFieldClear, reviewStatusFor } from "../calculations/clinicVisitShape";
 import { useEscapeToClose } from "../components/useEscapeToClose";
 import { isRecentRecord } from "../calculations/recordRecency";
 
@@ -1591,7 +1591,7 @@ function VisitDetail({ visitId, onBack, onEdit, onOpenTest, T, triggerDelete, re
 
       <div style={{ padding: "0 16px 100px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
-          <span style={{ width: 10, height: 10, borderRadius: radius.full, background: T.healthcare, display: "inline-block" }} />
+          <span style={{ width: 8, height: 8, borderRadius: radius.full, background: T.healthcare, display: "inline-block" }} />
           <h1 style={{ ...TYPE.recordTitle, margin: 0, color: T.textPrimary }}>{visit.title || "Untitled visit"}</h1>
         </div>
         <div style={{ fontSize: 12, color: T.textSecondary, marginLeft: 20, fontFamily: FONT_FAMILY }}>{formatDateTime(visit.date)}</div>
@@ -2002,7 +2002,19 @@ function VisitRow({ v, allVisits, positiveLinkedTest, T, selectMode, selectedIds
       )}
       <div style={{ flex: 1, minWidth: 0 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        {positiveLinkedTest && <span style={{ width: 8, height: 8, borderRadius: radius.full, background: T.actionRed, display: "inline-block", flexShrink: 0 }} />}
+        {/* SETTLED 27 Dec (DESIGN-MANUAL.md 10.3): the healthcare status dot
+            means "does this need action". Red for a positive linked result,
+            amber for a follow-up review due/soon, accent for a booked future
+            visit, muted for a completed one — one 8px dot on every row. */}
+        {(() => {
+          const review = reviewStatusFor(v);
+          const followUpDue = review && (review.state === "overdue" || review.state === "due-soon");
+          const dotColor = positiveLinkedTest ? T.actionRed
+            : followUpDue ? ACTION.amber
+            : v.isFutureAppointment ? T.healthcare
+            : T.textDisabled;
+          return <span style={{ width: 8, height: 8, borderRadius: radius.full, background: dotColor, display: "inline-block", flexShrink: 0 }} />;
+        })()}
         <span style={{ fontSize: 15, fontWeight: 600, color: rowT.textPrimary }}>{v.title || tr("clinicVisits.untitledVisit", "Untitled visit")}</span>{v.isDemo && <span style={{ fontSize: 9, fontWeight: 700, color: "#FFFFFF", background: T.textDisabled, borderRadius: 4, padding: "1px 4px", marginLeft: 6, verticalAlign: "middle" }}>{tr("common.demo", "DEMO")}</span>}
         {positiveLinkedTest && <span style={{ fontSize: 10, fontWeight: 700, color: T.actionRed, border: `1px solid ${T.actionRed}`, background: `${T.actionRed}15`, borderRadius: 999, padding: "2px 7px", whiteSpace: "nowrap" }}>{tr("clinicVisits.positiveResult", "Positive result")}</span>}
         {v.isFutureAppointment && <Calendar size={13} color={T.healthcare} />}
