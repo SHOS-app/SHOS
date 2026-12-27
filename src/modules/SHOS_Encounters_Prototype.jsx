@@ -1752,7 +1752,7 @@ function ActivityLanding({ T, onOpenEncounter, onAdd, encounters, refresh, delet
 }
 
 // ── 3b. Activity Details ──
-function ActivityDetails({ T, encounterId, onBack, onEdit, onNavigateToRecord, triggerDelete, refresh }) {
+function ActivityDetails({ T, encounterId, onBack, onEdit, onNavigateToRecord, onOpenLocations, triggerDelete, refresh }) {
   const { t: tr } = useTranslation();
   const [encounter, setEncounter] = useLoadedState(() => EncounterRepository.getById(encounterId), [encounterId], null);
   const contacts = useLoadedMemo(loadContacts, [], []);
@@ -2024,7 +2024,23 @@ function ActivityDetails({ T, encounterId, onBack, onEdit, onNavigateToRecord, t
 
         {(locationName || encounter.temporaryLocation) && (
           <SectionCard title={tr("encounters.location", "Location")} T={T}>
-            <ReadRow label={tr("encounters.location", "Location")} value={locationName} T={T} />
+            {/* ADDED 27 Dec: reciprocal of LocationsScreen's linked-encounter
+                chips. Tapping the saved location opens the Locations directory
+                with its filter/editor, rather than leaving it as plain text. */}
+            {encounter.locationId && locationName ? (
+              <div onClick={onOpenLocations ? () => onOpenLocations() : undefined}
+                role={onOpenLocations ? "button" : undefined} tabIndex={onOpenLocations ? 0 : undefined}
+                onKeyDown={onOpenLocations ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpenLocations(); } } : undefined}
+                aria-label={`Open linked location: ${anonymise ? ANONYMISED : locationName}`}
+                style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 10px", border: `1px solid ${T.border}`, borderRadius: radius.sm, background: T.surfaceVariant, minHeight: 44, cursor: onOpenLocations ? "pointer" : "default" }}>
+                <span style={{ fontSize: TYPE.control.fontSize, color: T.textPrimary }}>
+                  {tr("encounters.location", "Location")}: {anonymise ? ANONYMISED : locationName}
+                </span>
+                {onOpenLocations && <span aria-hidden="true" style={{ fontSize: 14, color: T.textSecondary }}>›</span>}
+              </div>
+            ) : (
+              <ReadRow label={tr("encounters.location", "Location")} value={locationName} T={T} />
+            )}
             <ReadRow
               label={tr("encounters.tempLocation", "Temporary location")}
               value={encounter.temporaryLocation ? (anonymise ? ANONYMISED : encounter.temporaryLocation) : ""}
@@ -2753,7 +2769,7 @@ function EditUndoToast({ toast, onUndo, onRedo, T }) {
 // ADDED 9 Oct 2026 (t052) - onOpenGlossary, threaded to the JargonNote bubbles
 // on the edit form. App.jsx already passes it to every ActiveModule (line 2875),
 // so this signature change is all that was needed; no new call site.
-export default function EncountersModule({ openAddOnMount = false, onConsumedQuickAdd, prefillData, onConsumedPrefill, openRecordId, onConsumedRecordOpen, onNavigateToRecord, registerModuleBackHandler, onQuickExit, onOpenGlossary } = {}) {
+export default function EncountersModule({ openAddOnMount = false, onConsumedQuickAdd, prefillData, onConsumedPrefill, openRecordId, onConsumedRecordOpen, onNavigateToRecord, registerModuleBackHandler, onQuickExit, onOpenGlossary, onOpenLocations } = {}) {
   const [darkMode] = useDarkModePreference();
   const T = darkMode ? buildDark() : buildLight();
   const [screen, setScreen] = useState({ name: "landing" });
@@ -2870,7 +2886,7 @@ export default function EncountersModule({ openAddOnMount = false, onConsumedQui
       <ActivityDetails T={T} encounterId={screen.id}
         onBack={() => setScreen({ name: "landing" })}
         onEdit={(id) => setScreen({ name: "edit", id })}
-        onNavigateToRecord={onNavigateToRecord} triggerDelete={triggerDelete} refresh={refresh} />
+        onNavigateToRecord={onNavigateToRecord} onOpenLocations={onOpenLocations} triggerDelete={triggerDelete} refresh={refresh} />
     );
   } else if (screen.name === "edit") {
     screenContent = (

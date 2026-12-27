@@ -2,6 +2,7 @@
 // (24 Sep 2026 settings split). Behavior unchanged; only the file moved.
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import { useTranslation } from "../../i18n/index.js";
+import { useAnonymiseMode, ANONYMISED } from "../../calculations/anonymiseDisplay";
 import { useEscapeToClose } from "../../components/useEscapeToClose";
 import { FONT_FAMILY, NEUTRAL_DARK as DARK } from "../../calculations/designTokens";
 import { CaretLeftIcon as ChevronLeft } from "@phosphor-icons/react";
@@ -68,6 +69,9 @@ function StatRow({ label, value, explanation, sourceUrl }) {
 export function StatsScreen({ onClose }) {
   const { t } = useTranslation();
   const [darkMode] = useDarkModePreference();
+  // FIXED 27 Dec: this screen resolves location and contact names for its
+  // top-5 breakdown; mask them under Anonymise mode like the main modules.
+  const anonymise = useAnonymiseMode();
   const dialogRef = useRef(null);
   useEffect(() => { dialogRef.current?.focus(); }, []);
   // ADDED — real audit finding (desktop full-width sweep): grid the
@@ -231,7 +235,8 @@ export function StatsScreen({ onClose }) {
                 const maxN = sorted.length > 0 ? sorted[0][1] : 1;
                 return sorted.map(([id, n]) => {
                   let name = id;
-                  if (groupBy === "location" || groupBy === "none") {
+                  if (anonymise) name = ANONYMISED;
+                  else if (groupBy === "location" || groupBy === "none") {
                     const loc = locations.find(l => l.id === id);
                     if (loc) name = loc.name;
                   } else if (groupBy === "partner") {

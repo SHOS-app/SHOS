@@ -67,6 +67,9 @@ export function HivStatusNote({ T, label = "HIV status", onOpen }) {
           cursor: "pointer",
           color: showSentence ? T.textSecondary : T.textDisabled,
           lineHeight: 1.2,
+          // WCAG 2.5.8: 12px icon + 6px padding = 24px minimum hit target.
+          padding: 6,
+          margin: "-6px 0 0 -6px",
         }}
       >
         <InfoIcon size={12} color={showSentence ? T.textSecondary : T.textDisabled} />

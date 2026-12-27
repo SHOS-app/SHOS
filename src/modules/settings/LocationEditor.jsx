@@ -5,6 +5,7 @@
 import React, { useState } from "react";
 import { BANNER_TEXT, FONT_FAMILY, RADIUS, TYPE } from "../../calculations/designTokens";
 import { useTranslation } from "../../i18n/index.js";
+import { useAnonymiseMode, ANONYMISED } from "../../calculations/anonymiseDisplay";
 import { useLoadedMemo, useLoadedState } from "../../calculations/loadedRepositoryState";
 import { LocationsRepository, DEFAULT_LOCATION, LOCATION_TYPE_OPTIONS } from "../../repositories/locationsRepository";
 import { CustomOptionListsRepository } from "../../repositories/customOptionListsRepository";
@@ -12,6 +13,7 @@ import { ContactRepository } from "../../repositories/contactRepository";
 
 export default function LocationEditor({ location = null, onSave, onCancel, T }) {
   const { t } = useTranslation();
+  const anonymise = useAnonymiseMode();
   const [form, setForm] = useState(() => ({ ...DEFAULT_LOCATION, ...(location || {}) }));
   const [typeOptions, setTypeOptions] = useLoadedState(
     () => CustomOptionListsRepository.getRanked("locationType"), [], []
@@ -97,7 +99,7 @@ export default function LocationEditor({ location = null, onSave, onCancel, T })
       <select value={form.relatedContactId || ""} onChange={(e) => set("relatedContactId", e.target.value)}
         aria-label={t("locations.linkedContact", "Linked to")} style={inputStyle}>
         <option value="">{t("locations.noContact", "None")}</option>
-        {contacts.map((c) => <option key={c.id} value={c.id}>{c.nickname || c.name}</option>)}
+        {contacts.map((c) => <option key={c.id} value={c.id}>{anonymise ? ANONYMISED : (c.nickname || c.name)}</option>)}
       </select>
       <textarea value={form.notes || ""} onChange={(e) => set("notes", e.target.value)}
         placeholder={t("locations.notesPlaceholder", "Notes (optional)")}

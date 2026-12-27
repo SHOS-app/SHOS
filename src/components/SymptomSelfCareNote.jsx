@@ -50,8 +50,9 @@ export function SymptomSelfCareNote({ T, symptom, compact = false }) {
           color: open ? T.textSecondary : T.textDisabled,
           fontSize: 11,
           lineHeight: 1.2,
-          padding: 4,
-          margin: "-4px 0 0 -4px",
+          // WCAG 2.5.8: 12px icon + 6px padding = 24px minimum hit target.
+          padding: 6,
+          margin: "-6px 0 0 -6px",
         }}
       >
         <InfoIcon size={12} color={open ? T.textSecondary : T.textDisabled} />

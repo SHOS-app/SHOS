@@ -77,3 +77,30 @@ available as the registry-level editor and is reachable from the header. All
 edit/add/archive controls and identifying text are hidden under Anonymise mode.
 Design recorded in `docs/DESIGN-MANUAL.md` §10.3 and guarded by
 `src/components/locationsEditorGuard.test.js`.
+
+## 27 Dec audit/build decisions (owner-approved)
+
+- **Single Locations editor unified.** Retired `ManageListsScreen`'s on-blur
+  `LocationExtraFields` editor; its Locations row now delegates to
+  `LocationsScreen` / `LocationEditor`. Custom location types, type filtering
+  and explicit Save/Cancel live in one place.
+- **Anonymise coverage extended to settings sub-screens.** `ManageListsScreen`,
+  `LocationEditor` and `StatsScreen` now consult `useAnonymiseMode()` and mask
+  real names/addresses; `anonymiseCoverageGuard.test.js` pins the expanded set.
+- **Reciprocal encounter → location backlink.** Encounter detail's saved
+  location is now a tappable chip opening the Locations directory; attendee
+  chips already opened contact cards.
+- **Inline provenance audited, not rebuilt.** Home's `StatusRing` info bubbles,
+  `JargonNote` bubbles (BASHH 2023/2025, qualifying activity, 2-1-1, role axes),
+  `StatsScreen`'s `StatRow` explanations, and the encounter PrEP/DoxyPEP context
+  notes already explain every derived figure at the point of use. No duplicate
+  affordance added.
+- **Small a11y gaps closed.** WCAG 2.5.8: five tap-to-reveal info affordances
+  raised to ≥24px hit targets (Home ring buttons, `JargonNote`,
+  `HivStatusNote`, `SymptomSelfCareNote`) with matching negative margins so
+  visual layout is unchanged. WCAG 3.2.6: fixed relative order of
+  Settings' Guide/Glossary rows pinned by a guard. Text spacing (1.4.12)
+  still needs a browser/user-stylesheet check; no speculative CSS change made.
+- **Device pass prepared** (not yet run — `adb devices` empty): see
+  `docs/DEVICE-PASS-27DEC.md` for the fresh APK, backup/restore round-trip,
+  process-death, airplane-mode, TalkBack/widget and 27 Dec spot-check steps.

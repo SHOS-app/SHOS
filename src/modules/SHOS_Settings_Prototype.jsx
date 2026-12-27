@@ -558,7 +558,6 @@ function SettingsScreen({ onClose, isScreen, onExport, onImportClick, status, on
   // CHANGED 1 Sep 2026 — Registries and Option lists merged into one
   // "Manage lists" entry (see ManageListsScreen's own comment).
   const [showManageLists, setShowManageLists] = useState(false);
-  const [manageListsInitialRegistry, setManageListsInitialRegistry] = useState(null);
   // ADDED 1 Sep 2026 — Automatic backups moved out of Preferences into
   // its own row here in the Data section (see AutomaticBackupsScreen's
   // own comment on why).
@@ -948,7 +947,7 @@ function SettingsScreen({ onClose, isScreen, onExport, onImportClick, status, on
             user's point of view ("edit the picker choices used across
             the app") — combined into one, with a tab switcher inside
             (see ManageListsScreen's own comment). */}
-        <SettingsRow icon={ListTree} label="Manage lists" onClick={() => { setManageListsInitialRegistry(null); setShowManageLists(true); }} />
+        <SettingsRow icon={ListTree} label="Manage lists" onClick={() => setShowManageLists(true)} />
         {/* ADDED 1 Sep 2026 — real ask: a Resources section. */}
         <SettingsRow icon={MapPin} label="Locations" onClick={() => setShowLocations(true)} />
         <SettingsRow icon={LifeBuoy} label="Resources" onClick={() => setShowResources(true)} />
@@ -1040,12 +1039,15 @@ function SettingsScreen({ onClose, isScreen, onExport, onImportClick, status, on
       )}
       {showLocations && (
         <LocationsScreen onClose={() => setShowLocations(false)} onNavigateToRecord={onNavigateToRecord}
-          onOpenManageLists={() => { setManageListsInitialRegistry("locations"); setShowManageLists(true); }} />
+          onOpenManageLists={() => setShowManageLists(true)} />
       )}
-      {/* Rendered AFTER LocationsScreen so Edit locations stacks above it and
-          Back/Close returns to the directory, not the Settings root. */}
+      {/* Rendered AFTER LocationsScreen so Manage lists stacks above it and
+          Back/Close returns to the directory, not the Settings root.
+          SETTLED 26 Dec: its Locations row delegates to LocationsScreen's
+          single explicit-Save editor; there is no second on-blur editor. */}
       {showManageLists && (
-        <ManageListsScreen onClose={() => setShowManageLists(false)} initialRegistry={manageListsInitialRegistry} />
+        <ManageListsScreen onClose={() => setShowManageLists(false)}
+          onOpenLocations={() => { setShowManageLists(false); setShowLocations(true); }} />
       )}
       {showGlossary && (
         <GlossaryScreen onClose={() => setShowGlossary(false)} onOpenClinicalEvidence={() => setShowClinicalEvidence(true)} />

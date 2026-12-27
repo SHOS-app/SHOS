@@ -8,8 +8,8 @@ import { useDarkModePreference } from "../../calculations/darkModePreference";
 import { useTranslation } from "../../i18n/index.js";
 import { useEscapeToClose } from "../../components/useEscapeToClose";
 import { useLoadedMemo, useLoadedState } from "../../calculations/loadedRepositoryState";
-import { ContactRepository } from "../../repositories/contactRepository";
 import { LocationsRepository } from "../../repositories/locationsRepository";
+import { useAnonymiseMode, ANONYMISED } from "../../calculations/anonymiseDisplay";
 import { KinkRegistry } from "../../registries/kinkRegistry";
 import { ChemsRegistry } from "../../registries/chemsRegistry";
 import { ProtectionRegistry } from "../../registries/protectionRegistry";
@@ -20,52 +20,10 @@ import RegistryManagementScreen from "../SHOS_RegistryManagement_Prototype";
 import { OptionListDetail, ICON_COMPONENTS as OPTION_LIST_ICON_COMPONENTS } from "../SHOS_OptionListEditor_Prototype";
 import { CustomOptionListsRepository, OPTION_LIST_LABELS, OPTION_LIST_ICONS } from "../../repositories/customOptionListsRepository";
 
-function LocationExtraFields({ entry, refresh, T, color }) {
-  // 19 Nov — location types are now user-editable (e.g. "His caravan").
-  // Seeded from the old fixed list; new values save straight to the record.
-  const [typeOptions, setTypeOptions] = useLoadedState(() => CustomOptionListsRepository.getRanked("locationType"), [], []);
-  const addType = async (value) => { await CustomOptionListsRepository.add("locationType", value); setTypeOptions(await CustomOptionListsRepository.getRanked("locationType")); };
-  const [newType, setNewType] = useState("");
-  const [address, setAddress] = useState(entry.address || "");
-  // ADDED 21 Oct 2026 - the postcode, as its own field rather than part of
-  // the address string. The clinic visit's widget shows the place's name and
-  // its postcode together, and its Maps link searches for the full address,
-  // so the postcode has to be readable on its own.
-  const [postcode, setPostcode] = useState(entry.postcode || "");
-  const [notes, setNotes] = useState(entry.notes || "");
-  const contacts = useLoadedMemo(() => ContactRepository.getAll().then((all) => all.filter((c) => !c.isArchived)), [], []);
-  const setType = async (type) => { await LocationsRepository.update(entry.id, { type: entry.type === type ? "" : type }); refresh(); };
-  const commitAddress = async () => { await LocationsRepository.update(entry.id, { address: address.trim() }); refresh(); };
-  const commitPostcode = async () => { await LocationsRepository.update(entry.id, { postcode: postcode.trim() }); refresh(); };
-  const commitNotes = async () => { await LocationsRepository.update(entry.id, { notes: notes.trim() }); refresh(); };
-  const setRelatedContact = async (id) => { await LocationsRepository.update(entry.id, { relatedContactId: id }); refresh(); };
-  const inputStyle = { width: "100%", padding: "6px 8px", borderRadius: 8, border: `1px solid ${T.border}`, background: T.surfaceVariant, color: T.textPrimary, fontSize: TYPE.control.fontSize, fontFamily: FONT_FAMILY, boxSizing: "border-box", marginBottom: 8 };
-  return (
-    <div style={{ paddingTop: 4 }}>
-      <div style={{ fontSize: 11, color: T.textSecondary, marginBottom: 4 }}>Type</div>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginBottom: 8 }}>
-        {[...new Set([...typeOptions, ...(entry.type ? [entry.type] : [])])].map((t) => (
-          <div role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} key={t} onClick={() => setType(t)}
-            style={{ padding: "4px 9px", borderRadius: 999, fontSize: 11, fontWeight: 600, cursor: "pointer", border: `1px solid ${color}`, color: entry.type === t ? "#FFFFFF" : color, background: entry.type === t ? color : "transparent" }}>
-            {t}
-          </div>
-        ))}
-      </div>
-      <input value={newType} onChange={(e) => setNewType(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && newType.trim()) { e.preventDefault(); const v = newType.trim(); addType(v); setType(v); setNewType(""); } }} placeholder="Add a type (e.g. His caravan)" aria-label="Add a location type" style={{ ...inputStyle, marginBottom: 10 }} />
-      <div style={{ fontSize: 11, color: T.textSecondary, marginBottom: 4 }}>Address</div>
-      <input value={address} onChange={(e) => setAddress(e.target.value)} onBlur={commitAddress} placeholder="e.g. 56 Dean Street" style={inputStyle} />
-      <div style={{ fontSize: 11, color: T.textSecondary, marginBottom: 4 }}>Postcode</div>
-      <input value={postcode} onChange={(e) => setPostcode(e.target.value)} onBlur={commitPostcode} placeholder="e.g. HU1 1AA" style={inputStyle} />
-      <div style={{ fontSize: 11, color: T.textSecondary, marginBottom: 4 }}>Related contact</div>
-      <select value={entry.relatedContactId || ""} onChange={(e) => setRelatedContact(e.target.value)} style={inputStyle}>
-        <option value="">None</option>
-        {contacts.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-      </select>
-      <div style={{ fontSize: 11, color: T.textSecondary, marginBottom: 4 }}>Notes</div>
-      <textarea value={notes} onChange={(e) => setNotes(e.target.value)} onBlur={commitNotes} rows={2} placeholder="Optional" aria-label="Location notes" style={{ ...inputStyle, marginBottom: 0, resize: "vertical" }} />
-    </div>
-  );
-}
+// SETTLED 26 Dec: Locations is edited in exactly one place — LocationsScreen
+// with LocationEditor (explicit Save/Cancel). The old on-blur LocationExtraFields
+// editor was retired so a mistyped address can never silently persist and there
+// is only one definition of the edit form. The row below delegates to it.
 
 // Usage counts are resolved inside RegistryManagementScreen from each
 // registry's own storageKey, so this list only has to name the registry.
@@ -76,7 +34,7 @@ const REGISTRIES = [
   { key: "symptoms", label: "Symptoms Registry", registry: SymptomsRegistry, color: ACCENTS.healthcare, icon: Stethoscope },
   { key: "organism", label: "Organism Registry", registry: OrganismRegistry, color: ACCENTS.healthcare, icon: Microscope },
   { key: "results", label: "Results Registry", registry: ResultsRegistry, color: ACCENTS.healthcare, icon: ClipboardCheck },
-  { key: "locations", label: "Locations", registry: LocationsRepository, color: "#E24E9C", icon: MapPin, renderExtra: LocationExtraFields },
+  { key: "locations", label: "Locations", registry: LocationsRepository, color: "#E24E9C", icon: MapPin },
 ];
 
 // CHANGED 1 Sep 2026 — real ask: "check settings not unnecessarily over
@@ -90,16 +48,12 @@ const REGISTRIES = [
 // row-list body is unchanged, RegistryManagementScreen/OptionListDetail
 // still do all the real add/rename/archive work exactly as before —
 // this only touches how the two lists are ENTERED, not how they work.
-export function ManageListsScreen({ onClose, initialRegistry = null }) {
+export function ManageListsScreen({ onClose, onOpenLocations }) {
   const { t } = useTranslation();
   const [darkMode] = useDarkModePreference();
+  const anonymise = useAnonymiseMode();
   const [tab, setTab] = useState("registries");
-  // ADDED 26 Dec 2026 — LocationsScreen's "Edit locations" shortcut opens
-  // straight into the Locations registry instead of making the owner hunt
-  // through the list of registries.
-  const [openRegistry, setOpenRegistry] = useState(
-    () => (initialRegistry ? REGISTRIES.find((r) => r.key === initialRegistry) || null : null)
-  );
+  const [openRegistry, setOpenRegistry] = useState(null);
   const [openOptionList, setOpenOptionList] = useState(null);
   const optionListNames = CustomOptionListsRepository.getAllListNames();
   // CHANGED — Phase 2 encryption groundwork: CustomOptionListsRepository
@@ -137,13 +91,16 @@ export function ManageListsScreen({ onClose, initialRegistry = null }) {
           </div>
           <div style={{ background: darkMode ? DARK.surface : NEUTRAL.surface, border: "1px solid " + (darkMode ? DARK.border : NEUTRAL.border), borderRadius: RADIUS.md, margin: "16px 16px 20px", overflow: "hidden" }}>
             {REGISTRIES.map((r) => (
-              <div role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} key={r.key} onClick={() => setOpenRegistry(r)}
-                style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 16px", borderBottom: "1px solid " + (darkMode ? DARK.border : NEUTRAL.border), cursor: "pointer" }}>
+              <div role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} key={r.key}
+                onClick={() => (r.key === "locations" && onOpenLocations ? onOpenLocations() : setOpenRegistry(r))}
+                style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 16px", borderBottom: "1px solid " + (darkMode ? DARK.border : NEUTRAL.border), cursor: "pointer", minHeight: 44 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                   <div style={{ width: 28, height: 28, borderRadius: 999, background: `${r.color}1A`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                     <r.icon size={14} color={r.color} />
                   </div>
-                  <span style={{ fontSize: 14, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary, fontWeight: 500 }}>{r.label}</span>
+                  <span style={{ fontSize: 14, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary, fontWeight: 500 }}>
+                    {r.key === "locations" && anonymise ? ANONYMISED : r.label}
+                  </span>
                 </div>
                 <ChevronRight size={16} color={darkMode ? DARK.textDisabled : NEUTRAL.textDisabled} />
               </div>

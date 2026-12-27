@@ -79,10 +79,10 @@ export function JargonNote({ theme, noteKey, label, onOpen }) {
           cursor: "pointer",
           color: open ? theme.textSecondary : theme.textDisabled,
           lineHeight: 1.2,
-          // A 20px hit target. The icon is 12px, which on its own is below the
-          // threshold a fingertip can reliably land on.
-          padding: 4,
-          margin: "-4px 0 0 -4px",
+          // WCAG 2.5.8 minimum 24px hit target: 12px icon + 6px padding each
+          // side, with a negative margin so the visual layout does not shift.
+          padding: 6,
+          margin: "-6px 0 0 -6px",
         }}
       >
         <InfoIcon size={12} color={open ? theme.textSecondary : theme.textDisabled} />

@@ -56,12 +56,12 @@ describe("Home shortcut to Locations", () => {
     expect(locations).toContain('t("locations.linkedRecords"');
   });
 
-  it("offers a direct edit route into the Locations registry that returns to Locations", () => {
-    expect(settings).toContain('setManageListsInitialRegistry("locations")');
-    expect(tagSlice(settings, "ManageListsScreen")).toContain("initialRegistry={manageListsInitialRegistry}");
-    expect(manageLists).toContain("initialRegistry ? REGISTRIES.find");
+  it("uses one Locations editor and delegates Manage Lists' Locations row to it", () => {
+    expect(tagSlice(settings, "ManageListsScreen")).toContain("onOpenLocations={() => { setShowManageLists(false); setShowLocations(true); }}");
+    expect(manageLists).toContain('r.key === "locations" && onOpenLocations ? onOpenLocations()');
+    expect(manageLists).not.toMatch(/function LocationExtraFields/);
+    expect(manageLists).not.toContain("onBlur={commitAddress}");
     expect(locations).toContain("onOpenManageLists");
-    expect(tagSlice(settings, "LocationsScreen")).toContain("onOpenManageLists={() => { setManageListsInitialRegistry");
     // ManageLists must render after Locations to stack above it on Back/Close.
     expect(settings.indexOf("<LocationsScreen")).toBeLessThan(settings.indexOf("<ManageListsScreen"));
   });

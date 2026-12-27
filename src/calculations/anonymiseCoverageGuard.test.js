@@ -37,9 +37,11 @@ describe("every module that shows a contact name honours Anonymise mode", () => 
     "SHOS_GlobalSearch_Prototype.jsx",
     "SHOS_Timeline_Prototype.jsx",
     "SHOS_PartnerNotification_Prototype.jsx",
-    // 26 Dec: Locations directory shows real addresses, contact names and
-    // linked encounter/visit titles, so it must honour the flag too.
+    // 26-27 Dec: settings sub-screens that resolve real names/addresses.
     "settings/LocationsScreen.jsx",
+    "settings/LocationEditor.jsx",
+    "settings/ManageListsScreen.jsx",
+    "settings/StatsScreen.jsx",
   ];
 
   it("the list is real, and every file in it exists", () => {

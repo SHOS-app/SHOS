@@ -8,6 +8,9 @@ const SCREEN = read("src/modules/settings/LocationsScreen.jsx");
 const SETTINGS = read("src/modules/SHOS_Settings_Prototype.jsx");
 const OPTIONS = read("src/repositories/customOptionListsRepository.js");
 const MANAGE = read("src/modules/settings/ManageListsScreen.jsx");
+// 27 Dec: custom type editing moved from ManageListsScreen into the one
+// LocationEditor so there is a single explicit-Save editor.
+const EDITOR = read("src/modules/settings/LocationEditor.jsx");
 const HELPER = read("src/calculations/locationDirectory.js");
 
 describe("Locations directory", () => {
@@ -43,22 +46,23 @@ describe("Locations directory", () => {
 });
 
 describe("custom location types", () => {
-  it("has an editable locationType list with the caravan-style use case", () => {
+  it("has an editable locationType list in the one LocationEditor", () => {
     expect(OPTIONS).toMatch(/locationType: \[/);
-    expect(MANAGE).toMatch(/getRanked\("locationType"\)/);
-    expect(MANAGE).toMatch(/Add a type \(e\.g\. His caravan\)/);
-    expect(MANAGE).toMatch(/CustomOptionListsRepository\.add\("locationType"/);
+    expect(EDITOR).toMatch(/getRanked\("locationType"\)/);
+    expect(EDITOR).toMatch(/t\("locations\.newType"/);
+    expect(EDITOR).toMatch(/CustomOptionListsRepository\.add\("locationType"/);
+    expect(MANAGE).toMatch(/r\.key === "locations" && onOpenLocations/);
   });
 
   it("keeps legacy emoji-tagged values visible even when not in the new list", () => {
-    expect(MANAGE).toMatch(/\.\.\(entry\.type \? \[entry\.type\] : \[\]\)/);
+    expect(EDITOR).toMatch(/\.\.\(form\.type \? \[form\.type\] : \[\]\)/);
   });
 
   it("loads typeOptions with the tuple hook (a setter is needed on add)", () => {
     // Regression: useLoadedMemo returns ONLY a value, so destructuring
     // [typeOptions, setTypeOptions] left both undefined -> "typeOptions is not
     // iterable" and a broken add. The setter needs useLoadedState.
-    expect(MANAGE).toMatch(/const \[typeOptions, setTypeOptions\] = useLoadedState\(/);
-    expect(MANAGE).not.toMatch(/const \[typeOptions, setTypeOptions\] = useLoadedMemo\(/);
+    expect(EDITOR).toMatch(/const \[typeOptions, setTypeOptions\] = useLoadedState\(/);
+    expect(EDITOR).not.toMatch(/const \[typeOptions, setTypeOptions\] = useLoadedMemo\(/);
   });
 });
