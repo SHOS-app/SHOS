@@ -775,7 +775,8 @@ for in-app clutter, and a read-only deep review of Developer diagnostics.
   date-range labelled "Encounter date range · Activity only"; "Group by
   location" falls back to saved place strings when no registry id exists;
   raw-key session-only Customize checkboxes removed.
-  `statsScreenCleanupGuard.test.js` (3) pins all three.
+  `statsScreenCleanupGuard.test.js` (3) pins all three; `settingsEscapeToCloseGuard`
+  was updated for the two remaining nested Stats overlays.
 - **Dead lines removed:** `includeArchivedInContactCount` (0 readers/writers),
   owner-retired `followUpNeeded` (0 readers), and the contradictory
   `autoExportEnabled` "off by default" comment (now explains the folder gate).
