@@ -3144,7 +3144,7 @@ const [acknowledgedReminders, setAcknowledgedReminders] = useState([]);
         <div role="dialog" aria-label="Saved data check" style={{ position: "fixed", inset: 0, padding: "24px 16px", background: `${DARK.bg}D9`, zIndex: 250, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONT_FAMILY }}>
           <div style={{ width: "100%", maxWidth: 420, maxHeight: "80vh", overflowY: "auto", background: NEUTRAL.surface, color: NEUTRAL.textPrimary, borderRadius: RADIUS.md, padding: 18 }}>
             <div style={{ fontSize: 18, fontWeight: 700, marginBottom: 8 }}>Saved data check</div>
-            <div style={{ fontSize: 13, lineHeight: 1.5 }}>
+            <div style={{ fontSize: TYPE.control.fontSize, lineHeight: 1.5 }}>
               {storageCheck.unreadableKeys.length > 0
                 ? "Some stored records could not be read. Nothing has been overwritten; reload the app and check Settings → Developer tools → Error log before deleting or restoring anything."
                 : "Your existing records are still in storage. Reload the app to show them; the failed change was NOT added, so log that dose again once you have confirmed it is missing."}
@@ -3166,8 +3166,8 @@ const [acknowledgedReminders, setAcknowledgedReminders] = useState([]);
               </div>
             )}
             <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
-              <button onClick={() => window.location.reload()} style={{ flex: 1, minHeight: 40, borderRadius: RADIUS.sm, border: "none", background: ACCENTS.home, color: DARK.text, fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: FONT_FAMILY }}>Reload app</button>
-              <button onClick={() => setStorageCheck(null)} style={{ flex: 1, minHeight: 40, borderRadius: RADIUS.sm, border: `1px solid ${NEUTRAL.border}`, background: "transparent", color: NEUTRAL.textPrimary, fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: FONT_FAMILY }}>Close</button>
+              <button onClick={() => window.location.reload()} style={{ flex: 1, minHeight: 40, borderRadius: RADIUS.sm, border: "none", background: ACCENTS.home, color: DARK.text, fontSize: TYPE.control.fontSize, fontWeight: 700, cursor: "pointer", fontFamily: FONT_FAMILY }}>Reload app</button>
+              <button onClick={() => setStorageCheck(null)} style={{ flex: 1, minHeight: 40, borderRadius: RADIUS.sm, border: `1px solid ${NEUTRAL.border}`, background: "transparent", color: NEUTRAL.textPrimary, fontSize: TYPE.control.fontSize, fontWeight: 700, cursor: "pointer", fontFamily: FONT_FAMILY }}>Close</button>
             </div>
           </div>
         </div>

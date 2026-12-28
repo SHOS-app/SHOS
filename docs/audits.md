@@ -619,6 +619,8 @@ PointerEvent object could not be cloned` roughly ten times at once and
   so a failing loop produces one actionable line instead of ten; `main.jsx`
   formats non-Error rejection reasons instead of `"[object Object]"`.
 - **Guarded by `src/storage/saveFailureRecoveryGuard.test.js` (4).**
+  CI forward fix: the recovery dialog's three `fontSize: 13` literals were
+  replaced with `TYPE.control.fontSize` to satisfy `fontSizeTokenGuard`.
 
 **Small tap-target sweep:** `scripts/visual-parity.cjs` outliers fell from
 12 screens / 73 targets to 6 screens / 15 targets. Raised to >=24px with
