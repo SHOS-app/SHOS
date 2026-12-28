@@ -147,6 +147,7 @@ export function WidgetsScreen({ onClose }) {
                       and ignores all three. */}
                   {isDataWidget(w.key) ? (
                     <select
+                      aria-label={t("widgets.privacyFor", "Privacy level for {label}", { label: w.label })}
                       value={currentTier}
                       onChange={(e) => handlePrivacyChange(w.key, e.target.value)}
                     style={{

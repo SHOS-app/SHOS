@@ -11,6 +11,7 @@ import { useTranslation } from "../../i18n/index.js";
 import { useEscapeToClose } from "../../components/useEscapeToClose";
 import { useLoadedState } from "../../calculations/loadedRepositoryState";
 import { useIsDesktopWidth } from "../../calculations/responsive";
+import { useAnonymiseMode, ANONYMISED } from "../../calculations/anonymiseDisplay";
 import { ContactRepository } from "../../repositories/contactRepository";
 import { EncounterRepository } from "../../repositories/encounterRepository";
 import { MedicationRepository } from "../../repositories/medicationRepository";
@@ -141,7 +142,8 @@ export function TrashScreen({ onClose }) {
     refresh();
   };
 
-  const recordLabel = (entry) => entry.record.title || entry.record.name || entry.record.displayName || "Untitled";
+  const anonymise = useAnonymiseMode();
+  const recordLabel = (entry) => anonymise ? ANONYMISED : (entry.record.title || entry.record.name || entry.record.displayName || "Untitled");
 
   return (
     <div ref={dialogRef} role="dialog" aria-label={t("trash.title", "Trash")} tabIndex={0} style={{ position: "fixed", inset: 0, paddingTop: "env(safe-area-inset-top)", paddingBottom: "calc(80px + env(safe-area-inset-bottom))", background: darkMode ? DARK.bg : NEUTRAL.bg, zIndex: 220, overflowY: "auto", fontFamily: FONT_FAMILY }}>

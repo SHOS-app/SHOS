@@ -3619,16 +3619,28 @@ async function testAddMedicationCrud(page) {
 
 async function testAddContactCrud(page) {
   console.log("\n[28/32] Add contact CRUD flow");
+  const name = `Smoke Test Contact ${Date.now()}`;
   await nav(page, "Contacts");
   const addBtn = page.locator('[aria-label="Add contact"]').first();
   await addBtn.click({ timeout: 8000, force: true });
   const sheet = page.getByRole("dialog", { name: "Add contact" });
   await sheet.waitFor({ state: "visible", timeout: 8000 });
-  await page.getByLabel("Full name").fill("Smoke Test Contact");
-  await page.waitForTimeout(300);
-  const saveBtn = page.getByRole("dialog", { name: "Add contact" }).getByRole("button", { name: "Add contact", exact: true });
-  assert(await saveBtn.count() > 0, "the Add contact sheet renders a save button");
-  console.log("  ok - contact form renders");
-  await page.keyboard.press("Escape");
+  // Required labels gain ", required" until satisfied — match both forms.
+  // The form is tabbed, so switch tabs like a real user would.
+  await sheet.getByLabel(/^Full name(, required)?$/).fill(name);
+  await sheet.getByLabel(/^Age(, required)?$/).fill("30");
+  await sheet.getByRole("tab", { name: "Meeting & profile" }).click({ timeout: 5000 });
+  await sheet.getByLabel(/^City(, required)?$/).fill("London");
+  await sheet.getByRole("tab", { name: "Interests & contact" }).click({ timeout: 5000 });
+  // Required role/position groups accept the explicit "Unknown / not discussed"
+  // chip, matching what a real user picks when they don't want to disclose it.
+  await sheet.getByRole("group", { name: "Role" }).getByRole("button", { name: "Unknown / not discussed" }).click({ timeout: 5000 });
+  await sheet.getByRole("group", { name: "Position" }).getByRole("button", { name: "Unknown / not discussed" }).click({ timeout: 5000 });
+  const saveBtn = sheet.getByRole("button", { name: "Add contact", exact: true });
+  assert(await saveBtn.isEnabled(), "the Add contact sheet enables Save once required fields are filled");
+  await saveBtn.click({ timeout: 5000 });
   await sheet.waitFor({ state: "detached", timeout: 8000 });
+  // Real CRUD assertion: the created record is rendered on the contacts list.
+  await page.getByText(name, { exact: true }).first().waitFor({ state: "visible", timeout: 8000 });
+  console.log("  ok - contact created and rendered");
 }

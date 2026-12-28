@@ -53,6 +53,7 @@ export const ANONYMISE_MODE_SURFACE_MODULES = [
   { label: "Partner Notification", file: "SHOS_PartnerNotification_Prototype.jsx" },
   { label: "My Profile", file: "SHOS_MyProfile_Prototype.jsx" },
   { label: "Clinic Card", file: "SHOS_ClinicCard_Prototype.jsx" },
+  { label: "Clinic Visits", file: "SHOS_ClinicVisits_Prototype.jsx" },
 ];
 const anonymiseSurfaceLabels = ANONYMISE_MODE_SURFACE_MODULES.map(({ label }) => label);
 export const ANONYMISE_MODE_SURFACES = `${anonymiseSurfaceLabels.slice(0, -1).join(", ")}, and ${anonymiseSurfaceLabels[anonymiseSurfaceLabels.length - 1]}`;

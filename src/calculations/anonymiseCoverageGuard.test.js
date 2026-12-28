@@ -42,6 +42,11 @@ describe("every module that shows a contact name honours Anonymise mode", () => 
     "settings/LocationEditor.jsx",
     "settings/ManageListsScreen.jsx",
     "settings/StatsScreen.jsx",
+    // 28 Dec: three previously unmasked surfaces that render real place,
+    // record or notification text.
+    "settings/TrashScreen.jsx",
+    "settings/NotificationHistoryScreen.jsx",
+    "SHOS_ClinicVisits_Prototype.jsx",
   ];
 
   it("the list is real, and every file in it exists", () => {
@@ -63,6 +68,16 @@ describe("every module that shows a contact name honours Anonymise mode", () => 
       expect(knowsTheFlag, `${f} shows contact names but never consults the Anonymise flag`).toBe(true);
     });
   }
+});
+
+describe("the 28 Dec three-room gap is closed", () => {
+  it("Clinic Visits location picker, Trash and Notification History mask real text", () => {
+    expect(read("SHOS_ClinicVisits_Prototype.jsx")).toMatch(/anonymise \? ANONYMISED : linkedPlace\.name/);
+    expect(read("SHOS_ClinicVisits_Prototype.jsx")).toMatch(/anonymise \? ANONYMISED : `\$\{p\.name\}/);
+    expect(read("settings/TrashScreen.jsx")).toMatch(/anonymise \? ANONYMISED : \(entry\.record/);
+    expect(read("settings/NotificationHistoryScreen.jsx")).toMatch(/anonymise \? ANONYMISED : e\.title/);
+    expect(read("settings/NotificationHistoryScreen.jsx")).toMatch(/anonymise \? ANONYMISED : e\.body/);
+  });
 });
 
 describe("the two gaps this audit found are closed", () => {

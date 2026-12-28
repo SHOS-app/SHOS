@@ -1,5 +1,9 @@
 # Beta review — 17 Nov 2026 (index)
 
+> **HISTORICAL EVIDENCE ONLY.** This folder's "START HERE" and P0 headings were
+> written for the 17 Nov build; its queue is superseded by `PLAN.md` and
+> `docs/audits.md`. Keep verbatim as a record of what was challenged then.
+
 Fresh-install walkthrough (demo data), full code/docs audit, and ranked fixes. Nothing in this folder is auto-loaded; read the file you need.
 
 - **`BETA-ACTION-PLAN.md`** — start here. Ranked fixes R1–R13 with effort/risk, owner decisions, sequencing.

@@ -29,6 +29,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Full gate before building a Play-bound bundle (same gate as the
+      # publishing APK workflow).
+      - run: npm run verify
       - run: npm run build
       - run: npx cap sync android
 
@@ -49,7 +52,7 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew bundleRelease --no-daemon
+          ./gradlew bundleRelease --no-daemon -PshosVersionCode=$((100 + ${GITHUB_RUN_NUMBER}))
 
       - name: Upload AAB artifact
         uses: actions/upload-artifact@v5

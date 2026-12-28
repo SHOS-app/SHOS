@@ -1,5 +1,11 @@
 # Play Store readiness — reference content
 
+> **DRAFT REFERENCE (older UI screenshots).** No Play Console listing exists
+> yet; screenshots and the "not yet a Play AAB" note below predate
+> `.github/workflows/play-aab.yml`. Regenerate screenshots from the current
+> build before any Play submission, and treat `docs/PLAY-RELEASE-RUNBOOK.md`
+> as the current checklist.
+
 Working notes for the Google Play Console listing, not a file the Play
 Console reads directly. Everything below is drafted from this repo's
 actual, verified state (permissions, network calls, architecture) — copy

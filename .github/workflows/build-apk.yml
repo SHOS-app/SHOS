@@ -113,9 +113,21 @@ jobs:
       # against last month's source, which fails by construction and would
       # break the bisect feature outright. A manual bisect build is also
       # explicitly not something to publish over `latest`.
-      - name: Gate (build, lint, unit tests, encoding, docs)
+      - name: Refuse to overwrite the frozen rollback tag
+        env:
+          RELEASE_TAG: ${{ github.event.inputs.release_tag || 'secure' }}
+        run: |
+          if [ "$RELEASE_TAG" = "latest" ] || [ "$RELEASE_TAG" = "main" ]; then
+            echo "Refusing to force-update the frozen '$RELEASE_TAG' tag"; exit 1
+          fi
+
+      # Push builds gate on the FULL verify (build, lint, unit, encoding,
+      # smoke, a11y ratchet, docs) INSIDE the publishing workflow, so a
+      # release can never be published on unit tests alone. Dispatch builds
+      # remain ungated by design for bisecting historical commits.
+      - name: Gate (full verify before publishing)
         if: github.event_name == 'push'
-        run: npm run verify:fast
+        run: npm run verify
 
       # Signing hard cut 9 Dec. The private key never lives in the repo: it is
       # held in encrypted Actions secrets and written into the runner only for
@@ -172,7 +184,12 @@ jobs:
       # it. A checksum published beside the APK at least lets a tester prove
       # they have the exact file CI produced for the commit named in the notes.
       - name: Publish checksum beside the APK
-        run: sha256sum SHOS-secure.apk > SHOS-secure.apk.sha256
+        run: |
+          sha256sum SHOS-secure.apk > SHOS-secure.apk.sha256
+          # Immutable per-commit artifact so a previous known-good APK stays
+          # downloadable from the release even after the mutable pointer moves.
+          cp SHOS-secure.apk "SHOS-secure-${GITHUB_SHA}.apk"
+          sha256sum "SHOS-secure-${GITHUB_SHA}.apk" > "SHOS-secure-${GITHUB_SHA}.apk.sha256"
 
       # FIXED — real bug found 16 Sep 2026: softprops/action-gh-release
       # updates an existing release's body/assets in place but never
@@ -182,7 +199,11 @@ jobs:
       # just github.sha, so a workflow_dispatch checkout_sha build tags
       # correctly too) keeps `git checkout secure` honest with what the
       # release page claims. The frozen `latest` tag is never touched.
+      # Never move a tag or replace a published APK from a historical bisect
+      # dispatch. Only a current-HEAD push (or a dispatch with blank
+      # checkout_sha) may advance the release pointer.
       - name: Force-update the release tag to this commit
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.event.inputs.checkout_sha == '')
         env:
           # FIXED 30 Sep 2026 (audit) — moved out of the shell body. GitHub
           # expands `${{ }}` BEFORE the shell runs, so interpolating the input
@@ -203,6 +224,7 @@ jobs:
           done
 
       - name: Publish APK to release
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.event.inputs.checkout_sha == '')
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.event.inputs.release_tag || 'secure' }}
@@ -229,3 +251,5 @@ jobs:
           files: |
             SHOS-secure.apk
             SHOS-secure.apk.sha256
+            SHOS-secure-${{ github.sha }}.apk
+            SHOS-secure-${{ github.sha }}.apk.sha256

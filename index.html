@@ -14,7 +14,11 @@
          now allows any HTTPS origin for fetches; scripts, styles, fonts and
          frames remain locked to this app. That is a deliberate privacy/
          capability trade-off, not a loosening of where code can load from. -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https: https://api.postcodes.io; font-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'" />
+    <!-- frame-ancestors is intentionally NOT here: browsers ignore it in a
+         <meta> CSP and log a warning on every load. GitHub Pages cannot set
+         HTTP headers, so clickjacking protection for the web/PWA is an
+         accepted limitation (the Capacitor APK is a top-level WebView). -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https: https://api.postcodes.io; font-src 'self'; object-src 'none'; base-uri 'none'" />
     <title>SHOS</title>
     <!-- CHANGED 1 Sep 2026 — real fix: was a render-blocking Google
          Fonts <link>, meaning the whole app sat unpainted on any slow/

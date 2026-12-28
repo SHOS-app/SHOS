@@ -11,6 +11,7 @@ import { getCurrentLocationPlace, summarizePlaceName } from "../storage/location
 import { useEditUndo } from "../calculations/editUndoHelpers";
 import { optionValue, optionLabel } from "../calculations/optionShape";
 import { useLoadedState, useLoadedMemo } from "../calculations/loadedRepositoryState";
+import { useAnonymiseMode, ANONYMISED } from "../calculations/anonymiseDisplay";
 import { nowAsDateString, nowAsStoredDateTime, formatStoredDate, formatInstantDate } from "../calculations/dateInputHelpers";
 import {
   ClinicVisitsRepository, DEFAULT_CLINIC_VISIT, generateAdHocMedId,
@@ -421,6 +422,9 @@ function ReasonForVisitField({ value, onChange, options, T, listName }) {
 
 function ClinicVisitLocationField({ value, onChange, locationId, onLocationIdChange, T }) {
   const { t: tr } = useTranslation();
+  // 28 Dec — a place name + postcode identifies a clinic just as much as a
+  // contact's name, so the location picker honours Anonymise mode too.
+  const anonymise = useAnonymiseMode();
   const known = useLoadedMemo(() => getKnownClinicVisitLocations(), [], []);
   // ADDED 21 Oct 2026 - the clinics the Locations registry already knows about.
   //
@@ -501,7 +505,7 @@ function ClinicVisitLocationField({ value, onChange, locationId, onLocationIdCha
         <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginBottom: 6 }}>
           <div role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} onClick={() => { onChange(linkedPlace.name); if (onLocationIdChange) onLocationIdChange(""); }}
             style={{ padding: "3px 9px", borderRadius: radius.full, fontSize: 12, border: `1px solid ${T.healthcare}`, color: T.healthcare, cursor: "pointer", display: "flex", alignItems: "center", gap: 4}}>
-            {linkedPlace.name} <X size={10} />
+            {anonymise ? ANONYMISED : linkedPlace.name} <X size={10} />
           </div>
         </div>
       )}
@@ -511,7 +515,7 @@ function ClinicVisitLocationField({ value, onChange, locationId, onLocationIdCha
             <div role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} key={p.id}
               onClick={() => { onChange(p.name); if (onLocationIdChange) onLocationIdChange(p.id); }}
               style={{ padding: "3px 9px", borderRadius: radius.full, fontSize: 12, border: `1px solid ${T.healthcare}`, color: T.healthcare, cursor: "pointer"}}>
-              {p.name}{p.postcode ? ` · ${p.postcode}` : ""}
+              {anonymise ? ANONYMISED : `${p.name}${p.postcode ? ` · ${p.postcode}` : ""}`}
             </div>
           ))}
         </div>
@@ -521,12 +525,12 @@ function ClinicVisitLocationField({ value, onChange, locationId, onLocationIdCha
           {visibleSuggestions.map((l) => (
             <div role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} key={l} onClick={() => typeName(l)}
               style={{ padding: "3px 9px", borderRadius: radius.full, fontSize: 12, border: `1px solid ${T.border}`, color: T.textSecondary, cursor: "pointer"}}>
-              {l}
+              {anonymise ? ANONYMISED : l}
             </div>
           ))}
         </div>
       )}
-      <input value={value ?? ""} onChange={(e) => typeName(e.target.value)} placeholder="e.g. 56 Dean Street, London — leave blank if unknown"
+      <input value={anonymise ? ANONYMISED : (value ?? "")} readOnly={anonymise} onChange={(e) => typeName(e.target.value)} placeholder="e.g. 56 Dean Street, London — leave blank if unknown"
         style={{ width: "100%", padding: "10px 12px", borderRadius: radius.sm, border: `1px solid ${T.border}`, background: T.surfaceVariant, color: T.textPrimary, fontFamily: FONT_FAMILY, fontSize: 14, boxSizing: "border-box" }} />
     </div>
   );

@@ -697,4 +697,55 @@ Obsolete or retired duplicates (`Testing.mostRecent`,
 `Vaccination.clinicVisitIds`) are already out of the UI.
 - **Remaining (as of the 28 Dec fourth pass):** 6 sub-24px target outlier
   screens / 15 targets, all inline text links exempt under WCAG 2.5.8;
-  unpaginated long lists; human TalkBack/airplane-mode/iOS checks.
+  human TalkBack/airplane-mode/iOS checks. Long lists were paged in the fifth
+  pass below.
+
+### 28 Dec (sixth pass) — readiness audit, blind spots and release pipeline
+
+Project-manager readiness review (plan → challenge → replan) found quality debt
+and two release-engineering gaps; all code/config items below were fixed before
+the next device pass.
+
+- **Anonymise three unmasked rooms:** `SHOS_ClinicVisits_Prototype.jsx` location
+  picker (place names and postcodes), `settings/TrashScreen.jsx` (deleted record
+  names) and `settings/NotificationHistoryScreen.jsx` (stored titles/bodies) now
+  use `ANONYMISED`; `anonymiseDisplay.js` surface inventory and
+  `anonymiseCoverageGuard.test.js` (23 tests) pin the widening.
+- **a11y gate was auditing stale DOMs:** `scripts/a11y-gate.cjs` swallowed
+  `waitForFunction` errors on screen markers, and clicked the Settings SVG with
+  `.click()` (no such method on `SVGElement` in Chromium). Removed the catch,
+  fixed the SVG click via `MouseEvent`, dismissed the App Lock prompt, returned
+  to Home before the gear (reload resumes `lastActiveTab`), and made marker
+  checks case-insensitive. This exposed **24 real `select-name` violations** on
+  Widgets' privacy dropdowns (8 per viewport); added `aria-label` via
+  `t("widgets.privacyFor", …)`. All 42 viewport/screen checks now genuinely
+  audit and report 0 violations.
+- **Vacuous smoke flow fixed:** `testAddContactCrud` previously filled a name
+  and pressed Escape. It now fills all required fields across the three form
+  tabs, saves, and asserts the created card renders.
+- **CSP + outbound privacy:** removed `frame-ancestors 'none'` from the `<meta>`
+  CSP (ignored by browsers and logged on every load; GitHub Pages cannot set
+  headers, so web clickjacking is an accepted limitation); `cspGuard.test.js`
+  pins no ignored directives and HTTPS-only `connect-src`. Extracted
+  `resolveReportEndpoint()` and made `outboundPrivacyGuard.test.js` test
+  http/https/invalid endpoints behaviourally.
+- **Release pipeline hardening:** `build-apk.yml` now gates publishing on full
+  `npm run verify` inside the publishing workflow, refuses `latest`/`main` tag
+  force-moves, prevents a historical bisect dispatch from moving the live
+  `secure` release, and publishes immutable per-commit `SHOS-secure-<sha>.apk`
+  + checksum beside the mutable pointer. `play-aab.yml` gates on full verify
+  and passes `-PshosVersionCode=$((100 + run_number))` to `build.gradle`, so
+  closed-test uploads cannot be rejected for a repeated `versionCode`.
+  Guarded by `ciWorkflowGuards.test.js` (17).
+- **Challenge corrections (not defects):** App Lock/PIN and legacy encryption
+  migration already have behavioural smoke flows (`smoke-test.cjs:782-826,
+  975-1050`); `saveFailureRecoveryGuard.test.js` has 3 behavioural tests;
+  `verify-changes.mjs` exits `2` when a gate is skipped for low RAM; the
+  widened `connect-src` is a recorded 9 Dec owner decision.
+- **Still open / owner-gated:** Play Console setup (Data Safety, health
+  declaration, IARC, privacy URL, counsel review, closed test), device pass on
+  the current build, human TalkBack, airplane mode, and the Fix-listed narrow
+  crypto migration failure-injection (does not run on a fresh `com.shos.secure`
+  install). Dated review folders (`docs/reviews/2026-11-17/`,
+  `docs/DESIGN-AUDIT.md`, root `AUDITS.md`, `PLAY_STORE_LISTING.md`) are now
+  labelled historical in their headers rather than used as a current queue.

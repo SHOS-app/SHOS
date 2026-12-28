@@ -12,6 +12,7 @@ import { NotificationHistoryRepository } from "../../repositories/notificationHi
 import { useEscapeToClose } from "../../components/useEscapeToClose";
 import { useOverlayBackHandler } from "../../components/useOverlayBackHandler";
 import { useTranslation } from "../../i18n/index.js";
+import { useAnonymiseMode, ANONYMISED } from "../../calculations/anonymiseDisplay";
 
 export function NotificationHistoryScreen({ darkMode, onClose }) {
   const { t } = useTranslation();
@@ -24,6 +25,9 @@ export function NotificationHistoryScreen({ darkMode, onClose }) {
   // a direct tap, no confirmation, unlike every other permanent-delete
   // action in the app.
   const [confirmClear, setConfirmClear] = useState(false);
+  // Notification titles/bodies can carry record names and clinic details;
+  // mask them under Anonymise mode just like the originating screens.
+  const anonymise = useAnonymiseMode();
   // ADDED 21 Oct 2026 (t129) - this screen is NESTED (Settings ->
   // Notifications -> Notification history) and was in neither chain: the
   // hardware back button closed the WHOLE Notifications screen, skipping
@@ -72,12 +76,12 @@ export function NotificationHistoryScreen({ darkMode, onClose }) {
         {entries.map((e, i) => (
           <div key={i} style={isDesktopWidth ? { padding: "10px 0", breakInside: "avoid" } : { padding: "10px 0", borderBottom: i < entries.length - 1 ? ("1px solid " + (darkMode ? DARK.border : NEUTRAL.border)) : "none" }}>
             <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
-              <span style={{ fontSize: TYPE.control.fontSize, fontWeight: 600, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary }}>{e.title}</span>
+              <span style={{ fontSize: TYPE.control.fontSize, fontWeight: 600, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary }}>{anonymise ? ANONYMISED : e.title}</span>
               <span style={{ fontSize: 11, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary, flexShrink: 0 }}>
                 {new Date(e.firedAt).toLocaleDateString([], { day: "numeric", month: "short" })}, {new Date(e.firedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
               </span>
             </div>
-            {e.body && <div style={{ fontSize: 12, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary, marginTop: 2 }}>{e.body}</div>}
+            {e.body && <div style={{ fontSize: 12, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary, marginTop: 2 }}>{anonymise ? ANONYMISED : e.body}</div>}
           </div>
         ))}
         </div>

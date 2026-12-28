@@ -41,9 +41,17 @@ describe("outbound request URLs are never persisted", () => {
     }
   });
 
-  it("the user-set report endpoint is still HTTPS-gated and sends only the message", () => {
+  it("the user-set report endpoint is HTTPS-gated behaviourally, and sends only the message", async () => {
+    const { resolveReportEndpoint } = await import("../calculations/reportEndpoint.js");
+    expect(resolveReportEndpoint("https://example.com/report")?.href).toBe("https://example.com/report");
+    expect(resolveReportEndpoint("  https://example.com/report  ")?.href).toBe("https://example.com/report");
+    expect(resolveReportEndpoint("http://example.com/report")).toBeNull();
+    expect(resolveReportEndpoint("httpx://example.com/report")).toBeNull();
+    expect(resolveReportEndpoint("javascript:alert(1)")).toBeNull();
+    expect(resolveReportEndpoint("not a url")).toBeNull();
+    expect(resolveReportEndpoint("")).toBeNull();
     const src = sources["src/modules/settings/ErrorLogScreen.jsx"];
-    expect(src).toMatch(/sendable\.protocol !== "https:"/);
+    expect(src).toMatch(/resolveReportEndpoint\(endpoint\)/);
     expect(src).toMatch(/body: JSON\.stringify\(\{ message: trimmed \}\)/);
   });
 

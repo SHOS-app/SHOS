@@ -7,8 +7,12 @@ the audit index lives in `docs/audits.md` with `audit-tracker.json`.
 ## Current queue
 
 1. **Triage remaining measured follow-up defects from `docs/audits.md`:**
-   unpaginated long lists (~16–17 s Home mount with 1,000 encounters) and
-   App Lock/quiet-hours cycles in browser beta v2. Small tap targets were cut
+   Home's separate ~15 s idle/off-main-thread render on a 1,000-encounter
+   fixture (CPU profile showed 264 DOM nodes, not repository or list cost),
+   and native notification timing on a real phone. Long lists were paged
+   (Encounters nav 5,621 → ~316 ms, 1,000 → 40 cards), quiet hours have pure
+   unit coverage, and readiness blind spots were fixed in the 28 Dec sixth
+   pass. Small tap targets were cut
    from 12 outlier screens to 6 (all remaining are inline links exempt under
    WCAG 2.5.8), and the real-device save-failure/circular-event blank-screen
    defect was fixed with honest recovery actions.
@@ -162,6 +166,7 @@ Closed items and their evidence belong in git, `docs/audits.md` and
 | Device checklist | `docs/DEVICE-TEST-CHECKLIST.md` + `docs/DEVICE-TESTING.md` |
 | 27–28 Dec device pass | `docs/DEVICE-PASS-27DEC.md` + `audit-tracker.json` → `device_pass_27dec` |
 | Beta/longevity automata | `docs/audits.md` + `scripts/beta-sim.cjs`, `visual-parity.cjs`, `static-parity.cjs`, `longevity-sim.cjs` |
+| Workflow lessons for a second app | `docs/WORKFLOW-EXTRAPOLATION.md` |
 | Archived handovers | `docs/archive/` |
 
 The canonical audit home is `docs/audits.md`. The root `AUDITS.md` is retained

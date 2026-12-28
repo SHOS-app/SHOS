@@ -23,14 +23,13 @@ an excuse; it is the definition of the item.
 
 | # | What to look at | Why it needs a real phone | First reported |
 |---|---|---|---|
-| 1 | **Spacing under the status bar** — the coloured headers (Contacts, Healthcare, Medication, Activity) on a phone with a notch or a punch-hole. Scroll so a header sticks, then check whether the title clears the status bar and whether a white gap appears above it. | The app's own layout maths for this resolves to 0 pixels without a real inset, so a fix would be shipped unverified. | 16 Sep 2026 |
-| 2 | **The same, on the smaller sub-headings** that sit under a header (Testing, Clinic Visits, Vaccinations, Symptoms, Measurements). | Same reason. | 16 Sep 2026 |
-| 3 | **Accessibility check that needs real screen-reader behaviour** — the one item from the 21 Sep batch that was never closed. | The automated checks cover structure; this one is about how a screen actually announces itself. | 21 Sep 2026 |
+| 3 | **Human TalkBack swipe traversal** — the one item from the 21 Sep batch that was never closed. | The automated checks cover structure; this one is about how a screen actually announces itself. | 21 Sep 2026 |
 | 4 | **Reminder-strip bleed re-check (added 1 Dec, shipped unconfirmed)** — with a due-reminder card up, scroll Contacts / Encounter / Healthcare / Medication / Home. The fixed strip above the blue card and the gap between the card bottom and the module banner must be opaque; no page text shows through. Also check the sticky subheading bar (Contacts filter row, a TabStickyHeader screen) sits flush under the module banner with no new gap. | The fix is pure layout maths against a real `env(safe-area-inset-top)`; CI and the browser resolve that inset to 0, so only a notched phone confirms it. Owner approved shipping the fix ahead of this check and batching it into the next single APK reinstall. | 30 Nov 2026 |
 
-Item 1 was reported as "a few spots". One specific stuck-header case was found
-and fixed. If you see another, it is a **new report** — please note what screen
-and what it looked like, because the original wording is too vague to search for.
+Items 1 and 2 (status-bar spacing under coloured headers and sub-headings) were
+**verified PASS via ADB on 10 Nov 2026** — see the table below. The original
+"a few spots" report is closed; a new sighting is a new report with the screen
+and appearance noted.
 
 ## Verified via ADB (10 Nov 2026)
 
@@ -48,7 +47,6 @@ Debug build installed, app launched, UI hierarchy dumped with uiautomator.
 
 | Item | Reason |
 |---|---|
-| Screen reader (TalkBack) announcement behaviour | Needs real screen reader session |
 | Vaccination -> calendar sync | Needs manual add + calendar app check |
 | 3-month retest reminder display | Needs manual test log + visual check |
 | Escape key on medication edit form | Needs physical keyboard |

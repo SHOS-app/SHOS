@@ -1,5 +1,9 @@
 # SHOS — Consolidated Backlog (17 Nov 2026)
 
+> **HISTORICAL SNAPSHOT, NOT A QUEUE.** P0 A1/A4 were subsequently resolved;
+> the canonical queue is `PLAN.md` and current findings live in `docs/audits.md`
+> + `audit-tracker.json`.
+
 **Purpose.** One ranked, challenged list of everything genuinely open. It reconciles the contradictory status claims in `PLAN.md` (Batches 1–5 marked DONE in one table but "recommended next steps" still lists them), the device-audit ideas 0p–0av, the 14 Nov findings 51–103, `BACKLOG.md`'s "Recorded (not fixed)" block, the beta R1–R13 list, and the approved axes. **Source of truth for next work is this file + `PLAN.md` + `pool list`; the dated plans are records.**
 
 **Challenge applied to every item:** is it real, already shipped, a duplicate, or should it be dropped? Items marked ❌ are explicitly rejected with the reason so a future session does not rebuild them.

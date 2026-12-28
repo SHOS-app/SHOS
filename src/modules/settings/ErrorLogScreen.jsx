@@ -14,6 +14,7 @@ import { AppPreferencesRepository } from "../../repositories/appPreferencesRepos
 import { useEscapeToClose } from "../../components/useEscapeToClose";
 import { useOverlayBackHandler } from "../../components/useOverlayBackHandler";
 import { useTranslation } from "../../i18n/index.js";
+import { resolveReportEndpoint } from "../../calculations/reportEndpoint.js";
 
 export function ErrorLogScreen({ darkMode, onClose }) {
   const { t } = useTranslation();
@@ -71,13 +72,8 @@ export function ErrorLogScreen({ darkMode, onClose }) {
       // The report is ALWAYS saved locally first - the line above this runs
       // unconditionally - so refusing to send loses nothing but the send. That
       // is what makes a hard refusal safe rather than a data-loss risk.
-      let sendable = endpoint;
-      try {
-        sendable = new URL(endpoint);
-      } catch {
-        sendable = null;
-      }
-      if (!sendable || sendable.protocol !== "https:") {
+      const sendable = resolveReportEndpoint(endpoint);
+      if (!sendable) {
         setSendStatus({
           ok: false,
           msg: "Saved here, but not sent — the report endpoint must be an https:// address.",

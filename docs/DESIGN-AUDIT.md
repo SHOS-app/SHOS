@@ -1,5 +1,9 @@
 # SHOS Visual Audit — 3 November 2026
 
+> **HISTORICAL SNAPSHOT.** Its inline "Not yet applied / red guard" lines are
+> dated 3 Nov claims and are superseded by `docs/audits.md` (27–28 Dec passes)
+> and `audit-tracker.json`. Do not read this file as a current queue.
+
 This is the report behind the open items in `docs/DESIGN-MANUAL.md`. It records what was checked, what is actually broken, what is only inconsistent, and what looked wrong but is not. Application-code changes have been applied for: P1 (A1-A5), C1, C2, C4, C7, C10-C12, C17-C18, D1-D3, B1-B9, plus pre-existing CI fixes (lint, dataAnomalyScan). Not yet applied: D4, D5. See §8 for the current fix status.
 
 Baseline: commit `20987f1`. `src/modules/SHOS_Encounters_Prototype.jsx` had an uncommitted edit in another session during the audit, so Encounters line numbers below can shift by about 9 lines from `435` onward. Every finding is stated with a searchable identifier as well as a line, so it survives that drift.

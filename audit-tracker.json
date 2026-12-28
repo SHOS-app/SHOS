@@ -32,7 +32,7 @@
     "challenge_13px": { "status": "fixed", "severity": "medium", "file": "multiple — SHIPPED 18 Nov (5faccc0), 137 sites, fontSizeTokenGuard.test.js" },
     "challenge_dead_exports": { "status": "fixed", "severity": "low", "file": "multiple — SHIPPED 18 Nov (fbdc002), deadExportsGuard.test.js" },
     "challenge_contact_merge": { "status": "false_alarm", "severity": "low", "file": "src/calculations/contactMerge.js — VERIFIED CLOSED 18 Nov, duplicateCandidatePanel is wired" },
-    "a11y_axe_2026_11_19": { "status": "baselined", "severity": "serious", "file": "a11y-baseline.json — 4 viewports; critical ARIA fixed; colour-contrast 51→14; nested-interactive 38 accepted; ratchet gate in scripts/a11y-gate.cjs" }
+    "a11y_axe_2026_11_19": { "status": "superseded", "severity": "serious", "file": "a11y-baseline.json is {} after the 13 Dec clean-up (579ae57); scripts/a11y-gate.cjs now sweeps 3 viewports x 14 screens with zero accepted violations and fails loudly on missing screen markers" }
   },
   "toggles": {
     "menstrual_tracking": { "screen": "settings", "visual_flip": true, "re_render": true, "persisted": true, "restore": true, "status": "pass" },
@@ -60,9 +60,9 @@
     "open_findings": 0,
     "fixed_findings": 10,
     "false_alarms": 4,
-    "baselined_findings": 1
+    "baselined_findings": 0
   },
-  "last_updated": "2026-12-28T02:00:00+00:00",
+  "last_updated": "2026-12-28T20:45:00+00:00",
   "section49b": {
     "encounters_notes_annotation": "done",
     "contacts_empty_states": "done",
@@ -99,7 +99,7 @@
     "date": "2026-12-27",
     "script": "scripts/longevity-sim.cjs",
     "scenarios": 5,
-    "checks": 30,
+    "checks": 35,
     "failed": 0,
     "page_errors": 0,
     "scope": "V1-A 24-month volume + backup round-trip + post-import ID counter; V1-B near-quota rollback + expired-Trash reclamation; V1-C same-timezone UK DST clock jump; V2-A double-merge idempotency; V2-B multi-timezone via plaintext backup re-import",
@@ -124,7 +124,7 @@
     "date": "2026-12-28",
     "script": "scripts/theme-parity.cjs",
     "theme": "dark mode + CVD-safe palette",
-    "checks": 8,
+    "checks": 15,
     "axe_color_contrast_screens": 0,
     "measured_failures": "0E8144 as small text 3.43-3.77:1; white on 89898C 3.48:1; white on D370C7 3.03:1; white on 5B85F5 3.43:1; 926100 on 2B251E 2.83:1",
     "status": "fixed — two-role DARK_TEXT_SAFE / WHITE_TEXT_FILL_SAFE split plus DEMO badge fill; re-measured 15 checks / 0 failures across 5 modules and 7 Settings sub-screens (theme-parity.cjs)"
@@ -143,5 +143,16 @@
     "fix": "safeJsonStringify() strips DOM events/cycles before encryption; save events carry cause+key; honest banner with Check saved data / Reload app; LogRepository.createWithStatus() truthful dose confirmation; error-log dedupe with repeatCount",
     "guards": "src/storage/saveFailureRecoveryGuard.test.js (4), src/components/smallTapTargetsGuard.test.js (4)",
     "visual_parity_outliers": "12 screens / 73 targets -> 6 screens / 15 targets (all remaining are inline text links exempt under WCAG 2.5.8)"
+  },
+  "readiness_fixes_28dec": {
+    "date": "2026-12-28",
+    "anonymise": "Clinic Visits location picker, Trash and Notification History now mask under Anonymise mode; guard pins the three rooms",
+    "a11y_gate": "removed swallowed marker errors (they had hidden stale-DOM audits); fixed Settings gear SVG click, App Lock prompt, lastActiveTab resume; exposed and fixed 24 select-name violations on Widgets privacy dropdowns; 42 viewport/screen checks now genuinely audited, 0 violations",
+    "smoke": "testAddContactCrud now fills all required tabbed fields, saves and asserts the created card renders",
+    "csp": "removed ignored frame-ancestors meta directive; cspGuard.test.js pins no ignored directives and HTTPS-only connect-src",
+    "outbound": "extracted resolveReportEndpoint() pure HTTPS gate; outboundPrivacyGuard.test.js now tests http/https/invalid endpoints behaviourally",
+    "release_pipeline": "build-apk.yml gates publishing on full npm run verify, refuses latest/main tag force-move, blocks historical bisect dispatch from moving secure, publishes immutable per-commit APK+checksum; play-aab.yml gates on full verify and bumps versionCode via -PshosVersionCode",
+    "docs_backend": "stale tracker/review figures reconciled; Notion Development Log & Audits & Reviews appended at final HEAD (previously last edited 17 Nov / 14 Oct)",
+    "device_status": "no device pass has run on the 28 Dec builds yet; 27-28 Dec pass was on 9c19b36"
   }
 }

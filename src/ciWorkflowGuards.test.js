@@ -79,7 +79,8 @@ describe("a red gate must actually block a published artefact", () => {
 
     it(`${f} gate is push-only, so a manual bisect build is not blocked`, () => {
       const src = read(f);
-      const gateIdx = src.indexOf("npm run verify:fast");
+      const cmd = f === "build-apk.yml" ? "npm run verify" : "npm run verify:fast";
+      const gateIdx = src.indexOf(`run: ${cmd}`);
       expect(gateIdx, `${f} has no gate step`).toBeGreaterThan(-1);
       // The `if:` must belong to this step, not to an earlier one.
       const before = src.slice(0, gateIdx);
@@ -101,6 +102,23 @@ describe("a red gate must actually block a published artefact", () => {
   // each publishing workflow needs its own gate. Recorded as a test because the
   // natural fix ("add needs: to smoke-test.yml") is a no-op that reads like
   // it worked.
+  it("build-apk protects the frozen rollback tag and keeps immutable per-commit artifacts", () => {
+    const src = read("build-apk.yml");
+    expect(src).toMatch(/Refuse to overwrite the frozen rollback tag/);
+    expect(src).toMatch(/if \[ "\$RELEASE_TAG" = "latest" \]/);
+    expect(src).toMatch(/SHOS-secure-\$\{GITHUB_SHA\}\.apk/);
+    // A historical bisect build must never move the live secure release.
+    const tagStep = src.indexOf("Force-update the release tag to this commit");
+    expect(src.slice(tagStep, tagStep + 260)).toMatch(/github\.event\.inputs\.checkout_sha == ''/);
+  });
+
+  it("play-aab gates the bundle and bumps versionCode for each upload", () => {
+    const src = read("play-aab.yml");
+    expect(src).toMatch(/run: npm run verify/);
+    expect(src).toMatch(/-PshosVersionCode=\$\(\(100 \+ \$\{GITHUB_RUN_NUMBER\}\)\)/);
+    expect(fs.readFileSync("android/app/build.gradle", "utf8")).toMatch(/shosVersionCode/);
+  });
+
   it("the gate cannot live in a different workflow, so each publisher has its own", () => {
     const smoke = read("smoke-test.yml");
     const apk = read("build-apk.yml");

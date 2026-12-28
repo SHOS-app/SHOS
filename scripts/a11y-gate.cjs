@@ -29,7 +29,7 @@ const VIEWPORTS = [
 // the target screen's OWN text before measuring, or counts swing run to run
 // and the ratchet cries wolf.
 const SCREENS = [
-  { name: "Home", marker: "Recent activity" },
+  { name: "Home", marker: "Status at a glance" },
   { name: "Encounter", marker: "Select" },
   { name: "Medication", marker: "Active medications" },
   { name: "Healthcare", marker: "Healthcare" },
@@ -64,6 +64,14 @@ function startServer() {
   throw new Error("a11y gate: preview server never came up");
 }
 
+async function dismissLockPrompt(page) {
+  const prompt = page.getByRole("dialog", { name: "Want to lock the app with a PIN?" });
+  if (await prompt.count()) {
+    const notNow = prompt.getByRole("button", { name: "Not now", exact: true });
+    if (await notNow.count()) await notNow.click({ timeout: 3000 }).catch(() => {});
+  }
+}
+
 (async () => {
   let url = process.env.A11Y_TEST_URL;
   let server = null;
@@ -80,6 +88,7 @@ function startServer() {
       await page.waitForTimeout(1000);
       await page.evaluate(() => [...document.querySelectorAll("button")].find(b => b.textContent.trim() === "Skip")?.click());
       await page.waitForTimeout(1500);
+      await dismissLockPrompt(page);
       for (const screen of SCREENS) {
         if (screen.settings) {
           // Reload per settings screen: the Settings overlay is a fixed
@@ -89,7 +98,22 @@ function startServer() {
           await page.waitForTimeout(800);
           await page.evaluate(() => [...document.querySelectorAll("button")].find(b => b.textContent.trim() === "Skip")?.click());
           await page.waitForTimeout(800);
-          await page.evaluate(() => document.querySelector('[aria-label="Settings"]')?.click());
+          await dismissLockPrompt(page);
+          // Reload resumes lastActiveTab, which may be Healthcare — return to
+          // Home first, because the Settings gear lives in Home's header.
+          await page.evaluate(() => {
+            const home = [...document.querySelectorAll('[role="navigation"] [aria-label]')]
+              .find(e => e.getAttribute("aria-label") === "Home");
+            if (typeof home?.click === "function") home.click();
+          });
+          await page.waitForTimeout(400);
+          await dismissLockPrompt(page);
+          // SettingsIcon is an SVG (no .click() method in Chromium); dispatch
+          // a real click event on the data-tour anchor instead.
+          await page.evaluate(() => {
+            const gear = document.querySelector('[data-tour="settings-icon"]');
+            gear?.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+          });
           await page.waitForTimeout(500);
           if (screen.row) {
             await page.evaluate(row => {
@@ -100,13 +124,29 @@ function startServer() {
             await page.waitForTimeout(500);
           }
         } else if (screen.name !== "Home") {
-          await page.evaluate(lbl => [...document.querySelectorAll("[aria-label]")].find(e => e.getAttribute("aria-label") === lbl)?.click(), screen.name);
+          await page.evaluate(lbl => {
+            const el = [...document.querySelectorAll("[aria-label]")].find(e => e.getAttribute("aria-label") === lbl);
+            if (!el) return;
+            if (typeof el.click === "function") el.click();
+            else el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+          }, screen.name);
         }
-        await page.waitForFunction(
-          marker => (document.body.innerText || "").includes(marker),
-          screen.marker,
-          { timeout: 10000 }
-        ).catch(() => {});
+        // NEVER swallow a missing screen marker: a timed-out wait used to run
+        // axe against a stale or blank DOM and report "clean" for a screen that
+        // was never actually open. Fail loudly with the viewport/screen name.
+        try {
+          await page.waitForFunction(
+            marker => (document.body.innerText || "").toLowerCase().includes(String(marker).toLowerCase()),
+            screen.marker,
+            { timeout: 10000 }
+          );
+        } catch {
+          const state = await page.evaluate(() => ({
+            dialogs: [...document.querySelectorAll('[role="dialog"]')].map(d => d.getAttribute("aria-label")),
+            textTail: (document.body.innerText || "").slice(-300),
+          }));
+          throw new Error(`a11y marker "${screen.marker}" never appeared at ${vp.name}/${screen.name} — refusing to audit a stale DOM. State: ${JSON.stringify(state)}`);
+        }
         await page.waitForTimeout(400);
         if (!(await page.evaluate(() => typeof window.axe !== "undefined"))) await page.addScriptTag({ url: `${url}/__axe.min.js` });
         const violations = await page.evaluate(async () => {

@@ -1,5 +1,14 @@
 # Release decisions — writeup for sign-off
 
+> **Current state (28 Dec 2026, HEAD `9382757` onward):** §1–§6 are dated
+> verbatim decision records, not a live status check. The 9 Dec private-signing
+> hard cut is recorded in §7; the live `secure` APK is built by
+> `.github/workflows/build-apk.yml` (full `npm run verify` gate, immutable
+> per-commit APK + checksum). `package.json` and `build.gradle` are `0.3.0`.
+> `index.html:17` is the current CSP (widened `connect-src` by owner decision
+> 9 Dec); `public/version.json` is stamped by CI at build time. Play Console
+> setup remains an owner-gated action (`docs/PLAY-RELEASE-RUNBOOK.md`).
+
 **Status (26 Dec 2026):** all three original blockers are resolved — CSP exists
 (and was widened on 9 Dec for web postcode/error reporting), version accuracy is
 aligned, and the private release keystore was generated and is in use. §1–§6 are

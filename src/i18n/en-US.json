@@ -576,6 +576,7 @@
     "endpointPlaceholder": "https://…"
   },
   "widgets": {
+    "privacyFor": "Privacy level for {label}",
     "title": "Widgets",
     "intro": "Widgets appear on your home screen and lock screen.",
     "nextDose": "Next Medication Dose",
