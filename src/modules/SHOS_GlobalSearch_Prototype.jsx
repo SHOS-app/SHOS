@@ -38,7 +38,7 @@ import { fuzzyIncludes } from "../calculations/fuzzyMatch";
 // result-badge color here was #3B82F6, a different, lighter blue than
 // Medication Dashboard's own accent (ACCENTS.medication, #3D63C9) —
 // same drift App.jsx's nav tab/quick-add button had.
-import { NEUTRAL, ACCENTS, ACCENT_TEXT_SAFE, FONT_FAMILY, RADIUS, TYPE } from "../calculations/designTokens";
+import { NEUTRAL, ACCENTS, ACCENT_TEXT_SAFE, DARK_TEXT_SAFE, FONT_FAMILY, RADIUS, TYPE } from "../calculations/designTokens";
 import {
   capResultsPerType, buildFilterOptions, applyGlobalSearchFilters, activeFilterCount,
   SEARCH_TYPE_ORDER, SEARCH_TYPE_PLURAL, SEARCH_SORT_OPTIONS, SEARCH_DATE_PRESETS,
@@ -575,7 +575,7 @@ export default function GlobalSearchScreen({ onClose, onNavigate, initialQuery =
           permanently visible kink chip row. Search bar above stays clean. */}
       <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 16px", background: T.surface, borderBottom: `1px solid ${T.border}` }}>
         <button onClick={() => setShowFilterMenu((v) => !v)} aria-expanded={showFilterMenu} aria-label="Filter and sort"
-          style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 32, padding: "6px 12px", borderRadius: radius.full, border: `1px solid ${filterCount ? activeFill : T.border}`, background: filterCount ? `${activeFill}15` : "transparent", color: filterCount ? (darkMode ? "#8FE3D3" : activeFill) : T.textPrimary, fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: FONT_FAMILY }}>
+          style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 32, padding: "6px 12px", borderRadius: radius.full, border: `1px solid ${filterCount ? activeFill : T.border}`, background: filterCount ? `${activeFill}15` : "transparent", color: filterCount ? (darkMode ? DARK_TEXT_SAFE.home : activeFill) : T.textPrimary, fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: FONT_FAMILY }}>
           Filter &amp; Sort{filterCount > 0 ? ` (${filterCount})` : ""}
         </button>
         <span style={{ fontSize: 12, color: T.textSecondary }}>
@@ -648,7 +648,7 @@ export default function GlobalSearchScreen({ onClose, onNavigate, initialQuery =
             <button onClick={clearFilters} style={{ flex: 1, minHeight: 40, borderRadius: radius.full, border: `1px solid ${T.border}`, background: "transparent", color: T.textSecondary, fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: FONT_FAMILY }}>
               Clear all
             </button>
-            <button onClick={() => setShowFilterMenu(false)} style={{ flex: 2, minHeight: 40, borderRadius: radius.full, border: "none", background: activeFill, color: "#FFFFFF", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: FONT_FAMILY }}>
+            <button onClick={() => setShowFilterMenu(false)} style={{ flex: 2, minHeight: 40, borderRadius: radius.full, border: "none", background: activeFill, color: DARK.text, fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: FONT_FAMILY }}>
               Show {results.length} result{results.length === 1 ? "" : "s"}
             </button>
           </div>

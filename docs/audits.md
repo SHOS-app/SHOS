@@ -535,6 +535,10 @@ personal records appear in this file.
   Settings → About → "What's new in 0.3.0" (first 4 items, expand to all 7),
   mirrored into `public/changelog.json` for the web/share page; pinned by
   `changelogGuard.test.js`.
+- **28 Dec CI forward fix:** `styleColourGuard.test.js` caught two raw hex
+  literals in `SHOS_GlobalSearch_Prototype.jsx` (the dark filter-count teal
+  `#8FE3D3` and white on the filled filter Apply button). Moved the teal into
+  `DARK_TEXT_SAFE.home` and used `DARK.text` for white; guard green again.
 - **Remaining:** 12 sub-24px target outlier screens (mostly inline text links
   exempt under WCAG 2.5.8 plus a few 18–20px icon controls), unpaginated long
   lists, human TalkBack/airplane-mode/iOS checks.

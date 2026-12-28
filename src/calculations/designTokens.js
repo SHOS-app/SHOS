@@ -515,6 +515,7 @@ export const DARK_TEXT_SAFE = {
   medicationOnTint: "#A9C2FF", // ~8:1 on amber/warm status tints (#30281D)
   amber: "#F0B429",      // 9.12:1 on #1C1C1F / 8.13:1 on #2B251E
   encounters: "#D370C7", // strokes/icons only, not white-text fills
+  home: "#8FE3D3",       // teal text on dark surfaces / active filter tints
 };
 export const WHITE_TEXT_FILL_SAFE = {
   healthcare: "#0E8144",   // 4.95:1 with white
