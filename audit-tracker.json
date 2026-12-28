@@ -91,7 +91,7 @@
     "axe_violations": 0,
     "page_errors": 0,
     "header_icon_hit_targets_uniform_px": 44,
-    "remaining_sub_24px_target_outliers": 12,
+    "remaining_sub_24px_target_outliers": 6,
     "human_talkback_verdict": "still needed (adb focus gesture pass was inconclusive on 8 Dec)",
     "notes": "Demo data only; private reports in SHOS-artifacts/beta-sim/. Findings and fixes in docs/audits.md."
   },
@@ -103,7 +103,7 @@
     "failed": 0,
     "page_errors": 0,
     "scope": "V1-A 24-month volume + backup round-trip + post-import ID counter; V1-B near-quota rollback + expired-Trash reclamation; V1-C same-timezone UK DST clock jump; V2-A double-merge idempotency; V2-B multi-timezone via plaintext backup re-import",
-    "diagnostics": "1000 unpaginated encounter cards, ~16-17s Home mount, ~2.8-4.8s 1.92MB backup export, 3.95M localStorage chars near quota, expired Trash bytes persist",
+    "diagnostics": "before paging: 1000 rendered encounter cards, 5621ms Encounters nav, 2465ms Home click actionability; after paging: 40 rendered cards, ~316-426ms Encounters nav, ~327ms actionability, 1.8s 1.92MB backup export, 3.95M localStorage chars near quota, expired Trash bytes reclaimed on TrashScreen open (3,953,143 -> 3,620,115 chars). Home render ~15s is mostly idle/off-main-thread (264 DOM nodes) and remains under investigation, not claimed fixed.",
     "non_claims": "Browser-only; no Android OS alarms/Doze/Keystore/Data Key disposal/widgets/TalkBack",
     "notes": "Synthetic non-seed_ fixtures classified as real data by isDemoData(); private reports in SHOS-artifacts/longevity/. Findings in docs/audits.md."
   },

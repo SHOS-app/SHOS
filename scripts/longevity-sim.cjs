@@ -251,8 +251,8 @@ async function boot(browser, { installClock = false, timezoneId = "Europe/London
   return { context, page, pageErrors };
 }
 
-async function nav(page, label, timeout = 5000) {
-  await dismissPrompts(page);
+async function nav(page, label, timeout = 5000, { skipDismiss = false } = {}) {
+  if (!skipDismiss) await dismissPrompts(page);
   const bar = page.getByRole("navigation", { name: "Main navigation" });
   const tab = bar.getByRole("button", { name: label, exact: true }).first();
   if (!(await tab.count())) throw new Error(`nav("${label}") missing`);
@@ -379,16 +379,75 @@ async function scenarioA(browser) {
     check(name, !(exported.data.encounters || []).some((e) => /^seed_/.test(e.id)),
       "no seed IDs introduced by import");
 
-    // Long-list render cost (diagnostic) and non-vacuity of DOM count.
-    await nav(page, "Encounter");
-    await page.waitForFunction(() => (document.body.innerText || "").includes("Simulated encounter"), undefined, { timeout: 15000 }).catch(() => {});
-    r.diagnostics.encounterCards = await page.locator("text=/Simulated encounter/").count();
-    check(name, r.diagnostics.encounterCards > 20, "long Encounters list actually renders", `${r.diagnostics.encounterCards} cards`);
-
-    const t1 = Date.now();
+    // Isolated render diagnostics (Batch 0): measure Encounters nav FROM Home
+    // (no 1,000-card teardown inside the timer) and Home mount FROM Settings
+    // (not from a freshly-unmounted Encounters list). dismissPrompts() runs
+    // BEFORE each timer so modal dismissal is never counted as render cost.
+    // Full-dataset integrity is asserted from the encrypted export above
+    // (1,000 encounters); the DOM count only proves cards actually render and
+    // stays valid once the list is paged (no `> 20` page-size coupling).
     await nav(page, "Home");
+    await dismissPrompts(page);
+    const tEnc = Date.now();
+    await nav(page, "Encounter", 15000, { skipDismiss: true });
+    await page.waitForFunction(() => (document.body.innerText || "").includes("Simulated encounter"), undefined, { timeout: 15000 }).catch(() => {});
+    r.diagnostics.encounterNavMs = Date.now() - tEnc;
+    r.diagnostics.encounterCards = await page.locator("text=/Simulated encounter/").count();
+    check(name, r.diagnostics.encounterCards > 0 && r.diagnostics.encounterCards <= 40,
+      "long Encounters list renders one bounded page", `${r.diagnostics.encounterCards} cards`);
+    check(name, r.diagnostics.encounterNavMs < 5000, "Encounters page renders within bound", `${r.diagnostics.encounterNavMs} ms`);
+    const showing = await page.getByText(/Showing 40 of 1000 activities/i).count();
+    check(name, showing > 0, "paged list reports full-set total");
+    const showMore = page.getByRole("button", { name: "Show more", exact: true }).first();
+    if (await showMore.count()) {
+      const pager = await page.evaluate(() => {
+        const btn = [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === "Show more");
+        const id = btn?.getAttribute("aria-controls");
+        return { targetExists: !!(id && document.getElementById(id)), expanded: btn?.getAttribute("aria-expanded"), height: Math.round(btn?.getBoundingClientRect().height || 0) };
+      });
+      check(name, pager.targetExists && pager.expanded === "false" && pager.height >= 24,
+        "Show more has durable aria-controls and >=24px target", JSON.stringify(pager));
+      await showMore.click({ timeout: 10000 });
+      const afterMore = await page.locator("text=/Simulated encounter/").count();
+      check(name, afterMore === 80, "Show more reveals one incremental page", `${afterMore} cards`);
+      const showLess = page.getByRole("button", { name: "Show less", exact: true }).first();
+      await showLess.click({ timeout: 10000 });
+      const afterLess = await page.locator("text=/Simulated encounter/").count();
+      check(name, afterLess === 40, "Show less returns to the first page", `${afterLess} cards`);
+    }
+
+    // Isolated Home mount: park on Healthcare (a real bottom-nav tab with no
+    // encounter cards mounted), then click Home and time only Home's render.
+    await nav(page, "Healthcare");
+    await dismissPrompts(page);
+    // Optional one-off CPU profile of Home mount: SHOS_PROFILE_HOME=1 node scripts/longevity-sim.cjs
+    const profiler = process.env.SHOS_PROFILE_HOME === "1" ? await page.context().newCDPSession(page) : null;
+    if (profiler) {
+      await profiler.send("Profiler.enable");
+      await profiler.send("Profiler.setSamplingInterval", { interval: 200 });
+      await profiler.send("Profiler.start");
+    }
+    const tHome = Date.now();
+    await nav(page, "Home", 15000, { skipDismiss: true });
+    const tHomeClick = Date.now();
+    r.diagnostics.homeClickActionabilityMs = tHomeClick - tHome;
     await page.waitForFunction(() => (document.body.innerText || "").includes("Status at a glance"), undefined, { timeout: 15000 }).catch(() => {});
-    r.diagnostics.homeMountMs = Date.now() - t1;
+    r.diagnostics.homeRenderMs = Date.now() - tHomeClick;
+    r.diagnostics.homeMountMs = Date.now() - tHome;
+    if (profiler) {
+      const { profile } = await profiler.send("Profiler.stop");
+      const counts = new Map();
+      for (const id of profile.samples || []) counts.set(id, (counts.get(id) || 0) + 1);
+      const self = new Map();
+      for (const n of profile.nodes) {
+        const key = `${n.callFrame.functionName || "(anonymous)"} @ ${n.callFrame.url.split("/").pop()}:${n.callFrame.lineNumber + 1}`;
+        self.set(key, (self.get(key) || 0) + (counts.get(n.id) || 0));
+      }
+      console.log("HOME PROFILE top self samples:");
+      for (const [k, v] of [...self.entries()].sort((a, b) => b[1] - a[1]).slice(0, 20)) console.log(" ", v, k);
+    }
+    r.diagnostics.homeDomNodes = await page.evaluate(() => document.querySelectorAll("*").length);
+    r.diagnostics.homeMainTextLen = await page.evaluate(() => (document.querySelector("main")?.innerText || "").length);
     r.diagnostics.storageChars = await storageChars(page);
     check(name, !(await quotaAlertVisible(page)), "no quota alert on 2,000-log dataset");
 
@@ -397,9 +456,7 @@ async function scenarioA(browser) {
     // Encounters need only a Title (Contacts has mandatory detail gates).
     // 1,000 unpaginated cards jank the main thread on this 4 GB box; allow
     // a bounded 30s and record that cost as a diagnostic (not a pass/fail).
-    const tNav = Date.now();
     await nav(page, "Encounter", 30_000);
-    r.diagnostics.encounterNavMs = Date.now() - tNav;
     await page.getByRole("button", { name: "Add encounter" }).first().click({ timeout: 30_000 });
     await page.getByRole("textbox", { name: /Title/i }).first().fill("Sim Post Import");
     await page.getByRole("button", { name: "Save", exact: true }).first().click({ timeout: 30_000 });

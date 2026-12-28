@@ -1439,10 +1439,34 @@ function ActivityLanding({ T, onOpenEncounter, onAdd, encounters, refresh, delet
     .filter((session) => session.status === "active" || session.items.length > 0)
     .sort((a, b) => String(b.startAt || b.items.at(-1)?.date || "").localeCompare(String(a.startAt || a.items.at(-1)?.date || ""))), [sessions, encountersList, kinkNameById]);
   const activeSession = sessionSummaries.find((session) => session.status === "active") || null;
-  // ADDED — real ask: desktop grid grouped consecutively by month, since
-  // "visible" is already newest-first this is a plain contiguous grouping,
-  // see dateGrouping.js.
-  const visibleGroups = groupConsecutive(visible, (e) => monthLabel(e.date));
+  // 28 Dec 2026 — paged RENDERING over the full filtered set. `visible` stays
+  // unwindowed: Select all / Deselect all, bulk archive/delete and the
+  // aria-live count must see every matching encounter, and Home/doxyPep/
+  // backup/calendar derivations read the repository directly, never this list.
+  // Only the DOM cards are capped per page; grouping runs on the page so
+  // unrendered months never leave empty headings behind.
+  const PAGE_SIZE = 40;
+  const [visibleLimit, setVisibleLimit] = useState(PAGE_SIZE);
+  const showMoreRef = useRef(null);
+  const showLessRef = useRef(null);
+  // Reset on every `visible` identity change (sort, date filter, session chip,
+  // query, showArchived, anonymise, late registry resolution, refresh/undo) so
+  // newly included or restored records are never stranded on a hidden page.
+  useEffect(() => { setVisibleLimit(PAGE_SIZE); }, [visible]);
+  const pagedVisible = useMemo(() => visible.slice(0, visibleLimit), [visible, visibleLimit]);
+  const hasMoreEncounters = visible.length > visibleLimit;
+  const visibleGroups = useMemo(() => groupConsecutive(pagedVisible, (e) => monthLabel(e.date)), [pagedVisible]);
+  const handleShowMore = () => {
+    const next = visibleLimit + PAGE_SIZE;
+    setVisibleLimit(next);
+    // Keep keyboard focus on a real control when "Show more" disappears on the
+    // last expansion, instead of letting it fall to <body>.
+    requestAnimationFrame(() => (visible.length > next ? showMoreRef.current : showLessRef.current)?.focus());
+  };
+  const handleShowLess = () => {
+    setVisibleLimit(PAGE_SIZE);
+    requestAnimationFrame(() => showMoreRef.current?.focus());
+  };
 
   return (
     <div style={{ background: T.bg, minHeight: "calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))" }}>
@@ -1489,7 +1513,7 @@ function ActivityLanding({ T, onOpenEncounter, onAdd, encounters, refresh, delet
         {/* ADDED 26 Aug 2026 — real ask: bulk action toolbar. */}
         {selectMode && (
           <div style={{ background: "#1B1B1F", padding: "10px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", rowGap: 8, boxSizing: "border-box", width: "100%", maxWidth: 760, margin: "0 auto" }}>
-            <span style={{ fontSize: TYPE.control.fontSize, color: "#FFFFFF", fontWeight: 600 }}>{tr("encounters.selectedCount", "{count} selected", { count: selectedIds.length })}</span>
+            <span role="status" aria-live="polite" style={{ fontSize: TYPE.control.fontSize, color: "#FFFFFF", fontWeight: 600 }}>{tr("encounters.selectedCount", "{count} selected", { count: selectedIds.length })}</span>
             <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
               {/* ADDED 1 Sep 2026 — real ask: "option to select all...
                   rather than manual 1 by 1", scoped to whatever's
@@ -1683,7 +1707,7 @@ function ActivityLanding({ T, onOpenEncounter, onAdd, encounters, refresh, delet
             <button onClick={() => setDismissedPrepWarning(true)} aria-label="Dismiss PrEP coverage note" style={{ flex: "0 0 auto", width: 24, height: 24, marginTop: -1, marginBottom: -1, display: "grid", placeItems: "center", borderRadius: 999, border: "none", background: "transparent", color: T.textSecondary, cursor: "pointer", fontSize: 14, lineHeight: 1, padding: 0, marginLeft: 4, WebkitAppearance: "none", MozAppearance: "none", appearance: "none" }}>×</button>
           </div>
         )}
-      <div style={{ padding: "4px 16px" }}>
+      <div id="encounter-list" style={{ padding: "4px 16px" }}>
         {visible.length === 0 && (
           <EmptyState
             T={T}
@@ -1720,6 +1744,27 @@ function ActivityLanding({ T, onOpenEncounter, onAdd, encounters, refresh, delet
             </div>
           </div>
         ))}
+        {(hasMoreEncounters || visibleLimit > PAGE_SIZE) && (
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, marginTop: 12 }}>
+            <div style={{ fontSize: 12, color: T.textSecondary }}>
+              {tr("encounters.showingCount", "Showing {shown} of {total} activities", { shown: pagedVisible.length, total: visible.length })}
+            </div>
+            <div style={{ display: "flex", gap: 8 }}>
+              {hasMoreEncounters && (
+                <button ref={showMoreRef} type="button" onClick={handleShowMore} aria-expanded={false} aria-controls="encounter-list"
+                  style={{ minHeight: 44, padding: "8px 18px", borderRadius: radius.full, border: `1px solid ${T.encountersPink}`, background: T.surface, color: T.encountersPink, fontSize: TYPE.control.fontSize, fontWeight: 700, cursor: "pointer", fontFamily: FONT_FAMILY }}>
+                  {tr("encounters.showMore", "Show more")}
+                </button>
+              )}
+              {visibleLimit > PAGE_SIZE && (
+                <button ref={showLessRef} type="button" onClick={handleShowLess} aria-expanded={true} aria-controls="encounter-list"
+                  style={{ minHeight: 44, padding: "8px 18px", borderRadius: radius.full, border: `1px solid ${T.border}`, background: T.surface, color: T.textPrimary, fontSize: TYPE.control.fontSize, fontWeight: 700, cursor: "pointer", fontFamily: FONT_FAMILY }}>
+                  {tr("encounters.showLess", "Show less")}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
       </div>
       </div>
       {/* ADDED 26 Aug 2026 — real ask: undo for delete. */}

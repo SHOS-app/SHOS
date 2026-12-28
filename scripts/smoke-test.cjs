@@ -1802,6 +1802,7 @@ async function testTimezoneWallClockRoundTrip(browser) {
 
       // Open it back up and read what the user would actually see.
       step = "open saved encounter";
+      await revealEncounterCard(page, "Timezone probe");
       const savedEncounter = page.getByText("Timezone probe", { exact: true }).first();
       try {
         await savedEncounter.waitFor({ state: "visible", timeout: 10000 });
@@ -3545,6 +3546,14 @@ async function testContactEditFormRenders(page) {
 // These four add-and-read flows deliberately use the smallest valid form
 // payload for each record type. They protect the core CRUD entry points from
 // silently losing a required field or failing to refresh the list after save.
+// Paged Encounters rendering (28 Dec): a saved card can be outside the first
+// 40 under "Oldest first" sort. Filter to its exact title so the flow verifies
+// the real saved record rather than depending on page position.
+async function revealEncounterCard(page, title) {
+  const box = page.locator('input[placeholder="Search encounters"]').first();
+  if (await box.count()) await box.fill(title);
+}
+
 async function testAddEncounterCrud(page) {
   console.log("\n[29/32] Add encounter CRUD flow");
   const title = `Smoke Test Encounter ${Date.now()}`;
@@ -3556,6 +3565,7 @@ async function testAddEncounterCrud(page) {
   await sheet.getByLabel("Title").fill(title);
   await sheet.getByRole("button", { name: "Save", exact: true }).click({ timeout: 5000 });
   await sheet.waitFor({ state: "detached", timeout: 8000 });
+  await revealEncounterCard(page, title);
   await page.getByText(title, { exact: true }).waitFor({ state: "visible", timeout: 8000 });
   console.log("  ok - encounter created and rendered");
 }

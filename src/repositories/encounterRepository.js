@@ -664,6 +664,26 @@ function normalizeActivityDetails(arr) {
   }));
 }
 
+// 28 Dec 2026 — defensive-default merge + normalisation is deterministic for a
+// given stored array, but Home alone calls getAll() 3x on mount and 60s polls
+// call it again. Cache the normalised rows keyed by the `encounters` ARRAY
+// REFERENCE: every mutator reassigns `encounters` BEFORE await persist(), so a
+// concurrent read during encryption misses automatically, and a failed-save
+// rollback to raw `__lastGood` recomputes normalisation from the rolled-back
+// data. No separate invalidation list that could drift. Always structuredClone
+// on return: 36 call sites sort/mutate their copies in place.
+let normalisedCache = { source: null, rows: null };
+function normaliseEncounter(e) {
+  const merged = { ...DEFAULT_ENCOUNTER, ...e };
+  return { ...merged, kinksInvolved: normalizeKinkSelections(merged.kinksInvolved), activityDetails: normalizeActivityDetails(merged.activityDetails), myRole: normalizeRoleCasing(merged.myRole) };
+}
+function normalisedRows(source) {
+  if (normalisedCache.source === source) return normalisedCache.rows;
+  const rows = source.map(normaliseEncounter);
+  normalisedCache = { source, rows };
+  return rows;
+}
+
 export const EncounterRepository = {
   // CHANGED 18 Aug 2026 — same defensive-merge fix applied across every
   // repository this session: an encounter saved before some future
@@ -673,20 +693,14 @@ export const EncounterRepository = {
   // and new role-aware encounters both read back in the current shape.
   async getAll() {
     await ensureLoaded();
-    return structuredClone(
-      encounters.map((e) => {
-        const merged = { ...DEFAULT_ENCOUNTER, ...e };
-        return { ...merged, kinksInvolved: normalizeKinkSelections(merged.kinksInvolved), activityDetails: normalizeActivityDetails(merged.activityDetails), myRole: normalizeRoleCasing(merged.myRole) };
-      })
-    );
+    return structuredClone(normalisedRows(encounters));
   },
 
   async getById(id) {
     await ensureLoaded();
     const found = encounters.find((e) => e.id === id);
     if (!found) return null;
-    const merged = { ...DEFAULT_ENCOUNTER, ...found };
-    return structuredClone({ ...merged, kinksInvolved: normalizeKinkSelections(merged.kinksInvolved), activityDetails: normalizeActivityDetails(merged.activityDetails), myRole: normalizeRoleCasing(merged.myRole) });
+    return structuredClone(normaliseEncounter(found));
   },
 
   // Every encounter that lists this contact as an attendee — the read
@@ -694,14 +708,7 @@ export const EncounterRepository = {
   // and by the Contact Profile Timeline.
   async getByAttendee(contactId) {
     await ensureLoaded();
-    return structuredClone(
-      encounters
-        .filter((e) => e.attendeeIds.includes(contactId))
-        .map((e) => {
-          const merged = { ...DEFAULT_ENCOUNTER, ...e };
-          return { ...merged, kinksInvolved: normalizeKinkSelections(merged.kinksInvolved), activityDetails: normalizeActivityDetails(merged.activityDetails), myRole: normalizeRoleCasing(merged.myRole) };
-        })
-    );
+    return structuredClone(normalisedRows(encounters).filter((e) => e.attendeeIds.includes(contactId)));
   },
 
   async create(data) {
@@ -797,5 +804,15 @@ export const EncounterRepository = {
     encounters = newEncounters;
     nextEncounterNumber = computeNextEncounterNumber(encounters);
     await persist();
+  },
+
+  // Test-only reset, matching ContactRepository.__testOnlyReset(). Clears the
+  // normalised snapshot cache alongside the in-memory rows so tests never
+  // inherit another test's loaded dataset.
+  __testOnlyReset() {
+    encounters = null;
+    loadPromise = null;
+    nextEncounterNumber = null;
+    normalisedCache = { source: null, rows: null };
   },
 };

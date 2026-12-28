@@ -278,12 +278,13 @@ Cut after challenge: Contacts duplicate-scan gating (would hide the only way
 to open the panel), Encounters attendee map, and the widget/design pass (theme
 re-render, ring arc, 9sp floor, general spacing).
 
-## Release authenticity — 8 Dec 2026
+## Release authenticity — 8 Dec 2026 (superseded 9 Dec)
 
-- The beta keeps the committed debug signing key (owner decision in
-  `docs/RELEASE-DECISIONS.md` §6); changing it now would strand installed
-  copies and cost users their data. Private keystore stays a hard-cut
-  decision, not a mid-beta change.
+- **SUPERSEDED:** the 8 Dec position was to keep the committed debug signing
+  key per `docs/RELEASE-DECISIONS.md` §6. On 9 Dec the owner executed the
+  private-signing hard cut recorded in `docs/RELEASE-DECISIONS.md` §7:
+  `com.shos.secure`, a private keystore outside the repo, and the `secure`
+  release publishing `SHOS-secure.apk` + checksum. Read §7 for current state.
 - `build-apk.yml` now publishes `SHOS.apk.sha256` beside the APK and includes
   a verification instruction in the release notes. This proves the downloaded
   file matches the CI build for the named commit; it does not prove the
@@ -631,6 +632,55 @@ swatches / Customise links, Calendar chevrons / Filter, and info affordances.
 The 6 remaining screens are inline text links exempt under WCAG 2.5.8. Guarded
 by `smallTapTargetsGuard.test.js` (4).
 
+### 28 Dec (fifth pass) — long-list work, measurement isolation, quiet hours
+
+**Isolated baseline (before):** `scripts/longevity-sim.cjs` V1-A previously
+confounded Home mount with unmounting 1,000 rendered EncounterCards and
+`dismissPrompts`. Split into independent timers (`skipDismiss` + park on a
+different bottom-nav tab), with `dismissPrompts` always outside the clock,
+plus `homeDomNodes`, `homeClickActionabilityMs` and `homeRenderMs`
+diagnostics. A direct `vite-node` benchmark measured `EncounterRepository.getAll()`
+at ~19 ms warm on 1,000 records. A CPU profile showed Home's ~15 s is mostly
+idle/off-main-thread time, NOT repository CPU or DOM rendering (Home renders
+264 DOM nodes / 1,241 characters), so paging Encounters alone was never going
+to fix Home mount — recorded as a separate, still-open investigation.
+
+- **Repository normalisation cache (`encounterRepository.js`):** defensive
+  merge + kink/activity/role normalisation is now cached keyed by the
+  `encounters` array reference. Every reassignment (load, mutation before
+  `await persist()`, failed-save rollback to raw `__lastGood`, `replaceAll`)
+  misses automatically; `structuredClone` stays on return for 36 callers that
+  mutate arrays in place. `__testOnlyReset()` added. Guarded by
+  `encounterNormalisationCache.test.js` (3).
+- **Paged Encounters rendering (`SHOS_Encounters_Prototype.jsx`):** 40 cards
+  per page with incremental "Show more" / "Show less". `visible` stays the
+  full filtered/sorted set for Select all / Deselect all, bulk archive/delete,
+  month grouping runs on the current page (no empty month headers), and the
+  page resets on every `visible` identity change. Accessible real `<button>`s
+  with `aria-expanded`, stable `aria-controls="encounter-list"`, visible
+  "Showing X of Y" status, `role="status" aria-live="polite"` on the bulk
+  selection count, ≥44px targets, and keyboard focus handoff when "Show more"
+  disappears. `smoke-test.cjs` filters to the exact card title before asserting
+  a saved encounter is visible, so "Oldest first" + >40 records cannot strand
+  a flow. Guarded by `encounterListPaginationGuard.test.js` (3) and 5 new
+  longevity behavioural checks.
+- **Measured result (V1-A, same 1,000-encounter / 2,000-log fixture):**
+  `encounterNavMs` 5,621 → 316–426 ms, rendered cards 1,000 → 40,
+  `homeClickActionabilityMs` 2,465 → 327 ms. Full-dataset integrity still
+  asserted from the encrypted export (`1000 vs 1000`), with 35/35 longevity
+  checks green. `homeRenderMs` ~15 s unchanged and explicitly not claimed fixed.
+- **Accessibility audit fix:** `beta-sim` P3 exposed 3 axe `color-contrast`
+  nodes on Medication's 16px bold adherence tiles (`#148a1e` on `#ecf7f4`
+  4.09:1; `#d93838` on `#fcf1f1` 4.15:1). Switched those numbers to
+  `T.actionGreenText` / `T.actionRedText` (text-safe variants) while keeping
+  fill accents; `beta-sim` 0 axe violations again. `beta-sim.cjs` now records
+  failing selectors and contrast measurements in its private report. Also
+  raised the Medication "Dismiss the dose timing advice" icon to >=24px.
+- **Quiet-hours coverage:** `src/repositories/quietHours.test.js` (7) now
+  pins `isWithinQuietHours` / `quietHoursEndAfter` (midnight wrap, same-day,
+  inclusive start / exclusive end, zero-length, exact-end deferral) — previously
+  zero test references.
+
 **Deliberately kept (explicit design decisions, documented in code):** Clinic
 Visit `symptomTypeIds` vs `symptomsDiscussedIds` (tag vocabulary vs dated
 occurrences); Contraception `intervalDays` vs `nextDueDate` (owner-requested
@@ -645,6 +695,6 @@ controls (disclosure level vs widget tier, CLAUDE.md architecture rule #5).
 Obsolete or retired duplicates (`Testing.mostRecent`,
 `Encounter.myDoxyPepStatus`, `ClinicVisits.resultIds`, `followUpNeeded`,
 `Vaccination.clinicVisitIds`) are already out of the UI.
-- **Remaining:** 12 sub-24px target outlier screens (mostly inline text links
-  exempt under WCAG 2.5.8 plus a few 18–20px icon controls), unpaginated long
-  lists, human TalkBack/airplane-mode/iOS checks.
+- **Remaining (as of the 28 Dec fourth pass):** 6 sub-24px target outlier
+  screens / 15 targets, all inline text links exempt under WCAG 2.5.8;
+  unpaginated long lists; human TalkBack/airplane-mode/iOS checks.

@@ -16,5 +16,6 @@ export const APP_CHANGELOG = {
     "Removed duplicate entries: one swab type, one injection-site list, one dose-reminder switch, and one date filter in Global Search.",
     "Saving now explains what actually went wrong, offers a saved-data check and reload, and never says a dose was logged unless it was saved.",
     "More small buttons and icons now have comfortable tap targets without changing how screens look.",
+    "Long Encounter lists now show 40 at a time with Show more / Show less, so big histories stay quick while totals, search and bulk actions still cover every record.",
   ],
 };

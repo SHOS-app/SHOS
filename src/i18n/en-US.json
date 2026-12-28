@@ -107,6 +107,9 @@
     "settings": "Contacts settings"
   },
   "encounters": {
+    "showingCount": "Showing {shown} of {total} activities",
+    "showMore": "Show more",
+    "showLess": "Show less",
     "addEncounter": "Add Encounter",
     "editEncounter": "Edit Encounter",
     "title": "Encounter",

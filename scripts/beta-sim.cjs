@@ -148,7 +148,14 @@ async function axeRun(page) {
     runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
   }));
   return {
-    violations: res.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length })),
+    violations: res.violations.map((v) => ({
+      id: v.id,
+      impact: v.impact,
+      nodes: v.nodes.length,
+      // Concrete failing selectors + axe's own contrast measurement, so a
+      // regression can be fixed without re-running a blind probe.
+      detail: v.nodes.map((n) => `${n.target.join(" ")} :: ${(n.failureSummary || "").replace(/\s+/g, " ").slice(0, 200)}`).slice(0, 5),
+    })),
   };
 }
 

@@ -641,7 +641,7 @@ function MedicationCard({ med, onLogDose, onLogRefill, onLogWaste, onCorrectStoc
             aria-label={`Dismiss the dose timing advice for ${med.name || "this medication"}`}
             onClick={dismissTimingAdvisory}
             onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); dismissTimingAdvisory(); } }}
-            style={{ flexShrink: 0, marginTop: 1, cursor: "pointer", color: T.textDisabled}}
+            style={{ flexShrink: 0, padding: 6, boxSizing: "content-box", marginTop: -5, marginRight: -5, marginBottom: -5, marginLeft: -5, cursor: "pointer", color: T.textDisabled}}
           />
         </div>
       )}
@@ -731,9 +731,12 @@ function MedicationCard({ med, onLogDose, onLogRefill, onLogWaste, onCorrectStoc
       {stock.tracked && adherence && (() => {
         const toneFor = (ratio) => ratio === null ? "neutral" : ratio >= 0.8 ? "green" : ratio >= 0.5 ? "amber" : "red";
         const tone = (name) => {
-          if (name === "green") return { accent: T.actionGreen, bg: darkMode ? "#5FD9A440" : "#1B9E7715", border: darkMode ? "#5FD9A466" : "#1B9E7740" };
+          // Text-safe variants for the bold numbers on their own light tints:
+          // ACTION.green/red fill colours measure 4.09/4.15:1 there, below
+          // WCAG AA 4.5:1 for 16px bold text. accent stays the fill/stroke.
+          if (name === "green") return { accent: T.actionGreen, text: T.actionGreenText, bg: darkMode ? "#5FD9A440" : "#1B9E7715", border: darkMode ? "#5FD9A466" : "#1B9E7740" };
           if (name === "amber") return { accent: "#F59E0B", text: darkMode ? ACTION.amber : T.textPrimary, bg: darkMode ? "#F59E0B12" : "#F59E0B15", border: "#F59E0B66" };
-          if (name === "red") return { accent: T.actionRed, bg: `${T.actionRed}12`, border: `${T.actionRed}66` };
+          if (name === "red") return { accent: T.actionRed, text: T.actionRedText, bg: `${T.actionRed}12`, border: `${T.actionRed}66` };
           return { accent: T.medsBlue, bg: `${T.medsBlue}15`, border: `${T.medsBlue}40` };
         };
         const ratio7 = adherence.sevenDay.expected > 0 ? adherence.sevenDay.hit / adherence.sevenDay.expected : null;
