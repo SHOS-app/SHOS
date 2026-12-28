@@ -71,7 +71,7 @@ describe("second-pass extrapolation fixes", () => {
     expect(capped.filter((r) => r.type === "encounter")).toHaveLength(30);
     // The old global .slice(0, 30) dropped all five of these.
     expect(capped.filter((r) => r.type === "contact")).toHaveLength(5);
-    expect(SEARCH).toContain("return capResultsPerType(sorted)");
+    expect(read("src/calculations/globalSearchFilters.js")).toContain("return capResultsPerType(sorted)");
   });
 
   it("indexes kinks carried only in an encounter's activityDetails", async () => {
@@ -94,15 +94,16 @@ describe("second-pass extrapolation fixes", () => {
 });
 
 describe("screen wiring for kink-first search", () => {
-  it("offers kink chips and filters results by selected kink", () => {
-    expect(SEARCH).toContain("const [kinkFilter, setKinkFilter] = useState(null)");
-    expect(SEARCH).toContain("const kinkChips = useMemo(");
-    expect(SEARCH).toContain("(!kinkFilter || (r.kinkPairs || []).some((k) => k.id === kinkFilter))");
-    expect(SEARCH).toContain("setKinkFilter(active ? null : k.id)");
+  it("keeps kink filtering inside the shopping-style Filter & Sort menu", () => {
+    expect(SEARCH).toContain("const [showFilterMenu, setShowFilterMenu] = useState(false)");
+    expect(SEARCH).toContain('aria-label="Filter and sort"');
+    expect(SEARCH).toContain('<FilterSection title="Kinks">');
+    expect(SEARCH).toContain('toggleIn("kinkIds", k.id)');
+    expect(SEARCH).toContain("applyGlobalSearchFilters");
   });
 
-  it("hides the passive kink chip row under Anonymise mode", () => {
-    expect(SEARCH).toContain("{!anonymise && indexReady && kinkChips.length > 0 && (");
+  it("hides the passive kink, person and age filter vocabularies under Anonymise mode", () => {
+    expect(SEARCH).toMatch(/\{!anonymise && \(\s*<>[\s\S]*?<FilterSection title="Kinks">[\s\S]*?<FilterSection title="People">[\s\S]*?<FilterSection title="Age">/);
   });
 
   it("shows the matched kink, who and when on each result row", () => {

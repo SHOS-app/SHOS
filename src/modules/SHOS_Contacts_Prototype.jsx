@@ -153,7 +153,7 @@ import MyProfileModule from "./SHOS_MyProfile_Prototype";
 // from the shared designTokens.js source of truth instead of being
 // retyped here, so this screen can't silently drift from every other
 // module's "same" color/radius. See designTokens.js.
-import { FONT_FAMILY, NEUTRAL, NEUTRAL_DARK, ACCENTS, ACTION, ACCENT_TEXT_SAFE, ACTION_TEXT_SAFE, BANNER_TEXT, RADIUS, TYPE, resolveDarkAccent, deriveDarkAccent, STICKY_SUBHEADING_TOP } from "../calculations/designTokens";
+import { FONT_FAMILY, NEUTRAL, NEUTRAL_DARK, ACCENTS, ACTION, ACCENT_TEXT_SAFE, ACTION_TEXT_SAFE, BANNER_TEXT, RADIUS, TYPE, resolveDarkAccent, deriveDarkAccent, STICKY_SUBHEADING_TOP , WHITE_TEXT_FILL_SAFE} from "../calculations/designTokens";
 import { useDarkModePreference } from "../calculations/darkModePreference";
 import { useReducedMotion } from "../calculations/useReducedMotion";
 import { useTranslation } from "../i18n/index.js";
@@ -169,6 +169,7 @@ import { useIsDesktopWidth } from "../calculations/responsive";
 // functions, called fresh per-render, same fix.
 function buildLight() {
   return {
+    demoBadgeBg: NEUTRAL.textDisabled,
     ...NEUTRAL,
     contactsTeal: ACCENTS.contacts, actionRed: ACTION.red, actionGreen: ACTION.green, actionAmberText: ACTION.amberText, actionAmberSurface: ACTION.amberSurface,
     // ADDED 10 Sep 2026 — real accessibility fix: darker stand-ins used
@@ -198,6 +199,7 @@ function buildLight() {
 // contactsTeal is already vivid enough to read fine unchanged.
 function buildDark() {
   return {
+    demoBadgeBg: WHITE_TEXT_FILL_SAFE.neutralBadgeDark,
     ...NEUTRAL_DARK,
     // CHANGED — real architecture fix: a customised colour used to
     // reach dark mode unbrightened (harmless while contactsTeal's own
@@ -1902,7 +1904,7 @@ function ContactCard({ contact, onOpen, T, summary = EMPTY_ENCOUNTER_SUMMARY, an
           title={statusCopy.title}
           aria-label={isInactive ? "Inactive contact, tap for details" : "Active contact, tap for details"}
           style={{ width: 8, height: 8, borderRadius: radius.full, background: isInactive ? T.actionRed : T.actionGreen, cursor: "pointer", boxShadow: showStatusInfo ? `0 0 0 4px ${isInactive ? T.actionRed : T.actionGreen}33` : "none", alignItems: "center", justifyContent: "center"}} />
-        <span style={{ fontFamily: FONT_FAMILY, fontWeight: 600, fontSize: 15, color: T.textPrimary }}>{anonymise ? MASKED : displayName(contact)}</span>{contact.isDemo && <span style={{ fontSize: 9, fontWeight: 700, color: "#FFFFFF", background: T.textDisabled, borderRadius: 4, padding: "1px 4px", marginLeft: 6, verticalAlign: "middle" }}>{tr("common.demo", "DEMO")}</span>}
+        <span style={{ fontFamily: FONT_FAMILY, fontWeight: 600, fontSize: 15, color: T.textPrimary }}>{anonymise ? MASKED : displayName(contact)}</span>{contact.isDemo && <span style={{ fontSize: 9, fontWeight: 700, color: "#FFFFFF", background: T.demoBadgeBg, borderRadius: 4, padding: "1px 4px", marginLeft: 6, verticalAlign: "middle" }}>{tr("common.demo", "DEMO")}</span>}
         {/* Age — tuned this round to sit close in size to the name (was
             too small a jump, 12px vs 15px reading as a much bigger drop
             than intended). Now 14px, one step down, not two.

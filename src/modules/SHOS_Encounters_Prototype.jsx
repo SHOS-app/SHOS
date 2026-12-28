@@ -88,7 +88,7 @@ import { useEscapeToClose } from "../components/useEscapeToClose";
 // from the shared designTokens.js source of truth instead of being
 // retyped here, so this screen can't silently drift from every other
 // module's "same" color/radius. See designTokens.js.
-import { FONT_FAMILY, NEUTRAL, NEUTRAL_DARK, ACCENTS, ACTION, ACTION_TEXT_SAFE, RADIUS, TYPE, resolveDarkAccent } from "../calculations/designTokens";
+import { FONT_FAMILY, NEUTRAL, NEUTRAL_DARK, ACCENTS, ACTION, ACTION_TEXT_SAFE, DARK_TEXT_SAFE, WHITE_TEXT_FILL_SAFE, RADIUS, TYPE, resolveDarkAccent } from "../calculations/designTokens";
 import { collapseChips } from "../calculations/chipVisibility";
 import { useDarkModePreference } from "../calculations/darkModePreference";
 import { useTranslation } from "../i18n/index.js";
@@ -113,7 +113,7 @@ import { buildAnonymousContacts } from "../calculations/anonymousContacts";
 function buildLight() {
   return {
     ...NEUTRAL,
-    encountersPink: ACCENTS.encounters, actionRed: ACTION.red, actionGreen: ACTION.green,
+    encountersPink: ACCENTS.encounters, encountersFill: ACCENTS.encounters, actionRed: ACTION.red, actionGreen: ACTION.green,
     medication: ACCENTS.medication,
     // ADDED 10 Sep 2026 — see Contacts.jsx's own comment: darker stand-ins
     // for actionRed/actionGreen-as-text-on-its-own-tint only (encountersPink
@@ -142,13 +142,17 @@ function buildDark() {
   return {
     ...NEUTRAL_DARK,
     encountersPink: resolveDarkAccent("encounters", ACCENTS.encounters, "#D370C7"),
+    // Filled controls with white text use the darker companion (#8E2F7C,
+    // 7.37:1); #D370C7 stays for thin strokes/icons on dark.
+    encountersFill: WHITE_TEXT_FILL_SAFE.encounters,
     actionRed: resolveDarkAccent("actionRed", ACTION.red, "#FF7A7E"), actionGreen: resolveDarkAccent("actionGreen", ACTION.green, "#5FD9A4"),
     medication: resolveDarkAccent("medication", ACCENTS.medication, "#5B85F5"),
+    actionAmberText: DARK_TEXT_SAFE.amber,
     // Dark mode's resolved actionRed/actionGreen already have real
     // headroom against a near-black background — no separate darker text
     // variant needed, so these just reuse the same values as above.
     actionRedText: resolveDarkAccent("actionRed", ACTION.red, "#FF7A7E"), actionGreenText: resolveDarkAccent("actionGreen", ACTION.green, "#5FD9A4"),
-    navActive: resolveDarkAccent("encounters", ACCENTS.encounters, "#D370C7"), fabBg: resolveDarkAccent("encounters", ACCENTS.encounters, "#D370C7"), fabIcon: "#FFFFFF",
+    navActive: WHITE_TEXT_FILL_SAFE.encounters, fabBg: WHITE_TEXT_FILL_SAFE.encounters, fabIcon: "#FFFFFF",
   };
 }
 const radius = RADIUS;
@@ -489,7 +493,7 @@ function RegistryTagPicker({ label, value, onChange, T, registry, placeholder, e
             Protection's "No barrier method"). Rendered as a dashed outline so
             it never reads as a stored selection the user could un-tap. */}
         {derivedChips.map((chip) => (
-          <div key={chip.label} style={{ padding: "4px 9px", borderRadius: radius.full, fontSize: 12, fontWeight: 700, border: `1px dashed ${ACTION.amber}`, color: ACTION_TEXT_SAFE.amber, background: `${ACTION.amber}12`, display: "flex", alignItems: "center", justifyContent: "center", lineHeight: 1.2 }}>
+          <div key={chip.label} style={{ padding: "4px 9px", borderRadius: radius.full, fontSize: 12, fontWeight: 700, border: `1px dashed ${ACTION.amber}`, color: T.actionAmberText, background: `${ACTION.amber}12`, display: "flex", alignItems: "center", justifyContent: "center", lineHeight: 1.2 }}>
               {chip.label}
           </div>
         ))}
@@ -538,7 +542,7 @@ function RegistryTagPicker({ label, value, onChange, T, registry, placeholder, e
               <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                 {pendingSuggestion.specific.map((entry) => (
                   <div role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} key={entry.id} onMouseDown={(ev) => ev.preventDefault()} onClick={() => { finalizeEntry(entry.name); setPendingSuggestion(null); }}
-                    style={{ padding: "4px 10px", borderRadius: radius.full, fontSize: 12, fontWeight: 600, background: T.encountersPink, color: "#FFFFFF", cursor: "pointer" }}>
+                    style={{ padding: "4px 10px", borderRadius: radius.full, fontSize: 12, fontWeight: 600, background: T.encountersFill, color: "#FFFFFF", cursor: "pointer" }}>
                     Use "{entry.name}"
                   </div>
                 ))}
@@ -555,7 +559,7 @@ function RegistryTagPicker({ label, value, onChange, T, registry, placeholder, e
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                 <div role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} onMouseDown={(ev) => ev.preventDefault()} onClick={() => { finalizeEntry(pendingSuggestion.suggestion); setPendingSuggestion(null); }}
-                  style={{ padding: "4px 10px", borderRadius: radius.full, fontSize: 12, fontWeight: 600, background: T.encountersPink, color: "#FFFFFF", cursor: "pointer" }}>
+                  style={{ padding: "4px 10px", borderRadius: radius.full, fontSize: 12, fontWeight: 600, background: T.encountersFill, color: "#FFFFFF", cursor: "pointer" }}>
                   Yes, use "{pendingSuggestion.suggestion}"
                 </div>
                 <div role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} onMouseDown={(ev) => ev.preventDefault()} onClick={() => { finalizeEntry(pendingSuggestion.typedAs); setPendingSuggestion(null); }}
@@ -1069,7 +1073,7 @@ function EncounterCard({ encounter, contacts, T, onClick, selectMode = false, se
       style={{ border: `1px solid ${selected ? T.encountersPink : T.border}`, borderRadius: radius.md, background: selected ? `${T.encountersPink}10` : T.surface, padding: 16, marginBottom: 10, cursor: "pointer", display: "flex", gap: 10, position: "relative" }}>
       <Star size={18} style={{ position: "absolute", top: 10, right: 10, color: T.textDisabled }} />
       {selectMode && (
-        <div style={{ width: 22, height: 22, borderRadius: radius.full, border: `2px solid ${selected ? T.encountersPink : T.border}`, background: selected ? T.encountersPink : "transparent", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, alignSelf: "center" }}>
+        <div style={{ width: 22, height: 22, borderRadius: radius.full, border: `2px solid ${selected ? T.encountersPink : T.border}`, background: selected ? T.encountersFill : "transparent", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, alignSelf: "center" }}>
           {selected && <Check size={13} color="#FFFFFF" />}
         </div>
       )}
@@ -1144,7 +1148,7 @@ function EncounterCard({ encounter, contacts, T, onClick, selectMode = false, se
               <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
                 {canonicalProtectionNames(protectionNames).map((name, i) => (
                   name === NO_BARRIER_LABEL ? (
-                    <span key={i} style={{ padding: "2px 8px", borderRadius: "999px", border: `1px dashed ${ACTION.amber}`, color: ACTION_TEXT_SAFE.amber, background: `${ACTION.amber}12`, fontSize: 10, fontWeight: 700, whiteSpace: "nowrap" }}>{name}</span>
+                    <span key={i} style={{ padding: "2px 8px", borderRadius: "999px", border: `1px dashed ${ACTION.amber}`, color: T.actionAmberText, background: `${ACTION.amber}12`, fontSize: 10, fontWeight: 700, whiteSpace: "nowrap" }}>{name}</span>
                   ) : (
                     <span key={i} style={{ padding: "2px 8px", borderRadius: "999px", background: "#5fd9a415", border: "1px solid #5fd9a4", color: T.textPrimary, fontSize: 10, fontWeight: 600, whiteSpace: "nowrap" }}>{name}</span>
                   )
@@ -1466,9 +1470,9 @@ function ActivityLanding({ T, onOpenEncounter, onAdd, encounters, refresh, delet
           keeps its own in-flow shape (it is not a module banner). */}
       <ModuleBanner
         title={tr("encounters.title", "Encounter")}
-        accent={T.encountersPink}
+        accent={T.encountersFill}
         bg={T.bg}
-        notchBand={<div aria-hidden="true" data-notch-band="1" style={{ position: "absolute", left: 0, right: 0, bottom: "100%", height: "env(safe-area-inset-top)", background: T.encountersPink, pointerEvents: "none" }} />}
+        notchBand={<div aria-hidden="true" data-notch-band="1" style={{ position: "absolute", left: 0, right: 0, bottom: "100%", height: "env(safe-area-inset-top)", background: T.encountersFill, pointerEvents: "none" }} />}
         outerStyle={{ overflow: "visible" }}
         onSearch={openEncounterSearch}
         searchLabel="Search encounters"
@@ -1577,7 +1581,7 @@ function ActivityLanding({ T, onOpenEncounter, onAdd, encounters, refresh, delet
               tabIndex={0}
               onClick={() => onAdd(activeSession.id)}
               onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onAdd(activeSession.id); } }}
-              style={{ marginTop: 10, padding: "9px 12px", borderRadius: radius.sm, background: T.encountersPink, color: "#FFFFFF", textAlign: "center", fontSize: TYPE.control.fontSize, fontWeight: 800, cursor: "pointer" }}
+              style={{ marginTop: 10, padding: "9px 12px", borderRadius: radius.sm, background: T.encountersFill, color: "#FFFFFF", textAlign: "center", fontSize: TYPE.control.fontSize, fontWeight: 800, cursor: "pointer" }}
             >
               + Add activity to this session
             </div>
@@ -1962,7 +1966,7 @@ function ActivityDetails({ T, encounterId, onBack, onEdit, onNavigateToRecord, o
                 // single long list.
                 <div key={id} onClick={() => onNavigateToRecord?.("contacts", id)} role={onNavigateToRecord ? "button" : undefined} tabIndex={onNavigateToRecord ? 0 : undefined} aria-label={`Open linked contact: ${anonymise ? ANONYMISED : contactName(contacts, id)}`} onKeyDown={onNavigateToRecord ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onNavigateToRecord("contacts", id); } } : undefined}
                   style={{ padding: "8px 10px", border: `1px solid ${T.border}`, borderRadius: radius.sm, background: T.surfaceVariant, fontSize: TYPE.control.fontSize, color: T.encountersPink, fontWeight: 600, cursor: onNavigateToRecord ? "pointer" : "default", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 8 }}>
-                  <div style={{ width: 24, height: 24, borderRadius: radius.full, background: T.encountersPink, color: "#FFFFFF", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 700, flexShrink: 0 }}>
+                  <div style={{ width: 24, height: 24, borderRadius: radius.full, background: T.encountersFill, color: "#FFFFFF", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 700, flexShrink: 0 }}>
                     {(anonymise ? ANONYMISED : contactName(contacts, id)).split(" ").map((p) => p[0]).filter(Boolean).join("").slice(0, 2).toUpperCase()}
                   </div>
                   {anonymise ? ANONYMISED : contactName(contacts, id)}
@@ -2466,12 +2470,12 @@ function EncounterEditSheet({ T, encounterId, initialSessionId = "", onClose, on
           the 4 real screen-title banners already got, and the shared
           TYPE.sheetTitle token instead of a hand-typed duplicate of it
           (matching Testing/Clinic Visits' own sheet-title banners). */}
-      <div ref={sheetBannerRef} style={{ position: "sticky", top: 0, background: T.encountersPink, padding: 16, borderBottom: "1px solid rgba(0,0,0,0.08)", borderRadius: "0 0 16px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-  <div aria-hidden="true" data-notch-band="1" style={{ position: "absolute", left: 0, right: 0, bottom: "100%", height: "env(safe-area-inset-top)", background: T.encountersPink, pointerEvents: "none" }} />
+      <div ref={sheetBannerRef} style={{ position: "sticky", top: 0, background: T.encountersFill, padding: 16, borderBottom: "1px solid rgba(0,0,0,0.08)", borderRadius: "0 0 16px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+  <div aria-hidden="true" data-notch-band="1" style={{ position: "absolute", left: 0, right: 0, bottom: "100%", height: "env(safe-area-inset-top)", background: T.encountersFill, pointerEvents: "none" }} />
         <h1 style={{ ...TYPE.sheetTitle, margin: 0, color: "#FFFFFF" }}>{isNew ? tr("encounters.addEncounter", "Add Encounter") : tr("encounters.editEncounter", "Edit Encounter")}</h1>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <div onClick={() => canSave && !isSaving && save()} role={canSave ? "button" : undefined} tabIndex={canSave ? 0 : undefined} aria-label="Save" onKeyDown={canSave ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (!isSaving) save(); } } : undefined}
-            style={{ padding: "6px 14px", borderRadius: radius.full, background: canSave ? "#FFFFFF" : "rgba(255,255,255,0.3)", color: canSave ? T.encountersPink : "rgba(255,255,255,0.7)", fontWeight: 700, fontSize: TYPE.control.fontSize, cursor: canSave ? "pointer" : "default" }}>
+            style={{ padding: "6px 14px", borderRadius: radius.full, background: canSave ? "#FFFFFF" : "rgba(255,255,255,0.3)", color: canSave ? T.encountersFill : "rgba(255,255,255,0.7)", fontWeight: 700, fontSize: TYPE.control.fontSize, cursor: canSave ? "pointer" : "default" }}>
             {isSaving ? tr("common.saving", "Saving…") : tr("common.save", "Save")}
           </div>
           <X size={22} color="#FFFFFF" style={{ cursor: "pointer" }} onClick={onClose} aria-label="Close" role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} />
@@ -2613,7 +2617,7 @@ function EncounterEditSheet({ T, encounterId, initialSessionId = "", onClose, on
                   options={[{ value: "", label: tr("encounters.newLocationNoContact", "None") }, ...contacts.map((c) => ({ value: c.id, label: c.name || c.nickname || tr("encounters.unnamedContact", "Unnamed contact") }))]} T={T} />
                 {newLocationError && <div role="status" style={{ fontSize: 12, color: T.actionRed, margin: "6px 0" }}>{newLocationError}</div>}
                 <button type="button" onClick={saveNewLocation}
-                  style={{ minHeight: 44, padding: "8px 14px", borderRadius: radius.sm, border: "none", background: T.encountersPink, color: "#FFFFFF", fontWeight: 700, cursor: "pointer" }}>
+                  style={{ minHeight: 44, padding: "8px 14px", borderRadius: radius.sm, border: "none", background: T.encountersFill, color: "#FFFFFF", fontWeight: 700, cursor: "pointer" }}>
                   {tr("encounters.newLocationSave", "Save location")}
                 </button>
               </div>
@@ -2775,7 +2779,7 @@ function EditUndoToast({ toast, onUndo, onRedo, T }) {
     <div onClick={isUndo ? onUndo : onRedo}
       role="button" tabIndex={0} aria-label={isUndo ? "Undo" : "Redo"} aria-live="polite"
       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (isUndo ? onUndo : onRedo)(); } }}
-      style={{ position: "fixed", top: 64, left: "50%", transform: "translateX(-50%)", width: 340, background: isUndo ? "#1B1B1F" : T.encountersPink, color: "#FFFFFF", borderRadius: 999, padding: "10px 16px", fontSize: TYPE.control.fontSize, fontWeight: 600, textAlign: "center", cursor: "pointer", boxShadow: "0 8px 24px rgba(0,0,0,.25)", zIndex: 230, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+      style={{ position: "fixed", top: 64, left: "50%", transform: "translateX(-50%)", width: 340, background: isUndo ? "#1B1B1F" : T.encountersFill, color: "#FFFFFF", borderRadius: 999, padding: "10px 16px", fontSize: TYPE.control.fontSize, fontWeight: 600, textAlign: "center", cursor: "pointer", boxShadow: "0 8px 24px rgba(0,0,0,.25)", zIndex: 230, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
       {isUndo ? <Check size={14} /> : <RefreshCcw size={14} />}
       {isUndo ? "Encounter updated — tap to undo" : "Undone — tap to redo"}
     </div>

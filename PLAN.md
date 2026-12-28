@@ -6,19 +6,15 @@ the audit index lives in `docs/audits.md` with `audit-tracker.json`.
 
 ## Current queue
 
-1. **Dark + colour-blind contrast batch** (next code batch, measured by
-   `scripts/theme-parity.cjs`): five dark+CVD colour-contrast failures across
-   Home, Contacts, Encounter, Medication and Healthcare (3.03:1–3.77:1 where
-   dark-resolved accents are used as filled button backgrounds with white text
-   or as small text on dark surfaces). Exact measurements in `docs/audits.md`.
-2. **Triage remaining measured follow-up defects from `docs/audits.md`:**
+1. **Triage remaining measured follow-up defects from `docs/audits.md`:**
    12 sub-24px target outlier screens (mostly inline text links, plus a few
    18–20px icon controls), unpaginated long lists (~16–17 s Home mount with
    1,000 encounters), and App Lock/quiet-hours cycles in browser beta v2.
    Storage safety (no phantom writes, expired-Trash purge, near-quota warning),
    folder-permission memory, canonical location types + Untyped filter,
-   dark-mode green Save/Add, and the highest-count tap targets were shipped in
-   the 28 Dec batch.
+   dark-mode green Save/Add, the highest-count tap targets, Global Search
+   Filter & Sort menu, two-role dark+CVD colour safety (15 checks / 0 failures)
+   and the plain-English About changelog were shipped in the 28 Dec batches.
 3. **Remaining device-only release checks** (human/owner-gated; TalkBack left
    for end/later by owner instruction): airplane-mode pass (skipped at owner
    request), unsampled notification-timing checks (early-dose cancellation,

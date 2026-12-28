@@ -216,3 +216,17 @@ non-claims are in `docs/audits.md` and `audit-tracker.json`
   idempotency, London → New York backup re-import); new `scripts/theme-parity.cjs`
   measured 5 dark+CVD contrast failures for the next bounded batch. Full
   details in `docs/audits.md`.
+
+## 28 Dec second pass — search filters, dark/CVD contrast, changelog
+
+- **Global Search:** permanently visible kink buttons replaced by a
+  shopping-style **Filter & Sort** menu (Sort, Record types, Date presets +
+  From/To, Kinks, People, Age bands), with Anonymise hiding the passive
+  vocabularies.
+- **Dark + colour-blind contrast:** systematic two-role token split
+  (`DARK_TEXT_SAFE` for text on dark, `WHITE_TEXT_FILL_SAFE` for white-text
+  fills) fixed all five measured failures plus Settings link/note clashes;
+  `scripts/theme-parity.cjs` now reports 15 checks / 0 failures across 5
+  modules and 7 Settings sub-screens, including inline text and link states.
+- **Changelog:** plain-English "What's new" section in Settings → About →
+  Version, mirrored in `public/changelog.json`.

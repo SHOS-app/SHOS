@@ -38,7 +38,7 @@ import React, { useState, useEffect } from "react";
 import { VaginalHealthRepository } from "../repositories/vaginalHealthRepository";
 import {
   FONT_FAMILY, NEUTRAL, NEUTRAL_DARK, ACCENTS, ACTION, ACTION_TEXT_SAFE, RADIUS, TYPE, resolveDarkAccent,
-} from "../calculations/designTokens";
+DARK_TEXT_SAFE, WHITE_TEXT_FILL_SAFE} from "../calculations/designTokens";
 import { useDarkModePreference } from "../calculations/darkModePreference";
 import { useTranslation } from "../i18n/index.js";
 import { nowAsDateString } from "../calculations/dateInputHelpers";
@@ -105,7 +105,7 @@ function buildLight() {
 function buildDark() {
   return {
     ...NEUTRAL_DARK,
-    healthcare: resolveDarkAccent("healthcare", ACCENTS.healthcare, "#0E8144"),
+    healthcare: DARK_TEXT_SAFE.healthcare, healthcareFill: WHITE_TEXT_FILL_SAFE.healthcare,
     actionRed: resolveDarkAccent("actionRed", ACTION.red, "#FF7A7E"),
     actionGreen: resolveDarkAccent("actionGreen", ACTION.green, "#5FD9A4"),
     actionRedText: resolveDarkAccent("actionRed", ACTION.red, "#FF7A7E"),

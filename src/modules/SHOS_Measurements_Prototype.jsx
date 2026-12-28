@@ -33,7 +33,7 @@ import { TestingRepository } from "../repositories/testingRepository";
 import { saveDraft, loadDraft, clearDraft } from "../storage/draftStorage";
 import { useEditUndo } from "../calculations/editUndoHelpers";
 import { nowAsDateString, formatStoredDate, formatInstantDate } from "../calculations/dateInputHelpers";
-import { FONT_FAMILY, NEUTRAL, NEUTRAL_DARK, ACCENTS, ACTION, ACTION_TEXT_SAFE, RADIUS, TYPE, resolveDarkAccent  } from "../calculations/designTokens";
+import { FONT_FAMILY, NEUTRAL, NEUTRAL_DARK, ACCENTS, ACTION, ACTION_TEXT_SAFE, RADIUS, TYPE, resolveDarkAccent  , DARK_TEXT_SAFE, WHITE_TEXT_FILL_SAFE} from "../calculations/designTokens";
 import { useDarkModePreference } from "../calculations/darkModePreference";
 import { useIsDesktopWidth } from "../calculations/responsive";
 import { useLoadedState, useLoadedMemo } from "../calculations/loadedRepositoryState";
@@ -76,7 +76,7 @@ const buildLight = () => ({
 });
 const buildDark = () => ({
   ...NEUTRAL_DARK,
-  healthcare: resolveDarkAccent("healthcare", ACCENTS.healthcare, "#0E8144"),
+  healthcare: DARK_TEXT_SAFE.healthcare, healthcareFill: WHITE_TEXT_FILL_SAFE.healthcare,
   actionRed: resolveDarkAccent("actionRed", ACTION.red, "#FF7A7E"),
   actionRedText: resolveDarkAccent("actionRed", ACTION.red, "#FF7A7E"),
   actionGreenText: resolveDarkAccent("actionGreen", ACTION.green, "#5FD9A4"),

@@ -511,3 +511,30 @@ colour-contrast failures** (the next bounded batch):
 
 These are recorded as **browser-only** findings; no device identifiers or
 personal records appear in this file.
+
+### 28 Dec 2026 (second pass) — Filter & Sort, two-role colour safety, changelog
+
+- **Global Search Filter & Sort menu:** permanently visible kink chip row
+  replaced by a shopping-style **Filter & Sort** button + collapsible sheet
+  (`src/calculations/globalSearchFilters.js` owns pure rules). Menu covers
+  Sort (Most recent / A–Z / Oldest first), Record types, Date presets +
+  From/To, Kinks, People, and Age bands; Anonymise hides the kink/person/age
+  vocabularies. Guarded by `globalSearchFilters.test.js` and updated
+  `globalSearchKinkGuard.test.js`.
+- **Two-role colour safety (dark + CVD):** the five measured dark+CVD
+  contrast failures were root-caused to brightened dark-stroke accents being
+  reused as small text on dark surfaces or as filled buttons with white text.
+  `designTokens.js` now separates `DARK_TEXT_SAFE` (lighter, for text/icons on
+  dark) from `WHITE_TEXT_FILL_SAFE` (darker, for white-text fills); DEMO
+  badges use `T.demoBadgeBg` across 7 modules. `colourRoleGuard.test.js`
+  pins both tables >=4.5:1 and forbids the old white-on-`textDisabled` badge.
+  `scripts/theme-parity.cjs` now sweeps 5 modules + 7 Settings sub-screens
+  with axe AND explicit visible-text/link/button contrast probes: **15 checks,
+  0 failures, 0 page errors**.
+- **Plain-English changelog:** `src/calculations/changelog.js` powers
+  Settings → About → "What's new in 0.3.0" (first 4 items, expand to all 7),
+  mirrored into `public/changelog.json` for the web/share page; pinned by
+  `changelogGuard.test.js`.
+- **Remaining:** 12 sub-24px target outlier screens (mostly inline text links
+  exempt under WCAG 2.5.8 plus a few 18–20px icon controls), unpaginated long
+  lists, human TalkBack/airplane-mode/iOS checks.

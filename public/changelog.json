@@ -1,10 +1,12 @@
 {
-  "date": "2026-12-04",
+  "date": "2026-12-28",
   "items": [
-    "Home-screen widgets have privacy tiers: Full, Redacted and Off.",
-    "The menstrual widget shows an explicit empty state when tracking is off.",
-    "Reminder banners no longer cover module headers or the Contacts search box.",
-    "Contacts header icons are evenly spaced and Select matches the Filter pill.",
-    "Beta download links point at the current APK asset."
+    "Early medication doses now cancel that day's reminder, and logging one due dose withdraws it from the notification.",
+    "Locations has one editor with Save/Cancel, linked encounters and clinic visits, type filters, an Untyped filter, and no duplicate place types.",
+    "Global Search now has a Filter & Sort menu: kinks, date range, people, age, record type, and Most recent / A–Z / Oldest first.",
+    "You can backdate a dose for all daily meds at once or one medication at a time.",
+    "Dark mode Save/Add buttons are green and legible; active dots are colour-blind safe; more buttons have comfortable tap targets.",
+    "Storage safety: a failed save no longer shows a record that wasn't saved, expired Trash is cleaned up, and you get a warning before storage fills.",
+    "Your chosen backup folder is remembered, so Android stops asking for access on every export."
   ]
 }

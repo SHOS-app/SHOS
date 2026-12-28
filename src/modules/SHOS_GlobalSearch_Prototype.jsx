@@ -38,7 +38,14 @@ import { fuzzyIncludes } from "../calculations/fuzzyMatch";
 // result-badge color here was #3B82F6, a different, lighter blue than
 // Medication Dashboard's own accent (ACCENTS.medication, #3D63C9) —
 // same drift App.jsx's nav tab/quick-add button had.
-import { NEUTRAL, ACCENTS, FONT_FAMILY, RADIUS, TYPE } from "../calculations/designTokens";
+import { NEUTRAL, ACCENTS, ACCENT_TEXT_SAFE, FONT_FAMILY, RADIUS, TYPE } from "../calculations/designTokens";
+import {
+  capResultsPerType, buildFilterOptions, applyGlobalSearchFilters, activeFilterCount,
+  SEARCH_TYPE_ORDER, SEARCH_TYPE_PLURAL, SEARCH_SORT_OPTIONS, SEARCH_DATE_PRESETS,
+  SEARCH_AGE_BANDS, DEFAULT_SEARCH_FILTERS,
+} from "../calculations/globalSearchFilters";
+// Keep existing public exports so guard tests importing from this module stay valid.
+export { capResultsPerType };
 import { AppPreferencesRepository } from "../repositories/appPreferencesRepository";
 import { useEscapeToClose } from "../components/useEscapeToClose";
 import { useAnonymiseMode, contactName, contactSearchText } from "../calculations/anonymiseDisplay";
@@ -100,16 +107,6 @@ const RESULT_META = {
 // or kink chip matching >30 dated Encounters/Visits returned NO Contacts at
 // all — exactly the "find who" half of kink search. Cap per type instead,
 // preserving the sorted order within each type.
-export function capResultsPerType(sorted, limit = 30) {
-  const counts = new Map();
-  return sorted.filter((r) => {
-    const seen = counts.get(r.type) || 0;
-    if (seen >= limit) return false;
-    counts.set(r.type, seen + 1);
-    return true;
-  });
-}
-
 // Builds the full unfiltered index once per screen-open — the whole
 // app's data is small enough (single user, not thousands of rows) that
 // filtering client-side on every keystroke is simpler and fast enough,
@@ -159,6 +156,11 @@ export function capResultsPerType(sorted, limit = 30) {
       subtitle: anonymise ? "" : (c.city || ""),
       kinkPairs,
       searchText,
+      // 28 Dec — filter-menu fields for Persons and Ages (hidden from the
+      // menu under Anonymise, but present for typed-search parity).
+      personIds: [c.id],
+      personNames: anonymise ? [""] : [contactName(c, false)],
+      age: anonymise ? null : (Number.isFinite(Number(c.age)) ? Number(c.age) : null),
       // ADDED 26 Aug 2026 — real ask: chronological sort/grouping.
       // Contacts have no natural "date" the way an Activity or Test
       // does — createdAt (when added to SHOS) is the closest honest
@@ -219,6 +221,8 @@ export function capResultsPerType(sorted, limit = 30) {
       detail: attendeeNames.join(", "),
       kinkPairs,
       searchText,
+      personIds: e.attendeeIds || [],
+      personNames: anonymise ? [] : attendeeNames,
       date: e.date || null,
     });
   }
@@ -398,13 +402,8 @@ function ResultRow({ result, onSelect, query, activeKinkName }) {
 // memoization was a no-op, recomputing on every render regardless of
 // whether `results` actually changed. Hoisted to module scope (pure
 // literals, no dependency on props/state) so the memo is real again.
-const TYPE_ORDER = ["contact", "encounter", "medication", "test", "clinicVisit", "symptomLog", "vaccination", "measurement", "cycle", "contraception", "pregnancy"];
-const TYPE_PLURAL = {
-  contact: "Contacts", encounter: "Encounters", medication: "Medications",
-  test: "Tests", clinicVisit: "Clinic Visits", symptomLog: "Symptom Log",
-  vaccination: "Vaccinations", measurement: "Measurements", cycle: "Cycle",
-  contraception: "Contraception", pregnancy: "Pregnancy",
-};
+const TYPE_ORDER = SEARCH_TYPE_ORDER;
+const TYPE_PLURAL = SEARCH_TYPE_PLURAL;
 
 // initialQuery / initialSortMode (ADDED 28 Sep 2026, Phase 2b) restore a
 // previous search when the screen is reopened from a record that a result
@@ -415,7 +414,6 @@ const TYPE_PLURAL = {
 // always-mounted knows these two props would silently stop working.
 export default function GlobalSearchScreen({ onClose, onNavigate, initialQuery = "", initialSortMode }) {
   const { t: tr } = useTranslation();
-  useEscapeToClose(onClose);
   const [darkMode] = useDarkModePreference();
   const T = darkMode ? DARK : NEUTRAL;
   // No container-level focus() here on purpose: the search input below
@@ -425,17 +423,25 @@ export default function GlobalSearchScreen({ onClose, onNavigate, initialQuery =
   // (as the other 19 Settings sub-screens use) would fight that and pull
   // focus back off the field on every open.
 
-  const [query, setQuery] = useState(initialQuery);
-  // ADDED 26 Aug 2026 — real ask: sort/filter on the search results
-  // page — a kink term like a specific act can genuinely match both a
-  // Contact and an Activity, which read very differently in a flat
-  // relevance-only list. Chronological is the real default per the user's
-  // own stated preference.
-  const [sortMode, setSortMode] = useState(initialSortMode === "alphabetical" ? "alphabetical" : "chronological"); // "chronological" | "alphabetical"
-  // ADDED 26 Dec 2026 (owner feedback): a kink-first filter alongside the text
-  // query. Picking a kink shows every Contact who stated it and every Encounter
-  // that involved it, newest first, with WHO/WHEN on each row.
-  const [kinkFilter, setKinkFilter] = useState(null);
+  // 28 Dec 2026 — shopping-style Filter & Sort menu replaces the permanently
+  // visible kink chip row. One state object owns every filter and the sort;
+  // pure rules live in globalSearchFilters.js.
+  const [filters, setFilters] = useState({
+    ...DEFAULT_SEARCH_FILTERS,
+    query: initialQuery,
+    sortMode: initialSortMode === "alphabetical" ? "alphabetical" : "chronological",
+  });
+  const [showFilterMenu, setShowFilterMenu] = useState(false);
+  // Escape closes the expanded filter sheet first, then the search overlay.
+  useEscapeToClose(() => { if (showFilterMenu) setShowFilterMenu(false); else onClose(); });
+  const query = filters.query;
+  const sortMode = filters.sortMode;
+  const setQuery = (q) => setFilters((f) => ({ ...f, query: q }));
+  const patchFilters = (patch) => setFilters((f) => ({ ...f, ...patch }));
+  const toggleIn = (key, id) => setFilters((f) => ({
+    ...f, [key]: f[key].includes(id) ? f[key].filter((x) => x !== id) : [...f[key], id],
+  }));
+  const clearFilters = () => setFilters((f) => ({ ...DEFAULT_SEARCH_FILTERS, query: f.query, sortMode: f.sortMode }));
   // FIXED 28 Sep 2026 — real bug, and a bad one for a search screen.
   //
   // This used to be `useLoadedMemo(() => buildIndex(), [], [])`. The
@@ -473,46 +479,16 @@ export default function GlobalSearchScreen({ onClose, onNavigate, initialQuery =
     return () => { cancelled = true; };
   }, [anonymise]);
   const indexReady = index !== null;
-  // Chips are built from kinks actually present on Contacts/Encounters, so the
-  // row never offers a kink that has no linked records to show.
-  const kinkChips = useMemo(() => {
-    const byId = new Map();
-    (index || []).forEach((r) => (r.kinkPairs || []).forEach((k) => { if (k.id && k.name) byId.set(k.id, k.name); }));
-    return [...byId.entries()].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
-  }, [index]);
-  const activeKinkName = kinkFilter ? (kinkChips.find((k) => k.id === kinkFilter)?.name || null) : null;
-  const results = useMemo(() => {
-    const q = query.trim();
-    if ((!q.length && !kinkFilter) || !index) return [];
-    // CHANGED — real ask: typo-tolerant matching, not just case-
-    // insensitive substring. See fuzzyMatch.js for exactly what this
-    // does and doesn't cover.
-    // FIXED — real bug found live: the 30-result cap used to apply
-    // BEFORE sorting, on raw index push order (buildIndex() always
-    // pushes Contacts first, Encounters after) — so a query matching
-    // 30+ Contacts (plausible for a common kink tag shared across many
-    // logged contacts) could silently cut a genuinely relevant, recent
-    // Encounter out of the results entirely, however well it matched.
-    // Sort first, THEN cap, so the cap actually keeps the 30 most
-    // relevant/recent matches instead of whichever 30 happened to be
-    // pushed into the index first.
-    const matched = index.filter((r) =>
-      (!kinkFilter || (r.kinkPairs || []).some((k) => k.id === kinkFilter)) &&
-      (!q.length || fuzzyIncludes(r.searchText, q))
-    );
-    const sorted = sortMode === "alphabetical"
-      ? [...matched].sort((a, b) => a.title.localeCompare(b.title))
-      // Chronological: most recent first. Results with no real date
-      // (Medication always, Contacts sometimes) sort to the end rather
-      // than being guessed into a fake position.
-      : [...matched].sort((a, b) => {
-          if (!a.date && !b.date) return 0;
-          if (!a.date) return 1;
-          if (!b.date) return -1;
-          return new Date(b.date) - new Date(a.date);
-        });
-    return capResultsPerType(sorted);
-  }, [query, index, sortMode, kinkFilter]);
+  const options = useMemo(() => buildFilterOptions(index), [index]);
+  const filterCount = activeFilterCount(filters);
+  const hasCriteria = query.trim().length > 0 || filterCount > 0;
+  const results = useMemo(
+    () => applyGlobalSearchFilters(index, filters, { fuzzyIncludes }),
+    [index, filters]
+  );
+  const activeKinkName = filters.kinkIds.length === 1
+    ? (options.kinks.find((k) => k.id === filters.kinkIds[0])?.name || null)
+    : null;
 
   // CHANGED 4 Sep 2026 — real ask: "group results by contact or
   // encounter. and then by chronology." Replaced date-bucket grouping
@@ -544,6 +520,24 @@ export default function GlobalSearchScreen({ onClose, onNavigate, initialQuery =
     onNavigate(meta.tab, result.id, meta.subTab, { query, sortMode });
     onClose();
   };
+
+  // Active filter chips use the text-safe home fill (#007373) with white text
+  // (5.68:1 in BOTH themes) — never a dark-resolved accent that brightens and
+  // drops white text below 4.5:1 under dark/CVD palettes.
+  const activeFill = ACCENT_TEXT_SAFE.home;
+  const ChoiceChip = ({ active, label, onClick, ariaLabel }) => (
+    <div onClick={onClick} role="button" tabIndex={0} aria-pressed={active} aria-label={ariaLabel || label}
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(); } }}
+      style={{ display: "inline-flex", alignItems: "center", minHeight: 28, padding: "5px 10px", borderRadius: radius.full, fontSize: 12, fontWeight: 600, cursor: "pointer", border: `1px solid ${active ? activeFill : T.border}`, color: active ? "#FFFFFF" : T.textSecondary, background: active ? activeFill : "transparent", flexShrink: 0 }}>
+      {label}
+    </div>
+  );
+  const FilterSection = ({ title, children }) => (
+    <div style={{ marginBottom: 14 }}>
+      <div style={{ ...TYPE.sectionLabel, color: T.textSecondary, marginBottom: 6 }}>{title}</div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>{children}</div>
+    </div>
+  );
 
   return (
     // role="dialog", not role="region": this is a modal overlay that
@@ -577,60 +571,108 @@ export default function GlobalSearchScreen({ onClose, onNavigate, initialQuery =
       {/* Anonymise mode hides the passive kink vocabulary too: typing a kink
           still searches as before, but the chip row does not advertise the
           user's kinks on a screen handed to someone else. */}
-      {!anonymise && indexReady && kinkChips.length > 0 && (
-        <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 16px", background: T.surface, borderBottom: `1px solid ${T.border}`, overflowX: "auto" }}>
-          <span style={{ ...TYPE.sectionLabel, color: T.textDisabled, flexShrink: 0 }}>
-            {tr("globalSearch.kinkFilter", "Kinks")}
-          </span>
-          {kinkFilter && (
-            <div onClick={() => setKinkFilter(null)} role="button" tabIndex={0} aria-label={tr("globalSearch.clearKinkFilter", "All kinks")}
-              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setKinkFilter(null); } }}
-              style={{ padding: "4px 10px", borderRadius: radius.full, fontSize: 11, fontWeight: 600, cursor: "pointer", border: `1px solid ${T.border}`, color: T.textSecondary, background: "transparent", flexShrink: 0 }}>
-              {tr("globalSearch.allKinks", "All")}
-            </div>
+      {/* 28 Dec 2026 — shopping-style Filter & Sort bar replaces the old
+          permanently visible kink chip row. Search bar above stays clean. */}
+      <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 16px", background: T.surface, borderBottom: `1px solid ${T.border}` }}>
+        <button onClick={() => setShowFilterMenu((v) => !v)} aria-expanded={showFilterMenu} aria-label="Filter and sort"
+          style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 32, padding: "6px 12px", borderRadius: radius.full, border: `1px solid ${filterCount ? activeFill : T.border}`, background: filterCount ? `${activeFill}15` : "transparent", color: filterCount ? (darkMode ? "#8FE3D3" : activeFill) : T.textPrimary, fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: FONT_FAMILY }}>
+          Filter &amp; Sort{filterCount > 0 ? ` (${filterCount})` : ""}
+        </button>
+        <span style={{ fontSize: 12, color: T.textSecondary }}>
+          {sortMode === "chronological" ? "Most recent" : sortMode === "alphabetical" ? "A–Z" : "Oldest first"}
+        </span>
+        {filterCount > 0 && (
+          <button onClick={clearFilters} style={{ marginLeft: "auto", minHeight: 32, padding: "6px 8px", border: "none", background: "transparent", color: T.textSecondary, fontSize: 12, fontWeight: 600, textDecoration: "underline", cursor: "pointer", fontFamily: FONT_FAMILY }}>
+            Clear filters
+          </button>
+        )}
+      </div>
+
+      {showFilterMenu && (
+        <div role="region" aria-label="Filter and sort options" style={{ maxHeight: "55vh", overflowY: "auto", padding: "12px 16px 16px", background: T.bg, borderBottom: `1px solid ${T.border}` }}>
+          <FilterSection title="Sort by">
+            {SEARCH_SORT_OPTIONS.map((s) => (
+              <ChoiceChip key={s.key} label={s.label} active={sortMode === s.key}
+                onClick={() => patchFilters({ sortMode: s.key })} />
+            ))}
+          </FilterSection>
+
+          <FilterSection title="Record types">
+            {options.types.map((x) => (
+              <ChoiceChip key={x.id} label={x.name} active={filters.types.includes(x.id)}
+                onClick={() => toggleIn("types", x.id)} />
+            ))}
+          </FilterSection>
+
+          <FilterSection title="Date">
+            {SEARCH_DATE_PRESETS.map((p) => (
+              <ChoiceChip key={p.key} label={p.label} active={filters.datePreset === p.key && !filters.dateFrom && !filters.dateTo}
+                onClick={() => patchFilters({ datePreset: p.key, dateFrom: "", dateTo: "" })} />
+            ))}
+          </FilterSection>
+          <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
+            <label style={{ flex: 1, fontSize: 12, color: T.textSecondary }}>From
+              <input type="date" value={filters.dateFrom} onChange={(e) => patchFilters({ dateFrom: e.target.value })}
+                aria-label="Date from" style={{ display: "block", width: "100%", marginTop: 4, padding: "8px 6px", minHeight: 36, borderRadius: radius.sm, border: `1px solid ${T.border}`, background: T.surfaceVariant, color: T.textPrimary, fontFamily: FONT_FAMILY, fontSize: 12, boxSizing: "border-box" }} />
+            </label>
+            <label style={{ flex: 1, fontSize: 12, color: T.textSecondary }}>To
+              <input type="date" value={filters.dateTo} onChange={(e) => patchFilters({ dateTo: e.target.value })}
+                aria-label="Date to" style={{ display: "block", width: "100%", marginTop: 4, padding: "8px 6px", minHeight: 36, borderRadius: radius.sm, border: `1px solid ${T.border}`, background: T.surfaceVariant, color: T.textPrimary, fontFamily: FONT_FAMILY, fontSize: 12, boxSizing: "border-box" }} />
+            </label>
+          </div>
+
+          {!anonymise && (
+            <>
+              <FilterSection title="Kinks">
+                {options.kinks.map((k) => (
+                  <ChoiceChip key={k.id} label={k.name} active={filters.kinkIds.includes(k.id)}
+                    onClick={() => toggleIn("kinkIds", k.id)} />
+                ))}
+              </FilterSection>
+              <FilterSection title="People">
+                {options.persons.map((p) => (
+                  <ChoiceChip key={p.id} label={p.name} active={filters.personIds.includes(p.id)}
+                    onClick={() => toggleIn("personIds", p.id)} />
+                ))}
+              </FilterSection>
+              <FilterSection title="Age">
+                {SEARCH_AGE_BANDS.map((b) => (
+                  <ChoiceChip key={b.key} label={b.label} active={filters.ageBand === b.key}
+                    onClick={() => patchFilters({ ageBand: b.key })} />
+                ))}
+              </FilterSection>
+            </>
           )}
-          {kinkChips.map((k) => {
-            const active = kinkFilter === k.id;
-            return (
-              <div key={k.id} onClick={() => setKinkFilter(active ? null : k.id)} role="button" tabIndex={0}
-                aria-pressed={active} aria-label={k.name}
-                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setKinkFilter(active ? null : k.id); } }}
-                style={{ padding: "4px 10px", borderRadius: radius.full, fontSize: 11, fontWeight: 600, cursor: "pointer", border: `1px solid ${active ? T.textPrimary : T.border}`, color: active ? T.surface : T.textSecondary, background: active ? T.textPrimary : "transparent", flexShrink: 0 }}>
-                {k.name}
-              </div>
-            );
-          })}
+
+          <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
+            <button onClick={clearFilters} style={{ flex: 1, minHeight: 40, borderRadius: radius.full, border: `1px solid ${T.border}`, background: "transparent", color: T.textSecondary, fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: FONT_FAMILY }}>
+              Clear all
+            </button>
+            <button onClick={() => setShowFilterMenu(false)} style={{ flex: 2, minHeight: 40, borderRadius: radius.full, border: "none", background: activeFill, color: "#FFFFFF", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: FONT_FAMILY }}>
+              Show {results.length} result{results.length === 1 ? "" : "s"}
+            </button>
+          </div>
         </div>
       )}
 
-      {/* ADDED 26 Aug 2026 — real ask: sort toggle. */}
-      {(query.trim().length > 0 || kinkFilter) && results.length > 0 && (
-        <div style={{ display: "flex", gap: 6, padding: "10px 16px 0", background: T.surface, borderBottom: `1px solid ${T.border}`, paddingBottom: 10 }}>
-          {[{ key: "chronological", label: tr("globalSearch.mostRecent", "Most recent") }, { key: "alphabetical", label: tr("globalSearch.aToZ", "A\u2013Z") }].map((s) => (
-            <div key={s.key} onClick={() => setSortMode(s.key)} role="button" tabIndex={0} aria-pressed={sortMode === s.key} aria-label={s.label} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSortMode(s.key); } }}
-              style={{ padding: "5px 12px", borderRadius: radius.full, fontSize: TYPE.control.fontSize, fontWeight: 600, cursor: "pointer", border: `1px solid ${sortMode === s.key ? T.textPrimary : T.border}`, color: sortMode === s.key ? T.surface : T.textSecondary, background: sortMode === s.key ? T.textPrimary : "transparent"}}>
-              {s.label}
-            </div>
-          ))}
-        </div>
-      )}
+      {/* Sort now lives inside the Filter & Sort menu above. */}
       <div aria-live="polite" aria-atomic="true" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0,0,0,0)", whiteSpace: "nowrap" }}>
-        {(query.trim().length > 0 || kinkFilter) && !indexReady
+        {hasCriteria && !indexReady
           ? "Searching"
-          : (query.trim().length > 0 || kinkFilter) && results.length > 0
-            ? `${results.length} results found, sorted by ${sortMode === "chronological" ? "most recent" : "A–Z"}`
-            : (query.trim().length > 0 || kinkFilter)
+          : hasCriteria && results.length > 0
+            ? `${results.length} results found, sorted by ${SEARCH_SORT_OPTIONS.find((s) => s.key === sortMode)?.label || "most recent"}`
+            : hasCriteria
               ? "No matches found"
               : ""}
       </div>
 
       <div tabIndex={0} style={{ flex: 1, overflowY: "auto" }}>
-        {query.trim().length === 0 && !kinkFilter && (
+        {!hasCriteria && (
           <div style={{ padding: "40px 24px", textAlign: "center", color: T.textDisabled, fontSize: TYPE.control.fontSize }}>
             {tr("globalSearch.startTyping", "Start typing to search across every record in SHOS \u2014 Contacts, Encounters, Medications, Testing, Clinic Visits, Symptom Log, Vaccinations, Measurements, and Menstrual Health.")}
           </div>
         )}
-        {(query.trim().length > 0 || kinkFilter) && !indexReady && (
+        {hasCriteria && !indexReady && (
           // See the indexReady comment above. Deliberately says nothing about
           // whether there are matches, because at this point we genuinely do
           // not know.
@@ -638,11 +680,11 @@ export default function GlobalSearchScreen({ onClose, onNavigate, initialQuery =
             {tr("globalSearch.searching", "Searching…")}
           </div>
         )}
-        {(query.trim().length > 0 || kinkFilter) && indexReady && results.length === 0 && (
+        {hasCriteria && indexReady && results.length === 0 && (
           <div style={{ padding: "40px 24px", textAlign: "center", color: T.textDisabled, fontSize: TYPE.control.fontSize }}>
             {query.trim().length > 0
               ? tr("globalSearch.noMatches", "No matches for \"{query}\".", { query })
-              : tr("globalSearch.noKinkMatches", "No records for this kink.")}
+              : "No records match these filters."}
           </div>
         )}
         {groupedResults.map(([label, items]) => (

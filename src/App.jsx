@@ -55,7 +55,7 @@ import { getClinicVisitDueState, handleSnoozeClinicVisit, syncClinicVisitReminde
 // ADDED — real ask: "standardise UI/appearance." Shared design tokens,
 // the actual foundation — see designTokens.js for full reasoning and
 // honest scope (this is a start, not a finished migration).
-import { NEUTRAL, ACCENTS, ACTION, ACCENT_SOLID_FILL, RADIUS, TYPE, resolveDarkAccent, applyRealAccentOverrides } from "./calculations/designTokens";
+import { NEUTRAL, ACCENTS, ACTION, ACCENT_SOLID_FILL, WHITE_TEXT_FILL_SAFE, RADIUS, TYPE, resolveDarkAccent, applyRealAccentOverrides } from "./calculations/designTokens";
 // ADDED 28 Sep 2026 (Phase 2b) — the pure "what does back do" / "should the
 // search-return affordance show" decisions, split out of this file precisely so
 // they can be unit-tested. See backNavigation.js's own header.
@@ -271,7 +271,9 @@ function getOrderedTabs(tabOrder) {
 // this resolves per-tab at actual render time instead, using the
 // EXACT SAME override key + companion each module's own screen
 // already uses, not a second set of colours to keep in sync by hand.
-const TAB_DARK_COMPANIONS = { activity: ["encounters", "#D370C7"], medication: ["medication", "#5B85F5"], healthcare: ["healthcare", ACCENTS.healthcare] };
+// 28 Dec — active nav pills carry white icons, so they use the WHITE_TEXT_FILL_SAFE
+// companions (all >=4.95:1 with white), not the brighter dark STROKE companions.
+const TAB_DARK_COMPANIONS = { activity: ["encounters", WHITE_TEXT_FILL_SAFE.encounters], medication: ["medication", WHITE_TEXT_FILL_SAFE.medication], healthcare: ["healthcare", WHITE_TEXT_FILL_SAFE.healthcare] };
 // FIXED 10 Dec 2026 — TABS is a module-level array, so `tab.accent` is a
 // STRING COPY of ACCENTS.* taken before applyRealAccentOverrides() ever ran.
 // Light mode returned that stale copy directly and dark mode derived from

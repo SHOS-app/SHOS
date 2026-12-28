@@ -23,7 +23,7 @@ import { getEncounterCoverage } from "../calculations/exposureWindows";
 // from the shared designTokens.js source of truth instead of being
 // retyped here, so this screen can't silently drift from every other
 // module's "same" color/radius. See designTokens.js.
-import { FONT_FAMILY, NEUTRAL, NEUTRAL_DARK, ACCENTS, ACTION, ACTION_TEXT_SAFE, RADIUS, TYPE, resolveDarkAccent } from "../calculations/designTokens";
+import { FONT_FAMILY, NEUTRAL, NEUTRAL_DARK, ACCENTS, ACTION, ACTION_TEXT_SAFE, RADIUS, TYPE, resolveDarkAccent , WHITE_TEXT_FILL_SAFE, DARK_TEXT_SAFE} from "../calculations/designTokens";
 import { useDarkModePreference } from "../calculations/darkModePreference";
 import { optionValue, optionLabel } from "../calculations/optionShape";
 import { useIsDesktopWidth } from "../calculations/responsive";
@@ -58,6 +58,7 @@ function buildLight() {
   // goldText follows the pattern Medication Dashboard already established
   // for this exact problem, rather than inventing a second answer.
   return {
+    demoBadgeBg: NEUTRAL.textDisabled,
     ...NEUTRAL,
     healthcare: ACCENTS.healthcare, actionRed: ACTION.red, actionGreen: ACTION.green,
     // ADDED 10 Sep 2026 — see Contacts.jsx's own comment: darker
@@ -73,8 +74,9 @@ function buildLight() {
 // brightening once a real colour override exists.
 function buildDark() {
   return {
+    demoBadgeBg: WHITE_TEXT_FILL_SAFE.neutralBadgeDark,
     ...NEUTRAL_DARK,
-    healthcare: resolveDarkAccent("healthcare", ACCENTS.healthcare, "#0E8144"), actionRed: resolveDarkAccent("actionRed", ACTION.red, "#FF7A7E"), actionGreen: resolveDarkAccent("actionGreen", ACTION.green, "#5FD9A4"),
+    healthcare: DARK_TEXT_SAFE.healthcare, healthcareFill: WHITE_TEXT_FILL_SAFE.healthcare, actionRed: resolveDarkAccent("actionRed", ACTION.red, "#FF7A7E"), actionGreen: resolveDarkAccent("actionGreen", ACTION.green, "#5FD9A4"),
     // Dark mode's resolved actionRed/actionGreen already have real
     // headroom against a near-black background — reuse as-is.
     actionRedText: resolveDarkAccent("actionRed", ACTION.red, "#FF7A7E"), actionGreenText: resolveDarkAccent("actionGreen", ACTION.green, "#5FD9A4"),
@@ -851,7 +853,7 @@ function EpisodeCard({ e, onOpen, hasPositive, T, radius, formatDate }) {
       style={{ background: T.surface, border: `1px solid ${isOpen && hasPositive ? T.actionRed : T.border}`, borderRadius: radius.md, padding: 14, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center"}}>
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <span style={{ width: 8, height: 8, borderRadius: radius.full, background: isOpen && hasPositive ? T.actionRed : isOpen ? T.healthcare : T.actionGreen, display: "inline-block" }} />
-        <span style={{ fontSize: 15, fontWeight: 600, color: T.textPrimary }}>{e.title}</span>{e.isDemo && <span style={{ fontSize: 9, fontWeight: 700, color: "#FFFFFF", background: T.textDisabled, borderRadius: 4, padding: "1px 4px", marginLeft: 6, verticalAlign: "middle" }}>DEMO</span>}
+        <span style={{ fontSize: 15, fontWeight: 600, color: T.textPrimary }}>{e.title}</span>{e.isDemo && <span style={{ fontSize: 9, fontWeight: 700, color: "#FFFFFF", background: T.demoBadgeBg, borderRadius: 4, padding: "1px 4px", marginLeft: 6, verticalAlign: "middle" }}>DEMO</span>}
       </div>
       <div style={{ fontSize: 12, color: T.textSecondary, marginLeft: 16, marginTop: 2, fontFamily: FONT_FAMILY }}>
         {e.triggerReason || "—"} · {episodeStatusLabel(e, hasPositive, formatDate)}

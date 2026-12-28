@@ -62,7 +62,7 @@ import { MyProfileRepository } from "../repositories/myProfileRepository";
 // genuinely hand-tuned per-value for dark-surface contrast/design
 // intent, not derivable from LIGHT's tokens (fabBg/fabIcon are a
 // deliberate light-on-dark inversion, not an accent at all).
-import { FONT_FAMILY, NEUTRAL, NEUTRAL_DARK, ACCENTS, ACCENT_TEXT_SAFE, ACTION, ACTION_TEXT_SAFE, RADIUS, TYPE, resolveDarkAccent , STICKY_SUBHEADING_TOP } from "../calculations/designTokens";
+import { FONT_FAMILY, NEUTRAL, NEUTRAL_DARK, ACCENTS, ACCENT_TEXT_SAFE, ACTION, ACTION_TEXT_SAFE, RADIUS, TYPE, resolveDarkAccent , STICKY_SUBHEADING_TOP , WHITE_TEXT_FILL_SAFE} from "../calculations/designTokens";
 import { useEscapeToClose } from "../components/useEscapeToClose";
 import { useTranslation } from "../i18n/index.js";
 // `Info` is the shared tap-to-reveal affordance used across this app for
@@ -82,7 +82,7 @@ function buildLight() {
   // so cards read as floating on the same white rather than visibly elevated. surfaceVariant
   // shifted slightly to stay a distinct third tone rather than collapsing into the new bg.
   ...NEUTRAL,
-  medsBlue: ACCENTS.medication, actionRed: ACTION.red, actionGreen: ACTION.green,
+  medsBlue: ACCENTS.medication, medsBlueFill: ACCENTS.medication, actionRed: ACTION.red, actionGreen: ACTION.green,
   // ADDED 10 Sep 2026 — see Contacts.jsx's own comment: darker
   // stand-ins for actionRed/actionGreen-as-text-on-its-own-tint only.
   actionRedText: ACTION_TEXT_SAFE.red, actionGreenText: ACTION_TEXT_SAFE.green,
@@ -117,7 +117,11 @@ function buildDark() {
   // live-derived brightened variant of their real choice, rather than
   // silently ignoring it. See designTokens.js's own comment for the
   // full reasoning.
-  medsBlue: resolveDarkAccent("medication", ACCENTS.medication, "#5B85F5"), actionRed: resolveDarkAccent("actionRed", ACTION.red, "#FF7A7E"), actionGreen: resolveDarkAccent("actionGreen", ACTION.green, "#5FD9A4"),
+  medsBlue: resolveDarkAccent("medication", ACCENTS.medication, "#5B85F5"),
+  // Filled controls with white text use the darker companion (#3B5FCC,
+  // 5.68:1); #5B85F5 stays for thin strokes/icons/dots on dark.
+  medsBlueFill: WHITE_TEXT_FILL_SAFE.medication,
+  actionRed: resolveDarkAccent("actionRed", ACTION.red, "#FF7A7E"), actionGreen: resolveDarkAccent("actionGreen", ACTION.green, "#5FD9A4"),
   // Dark mode's resolved actionRed/actionGreen already have real
   // headroom against a near-black background — reuse as-is.
   actionRedText: resolveDarkAccent("actionRed", ACTION.red, "#FF7A7E"), actionGreenText: resolveDarkAccent("actionGreen", ACTION.green, "#5FD9A4"),
@@ -132,7 +136,7 @@ function buildDark() {
   // genuinely unused anywhere in this file's own JSX (dead token,
   // same as the light-mode value's own comment already noted), not
   // worth touching for a value nothing reads.
-  navActive: "#A9C2FF", fabBg: resolveDarkAccent("medication", ACCENTS.medication, "#5B85F5"), fabIcon: "#FFFFFF",
+  navActive: "#A9C2FF", fabBg: WHITE_TEXT_FILL_SAFE.medication, fabIcon: "#FFFFFF",
   // More saturated than light mode's version, per the user's specific ask
   // ("dark mode streak... slightly more striking") — light mode wasn't
   // flagged as a problem, so it stays subtle; dark gets more pop.
@@ -780,7 +784,7 @@ function MedicationCard({ med, onLogDose, onLogRefill, onLogWaste, onCorrectStoc
 
       <div style={{ display: "flex", gap: 8, marginTop: 12, position: "relative" }}>
         <button onClick={handleLogTap}
-          style={btnStyle(T.medsBlue, "filled", doseLocked, T)}
+          style={btnStyle(T.medsBlueFill, "filled", doseLocked, T)}
         >
           <span style={{ fontSize: 14, fontWeight: 800, lineHeight: 1, letterSpacing: "-0.02em" }}>+1</span> {doseLocked ? "Already logged" : "Log dose"}
         </button>
@@ -862,7 +866,7 @@ function StockCorrectionSheet({ med, currentStock, onConfirm, onClose, T }) {
           </div>
         )}
         <button onClick={() => actualStock !== "" && onConfirm(delta)} disabled={actualStock === "" || delta === 0}
-          style={{ width: "100%", padding: 14, borderRadius: radius.full, border: "none", background: (actualStock === "" || delta === 0) ? T.border : T.medsBlue, color: "#FFFFFF", fontWeight: 700, fontSize: 15, cursor: (actualStock === "" || delta === 0) ? "default" : "pointer" }}>
+          style={{ width: "100%", padding: 14, borderRadius: radius.full, border: "none", background: (actualStock === "" || delta === 0) ? T.border : T.medsBlueFill, color: "#FFFFFF", fontWeight: 700, fontSize: 15, cursor: (actualStock === "" || delta === 0) ? "default" : "pointer" }}>
           Save corrected stock
         </button>
       </div>
@@ -989,7 +993,7 @@ function CorrectionSheet({ med, entry, onSave, onVoid, onClose, T }) {
               {REASON_OPTIONS.map((r) => (
                 <div key={r} onClick={() => toggle(reason, setReason, r)} role="button" tabIndex={0} aria-pressed={reason.includes(r)}
                   onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(reason, setReason, r); } }}
-                  style={{ padding: "5px 10px", borderRadius: radius.full, fontSize: 12, fontWeight: 600, cursor: "pointer", border: `1px solid ${T.medsBlue}`, color: reason.includes(r) ? T.surface : T.medsBlue, background: reason.includes(r) ? T.medsBlue : "transparent"}}>
+                  style={{ padding: "5px 10px", borderRadius: radius.full, fontSize: 12, fontWeight: 600, cursor: "pointer", border: `1px solid ${T.medsBlue}`, color: reason.includes(r) ? T.surface : T.medsBlue, background: reason.includes(r) ? T.medsBlueFill : "transparent"}}>
                   {r}
                 </div>
               ))}
@@ -1394,7 +1398,7 @@ function MultiSelectRow({ label, value, onChange, options, T, onAddNew, listName
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addNew(); } }}
             placeholder="Add your own…"
             style={{ flex: 1, padding: "7px 10px", borderRadius: radius.sm, border: `1px solid ${T.border}`, background: T.surfaceVariant, color: T.textPrimary, fontFamily: FONT_FAMILY, fontSize: 12, boxSizing: "border-box" }} />
-          <div role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} onClick={addNew} style={{ padding: "7px 12px", borderRadius: radius.sm, background: T.medsBlue, color: "#FFFFFF", fontSize: 12, fontWeight: 700, cursor: "pointer", minHeight: 44, display: "flex", alignItems: "center" }}>Add</div>
+          <div role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} onClick={addNew} style={{ padding: "7px 12px", borderRadius: radius.sm, background: T.medsBlueFill, color: "#FFFFFF", fontSize: 12, fontWeight: 700, cursor: "pointer", minHeight: 44, display: "flex", alignItems: "center" }}>Add</div>
         </div>
       )}
     </div>
@@ -1490,7 +1494,7 @@ function UpdateDoseSheet({ med, onConfirm, onClose, T }) {
   return (
     <div ref={dialogRef} role="dialog" aria-label="Update dose" tabIndex={0} style={{ position: "fixed", inset: 0, paddingBottom: "env(safe-area-inset-bottom)", paddingTop: "env(safe-area-inset-top)", background: "rgba(0,0,0,0.4)", display: "flex", alignItems: "flex-end", zIndex: 210 }} onClick={onClose}>
       <div tabIndex={0} onClick={(e) => e.stopPropagation()} style={{ background: T.bg, width: "100%", maxHeight: "85vh", overflowY: "auto", borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, display: "flex", flexDirection: "column" }}>
-        <div style={{ background: T.medsBlue, display: "flex", justifyContent: "space-between", alignItems: "center", padding: "16px 20px 14px", flexShrink: 0, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg }}>
+        <div style={{ background: T.medsBlueFill, display: "flex", justifyContent: "space-between", alignItems: "center", padding: "16px 20px 14px", flexShrink: 0, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg }}>
           <span style={{ fontFamily: FONT_FAMILY, ...TYPE.sheetTitle, color: "#FFFFFF" }}>Update dose — {med.name}</span>
           <X size={24} color="#FFFFFF" style={{ cursor: "pointer", padding: 10, boxSizing: "content-box", marginTop: -10, marginRight: -10, marginBottom: -10, marginLeft: -10}} onClick={onClose} aria-label="Close" role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} />
         </div>
@@ -1825,7 +1829,7 @@ function AddMedicationSheet({ onCreate, onClose, T }) {
       <div style={{ background: T.surface, width: "100%", maxHeight: "88vh", display: "flex", flexDirection: "column", borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg }} onClick={(e) => e.stopPropagation()}>
         {/* CHANGED 26 Aug 2026 — real ask: forms should also have the
             module banner title. */}
-        <div style={{ background: T.medsBlue, display: "flex", justifyContent: "space-between", alignItems: "center", padding: "16px 20px 14px", flexShrink: 0, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg }}>
+        <div style={{ background: T.medsBlueFill, display: "flex", justifyContent: "space-between", alignItems: "center", padding: "16px 20px 14px", flexShrink: 0, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg }}>
           <span style={{ fontFamily: FONT_FAMILY, ...TYPE.sheetTitle, color: "#FFFFFF" }}>{tr("medication.addMedication", "Add medication")}</span>
           <X size={24} color="#FFFFFF" style={{ cursor: "pointer", padding: 10, boxSizing: "content-box", marginTop: -10, marginRight: -10, marginBottom: -10, marginLeft: -10}} onClick={onClose} aria-label="Close" role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} />
         </div>
@@ -2540,9 +2544,9 @@ export default function MedicationDashboard({ openAddOnMount = false, onConsumed
             than copying this block and drifting again. */}
         <ModuleBanner
           title={tr("medication.title", "Medication")}
-          accent={T.medsBlue}
+          accent={T.medsBlueFill}
           bg={T.bg}
-          notchBand={<div aria-hidden="true" data-notch-band="1" style={{ position: "absolute", left: 0, right: 0, bottom: "100%", height: "env(safe-area-inset-top)", background: T.medsBlue, pointerEvents: "none" }} />}
+          notchBand={<div aria-hidden="true" data-notch-band="1" style={{ position: "absolute", left: 0, right: 0, bottom: "100%", height: "env(safe-area-inset-top)", background: T.medsBlueFill, pointerEvents: "none" }} />}
           outerStyle={{ overflow: "visible" }}
           onSearch={openMedSearch}
           searchLabel="Search medications"
@@ -2651,7 +2655,7 @@ export default function MedicationDashboard({ openAddOnMount = false, onConsumed
           <div onClick={redoLastUndo}
             role="button" tabIndex={0} aria-live="polite"
             onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); redoLastUndo(); } }}
-            style={{ position: "fixed", top: 64, left: "50%", transform: "translateX(-50%)", width: 358, background: T.medsBlue, color: "#FFFFFF", borderRadius: radius.full, padding: "10px 16px", fontSize: TYPE.control.fontSize, fontWeight: 600, textAlign: "center", cursor: "pointer", minHeight: 44, boxShadow: "0 8px 24px rgba(0,0,0,.25)", zIndex: 230, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+            style={{ position: "fixed", top: 64, left: "50%", transform: "translateX(-50%)", width: 358, background: T.medsBlueFill, color: "#FFFFFF", borderRadius: radius.full, padding: "10px 16px", fontSize: TYPE.control.fontSize, fontWeight: 600, textAlign: "center", cursor: "pointer", minHeight: 44, boxShadow: "0 8px 24px rgba(0,0,0,.25)", zIndex: 230, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
             <RefreshCcw size={14} /> Undone — tap to redo
           </div>
         )}
@@ -2664,7 +2668,7 @@ export default function MedicationDashboard({ openAddOnMount = false, onConsumed
           <div onClick={editUndo.toast.mode === "undo" ? editUndo.undo : editUndo.redo}
             role="button" tabIndex={0} aria-live="polite"
             onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (editUndo.toast.mode === "undo" ? editUndo.undo : editUndo.redo)(); } }}
-            style={{ position: "fixed", top: 64, left: "50%", transform: "translateX(-50%)", width: 358, background: editUndo.toast.mode === "undo" ? "#1B1B1F" : T.medsBlue, color: "#FFFFFF", borderRadius: radius.full, padding: "10px 16px", fontSize: TYPE.control.fontSize, fontWeight: 600, textAlign: "center", cursor: "pointer", minHeight: 44, boxShadow: "0 8px 24px rgba(0,0,0,.25)", zIndex: 230, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+            style={{ position: "fixed", top: 64, left: "50%", transform: "translateX(-50%)", width: 358, background: editUndo.toast.mode === "undo" ? "#1B1B1F" : T.medsBlueFill, color: "#FFFFFF", borderRadius: radius.full, padding: "10px 16px", fontSize: TYPE.control.fontSize, fontWeight: 600, textAlign: "center", cursor: "pointer", minHeight: 44, boxShadow: "0 8px 24px rgba(0,0,0,.25)", zIndex: 230, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
             {editUndo.toast.mode === "undo" ? <Check size={14} /> : <RefreshCcw size={14} />}
             {editUndo.toast.mode === "undo" ? "Medication updated — tap to undo" : "Undone — tap to redo"}
           </div>

@@ -5,7 +5,7 @@ import { useTranslation } from "../../i18n/index.js";
 import { useAnonymiseMode, ANONYMISED } from "../../calculations/anonymiseDisplay";
 import { getRatingTrendByContact, getMissedDoseTrend, getLocationTrend } from "../../calculations/statsTrends";
 import { useEscapeToClose } from "../../components/useEscapeToClose";
-import { FONT_FAMILY, NEUTRAL_DARK as DARK } from "../../calculations/designTokens";
+import { FONT_FAMILY, NEUTRAL_DARK as DARK , DARK_TEXT_SAFE} from "../../calculations/designTokens";
 import { CaretLeftIcon as ChevronLeft } from "@phosphor-icons/react";
 import { ACCENTS, NEUTRAL, RADIUS, TYPE, resolveDarkAccent, deriveDarkAccent } from "../../calculations/designTokens";
 import { computeAdherence } from "../../calculations/medicationCalculations";
@@ -312,7 +312,7 @@ export function StatsScreen({ onClose }) {
 
         {visibleStats.healthcare && <div style={isDesktopWidth ? { breakInside: "avoid" } : undefined}>
         {/* Healthcare */}
-        <div style={{ ...TYPE.sectionLabel, color: darkMode ? resolveDarkAccent("healthcare", ACCENTS.healthcare, "#0E8144") : ACCENTS.healthcare, padding: "0 0 6px" }}>Healthcare</div>
+        <div style={{ ...TYPE.sectionLabel, color: darkMode ? DARK_TEXT_SAFE.healthcare : ACCENTS.healthcare, padding: "0 0 6px" }}>Healthcare</div>
         <div style={{ background: darkMode ? DARK.surface : NEUTRAL.surface, border: "1px solid " + (darkMode ? DARK.border : NEUTRAL.border), borderRadius: RADIUS.md, overflow: "hidden", marginBottom: 20 }}>
           <StatRow label={t("stats.testsLogged", "Tests logged")} value={testingStats.testCount}
             explanation={t("stats.explTestsLogged", "Total non-archived tests with a real (not future-scheduled) date.")} />
@@ -373,7 +373,7 @@ export function StatsScreen({ onClose }) {
         {/* ADDED — real ask: "expand stats". Symptoms had no stats
             section at all before this — same "Top X" list pattern
             already established for kinks above. */}
-        <div style={{ ...TYPE.sectionLabel, color: darkMode ? resolveDarkAccent("healthcare", ACCENTS.healthcare, "#0E8144") : ACCENTS.healthcare, padding: "0 0 6px" }}>Symptoms</div>
+        <div style={{ ...TYPE.sectionLabel, color: darkMode ? DARK_TEXT_SAFE.healthcare : ACCENTS.healthcare, padding: "0 0 6px" }}>Symptoms</div>
         <div style={{ background: darkMode ? DARK.surface : NEUTRAL.surface, border: "1px solid " + (darkMode ? DARK.border : NEUTRAL.border), borderRadius: RADIUS.md, overflow: "hidden", marginBottom: 20 }}>
           <div style={{ padding: "12px 16px" }}>
             <div style={{ fontSize: TYPE.control.fontSize, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary, marginBottom: 8 }}>Most logged symptoms</div>
@@ -391,7 +391,7 @@ export function StatsScreen({ onClose }) {
         {/* ADDED — real ask: "expand stats". Clinic Visits had no stats
             section at all before this — same monthly-bar-chart pattern
             already established for Activity/Contacts below. */}
-        <div style={{ ...TYPE.sectionLabel, color: darkMode ? resolveDarkAccent("healthcare", ACCENTS.healthcare, "#0E8144") : ACCENTS.healthcare, padding: "0 0 6px" }}>Clinic visits</div>
+        <div style={{ ...TYPE.sectionLabel, color: darkMode ? DARK_TEXT_SAFE.healthcare : ACCENTS.healthcare, padding: "0 0 6px" }}>Clinic visits</div>
         <div style={{ background: darkMode ? DARK.surface : NEUTRAL.surface, border: "1px solid " + (darkMode ? DARK.border : NEUTRAL.border), borderRadius: RADIUS.md, overflow: "hidden", marginBottom: 20 }}>
           <div style={{ padding: "12px 16px", borderBottom: "1px solid " + (darkMode ? DARK.border : NEUTRAL.border) }}>
             <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 10 }}>

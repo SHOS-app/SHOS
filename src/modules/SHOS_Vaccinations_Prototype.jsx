@@ -30,7 +30,7 @@ import { ResultsRegistry } from "../registries/resultsRegistry";
 // from the shared designTokens.js source of truth instead of being
 // retyped here, so this screen can't silently drift from every other
 // module's "same" color/radius. See designTokens.js.
-import { FONT_FAMILY, NEUTRAL, NEUTRAL_DARK, ACCENTS, ACTION, RADIUS, TYPE, resolveDarkAccent  } from "../calculations/designTokens";
+import { FONT_FAMILY, NEUTRAL, NEUTRAL_DARK, ACCENTS, ACTION, RADIUS, TYPE, resolveDarkAccent  , WHITE_TEXT_FILL_SAFE, DARK_TEXT_SAFE} from "../calculations/designTokens";
 import { collapseChips } from "../calculations/chipVisibility";
 import { useDarkModePreference } from "../calculations/darkModePreference";
 import { useTranslation } from "../i18n/index.js";
@@ -52,6 +52,7 @@ import SectionCard from "../components/SectionCard.jsx";
 // functions, called fresh per-render, same fix.
 function buildLight() {
   return {
+    demoBadgeBg: NEUTRAL.textDisabled,
     ...NEUTRAL,
     healthcare: ACCENTS.healthcare, actionRed: ACTION.red,
   };
@@ -63,8 +64,9 @@ function buildLight() {
 // brightening once a real colour override exists.
 function buildDark() {
   return {
+    demoBadgeBg: WHITE_TEXT_FILL_SAFE.neutralBadgeDark,
     ...NEUTRAL_DARK,
-    healthcare: resolveDarkAccent("healthcare", ACCENTS.healthcare, "#0E8144"), actionRed: resolveDarkAccent("actionRed", ACTION.red, "#FF7A7E"),
+    healthcare: DARK_TEXT_SAFE.healthcare, healthcareFill: WHITE_TEXT_FILL_SAFE.healthcare, actionRed: resolveDarkAccent("actionRed", ACTION.red, "#FF7A7E"),
   };
 }
 const radius = RADIUS;
@@ -1074,7 +1076,7 @@ function VaccinationRow({ v, allVaccinations, T, tr, selectMode, selectedIds, to
       <div style={{ flex: 1, minWidth: 0 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
         <span style={{ width: 8, height: 8, borderRadius: radius.full, background: overdue ? T.actionRed : T.healthcare, display: "inline-block", opacity: isOlder ? 0.5 : 1 }} />
-        <span style={{ fontSize: 15, fontWeight: 600, color: rowT.textPrimary }}>{v.title}</span>{v.isDemo && <span style={{ fontSize: 9, fontWeight: 700, color: "#FFFFFF", background: T.textDisabled, borderRadius: 4, padding: "1px 4px", verticalAlign: "middle" }}>DEMO</span>}
+        <span style={{ fontSize: 15, fontWeight: 600, color: rowT.textPrimary }}>{v.title}</span>{v.isDemo && <span style={{ fontSize: 9, fontWeight: 700, color: "#FFFFFF", background: T.demoBadgeBg, borderRadius: 4, padding: "1px 4px", verticalAlign: "middle" }}>DEMO</span>}
         {isOlder && <span style={{ fontSize: 10, fontWeight: 700, color: T.textSecondary, background: T.surface, border: `1px solid ${T.border}`, borderRadius: 999, padding: "2px 6px", whiteSpace: "nowrap" }}>Older dose</span>}
       </div>
       <div style={{ fontSize: 12, color: rowT.textSecondary, marginLeft: 16, marginTop: 2, fontFamily: FONT_FAMILY }}>{formatDate(v.date)}</div>

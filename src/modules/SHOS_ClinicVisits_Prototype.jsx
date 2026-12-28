@@ -50,7 +50,7 @@ import { syncClinicVisitsToCalendar } from "../storage/calendarSyncService";
 // from the shared designTokens.js source of truth instead of being
 // retyped here, so this screen can't silently drift from every other
 // module's "same" color/radius. See designTokens.js.
-import { FONT_FAMILY, NEUTRAL, NEUTRAL_DARK, ACCENTS, ACTION, ACTION_TEXT_SAFE, RADIUS, TYPE, resolveDarkAccent  } from "../calculations/designTokens";
+import { FONT_FAMILY, NEUTRAL, NEUTRAL_DARK, ACCENTS, ACTION, ACTION_TEXT_SAFE, RADIUS, TYPE, resolveDarkAccent  , WHITE_TEXT_FILL_SAFE, DARK_TEXT_SAFE} from "../calculations/designTokens";
 import { useDarkModePreference } from "../calculations/darkModePreference";
 import { useTranslation } from "../i18n/index.js";
 import { useIsDesktopWidth } from "../calculations/responsive";
@@ -74,6 +74,7 @@ import { isRecentRecord } from "../calculations/recordRecency";
 // functions, called fresh per-render, same fix.
 function buildLight() {
   return {
+    demoBadgeBg: NEUTRAL.textDisabled,
     ...NEUTRAL,
     healthcare: ACCENTS.healthcare, actionRed: ACTION.red, actionGreen: ACTION.green,
     // ADDED 10 Sep 2026 — see Contacts.jsx's own comment: darker
@@ -88,8 +89,9 @@ function buildLight() {
 // exists.
 function buildDark() {
   return {
+    demoBadgeBg: WHITE_TEXT_FILL_SAFE.neutralBadgeDark,
     ...NEUTRAL_DARK,
-    healthcare: resolveDarkAccent("healthcare", ACCENTS.healthcare, "#0E8144"), actionRed: resolveDarkAccent("actionRed", ACTION.red, "#FF7A7E"), actionGreen: resolveDarkAccent("actionGreen", ACTION.green, "#5FD9A4"),
+    healthcare: DARK_TEXT_SAFE.healthcare, healthcareFill: WHITE_TEXT_FILL_SAFE.healthcare, actionRed: resolveDarkAccent("actionRed", ACTION.red, "#FF7A7E"), actionGreen: resolveDarkAccent("actionGreen", ACTION.green, "#5FD9A4"),
     // Dark mode's resolved actionRed/actionGreen already have real
     // headroom against a near-black background — reuse as-is.
     actionRedText: resolveDarkAccent("actionRed", ACTION.red, "#FF7A7E"), actionGreenText: resolveDarkAccent("actionGreen", ACTION.green, "#5FD9A4"),
@@ -2016,7 +2018,7 @@ function VisitRow({ v, allVisits, positiveLinkedTest, T, selectMode, selectedIds
             : T.textDisabled;
           return <span style={{ width: 8, height: 8, borderRadius: radius.full, background: dotColor, display: "inline-block", flexShrink: 0 }} />;
         })()}
-        <span style={{ fontSize: 15, fontWeight: 600, color: rowT.textPrimary }}>{v.title || tr("clinicVisits.untitledVisit", "Untitled visit")}</span>{v.isDemo && <span style={{ fontSize: 9, fontWeight: 700, color: "#FFFFFF", background: T.textDisabled, borderRadius: 4, padding: "1px 4px", marginLeft: 6, verticalAlign: "middle" }}>{tr("common.demo", "DEMO")}</span>}
+        <span style={{ fontSize: 15, fontWeight: 600, color: rowT.textPrimary }}>{v.title || tr("clinicVisits.untitledVisit", "Untitled visit")}</span>{v.isDemo && <span style={{ fontSize: 9, fontWeight: 700, color: "#FFFFFF", background: T.demoBadgeBg, borderRadius: 4, padding: "1px 4px", marginLeft: 6, verticalAlign: "middle" }}>{tr("common.demo", "DEMO")}</span>}
         {positiveLinkedTest && <span style={{ fontSize: 10, fontWeight: 700, color: T.actionRed, border: `1px solid ${T.actionRed}`, background: `${T.actionRed}15`, borderRadius: 999, padding: "2px 7px", whiteSpace: "nowrap" }}>{tr("clinicVisits.positiveResult", "Positive result")}</span>}
         {v.isFutureAppointment && <Calendar size={13} color={T.healthcare} />}
       </div>

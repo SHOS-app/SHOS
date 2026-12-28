@@ -88,7 +88,7 @@ import { syncPlannedEventsToCalendar } from "../storage/calendarSyncService";
 // from the shared designTokens.js source of truth instead of being
 // retyped here, so this screen can't silently drift from every other
 // module's "same" color/radius. See designTokens.js.
-import { FONT_FAMILY, NEUTRAL, NEUTRAL_DARK, ACCENTS, ACTION, ACTION_TEXT_SAFE, RADIUS, TYPE, resolveDarkAccent , STICKY_SUBHEADING_TOP } from "../calculations/designTokens";
+import { FONT_FAMILY, NEUTRAL, NEUTRAL_DARK, ACCENTS, ACTION, ACTION_TEXT_SAFE, RADIUS, TYPE, resolveDarkAccent , STICKY_SUBHEADING_TOP , WHITE_TEXT_FILL_SAFE, DARK_TEXT_SAFE} from "../calculations/designTokens";
 import { useDarkModePreference } from "../calculations/darkModePreference";
 import { useTranslation } from "../i18n/index.js";
 import { useEscapeToClose } from "../components/useEscapeToClose";
@@ -121,6 +121,7 @@ function buildLight() {
   // goldText follows the pattern Medication Dashboard already established
   // for this exact problem, rather than inventing a second answer.
   return {
+    demoBadgeBg: NEUTRAL.textDisabled,
     ...NEUTRAL,
     healthcare: ACCENTS.healthcare, actionRed: ACTION.red, actionGreen: ACTION.green,
     // ADDED 10 Sep 2026 — see Contacts.jsx's own comment: darker
@@ -137,13 +138,14 @@ function buildLight() {
 // brightening once a real colour override exists.
 function buildDark() {
   return {
+    demoBadgeBg: WHITE_TEXT_FILL_SAFE.neutralBadgeDark,
     ...NEUTRAL_DARK,
-    healthcare: resolveDarkAccent("healthcare", ACCENTS.healthcare, "#0E8144"), actionRed: resolveDarkAccent("actionRed", ACTION.red, "#FF7A7E"), actionGreen: resolveDarkAccent("actionGreen", ACTION.green, "#5FD9A4"),
+    healthcare: DARK_TEXT_SAFE.healthcare, healthcareFill: WHITE_TEXT_FILL_SAFE.healthcare, actionRed: resolveDarkAccent("actionRed", ACTION.red, "#FF7A7E"), actionGreen: resolveDarkAccent("actionGreen", ACTION.green, "#5FD9A4"),
     // Dark mode's resolved actionRed/actionGreen already have real
     // headroom against a near-black background — reuse as-is.
     actionRedText: resolveDarkAccent("actionRed", ACTION.red, "#FF7A7E"), actionGreenText: resolveDarkAccent("actionGreen", ACTION.green, "#5FD9A4"),
   goldText: resolveDarkAccent("gold", ACTION.gold, "#FFD666"), // FIXED 27 Sep 2026 - the Platforms-gold dark accent; 12.19:1 on this surface
-    navActive: resolveDarkAccent("healthcare", ACCENTS.healthcare, "#0E8144"),
+    navActive: WHITE_TEXT_FILL_SAFE.healthcare,
   };
 }
 const radius = RADIUS;
@@ -1868,7 +1870,7 @@ function TestRow({ t, tests, rankById, resultNameById, T, selectMode, selectedId
       <div style={{ flex: 1, minWidth: 0 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
         <span style={{ width: 8, height: 8, borderRadius: radius.full, background: dotColor, display: "inline-block", opacity: isOlder ? 0.5 : 1 }} />
-        <span style={{ fontSize: 15, fontWeight: 600, color: isOlder ? T.textSecondary : T.textPrimary }}>{t.title || tr("testing.untitledTest", "Untitled test")}</span>{t.isDemo && <span style={{ fontSize: 9, fontWeight: 700, color: "#FFFFFF", background: T.textDisabled, borderRadius: 4, padding: "1px 4px", marginLeft: 6, verticalAlign: "middle" }}>{tr("common.demo", "DEMO")}</span>}
+        <span style={{ fontSize: 15, fontWeight: 600, color: isOlder ? T.textSecondary : T.textPrimary }}>{t.title || tr("testing.untitledTest", "Untitled test")}</span>{t.isDemo && <span style={{ fontSize: 9, fontWeight: 700, color: "#FFFFFF", background: T.demoBadgeBg, borderRadius: 4, padding: "1px 4px", marginLeft: 6, verticalAlign: "middle" }}>{tr("common.demo", "DEMO")}</span>}
         {isOlder && <span style={{ fontSize: 10, fontWeight: 700, color: T.textSecondary, background: T.surface, border: `1px solid ${T.border}`, borderRadius: 999, padding: "2px 6px", whiteSpace: "nowrap" }}>{tr("testing.olderTest", "Older test")}</span>}
 {isMostRecentTest(t, tests) && <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}><Check size={13} color={T.healthcare} /><span style={{ fontSize: 10, fontWeight: 700, color: T.healthcare }}>{tr("testing.current", "Current")}</span></span>}
         {/* A plan must never read as a result from a glance at the list either.

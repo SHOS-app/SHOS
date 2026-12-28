@@ -58,7 +58,7 @@ import { pregnancyTests, projectPregnancyTest } from "../calculations/pregnancyT
 import { MedicationRepository } from "../repositories/medicationRepository";
 import { TestingRepository } from "../repositories/testingRepository";
 import { ResultsRegistry } from "../registries/resultsRegistry";
-import { FONT_FAMILY, NEUTRAL, NEUTRAL_DARK, ACCENTS, ACTION, RADIUS, TYPE, resolveDarkAccent  } from "../calculations/designTokens";
+import { FONT_FAMILY, NEUTRAL, NEUTRAL_DARK, ACCENTS, ACTION, RADIUS, TYPE, resolveDarkAccent  , WHITE_TEXT_FILL_SAFE, DARK_TEXT_SAFE} from "../calculations/designTokens";
 import { useDarkModePreference } from "../calculations/darkModePreference";
 // R9 — stable empty list so the "not loaded yet" null fallback above is
 // indistinguishable downstream from the old [] fallback (no re-render churn
@@ -91,8 +91,9 @@ import { useTranslation } from "../i18n/index.js";
 // in at import time, which can't reflect a real override resolved
 // later once that resolution genuinely has to be async. Converted to
 // functions, called fresh per-render.
-const buildLight = () => ({ ...NEUTRAL, healthcare: ACCENTS.healthcare, actionRed: ACTION.red, menstrualPurple: ACCENTS.menstrual });
-const buildDark = () => ({ ...NEUTRAL_DARK, healthcare: resolveDarkAccent("healthcare", ACCENTS.healthcare, "#0E8144"), actionRed: resolveDarkAccent("actionRed", ACTION.red, "#FF7A7E"), menstrualPurple: resolveDarkAccent("menstrual", ACCENTS.menstrual) });
+const buildLight = () => ({...NEUTRAL, healthcare: ACCENTS.healthcare, actionRed: ACTION.red, menstrualPurple: ACCENTS.menstrual });
+const buildDark = () => ({
+    demoBadgeBg: WHITE_TEXT_FILL_SAFE.neutralBadgeDark, ...NEUTRAL_DARK, healthcare: DARK_TEXT_SAFE.healthcare, healthcareFill: WHITE_TEXT_FILL_SAFE.healthcare, actionRed: resolveDarkAccent("actionRed", ACTION.red, "#FF7A7E"), menstrualPurple: resolveDarkAccent("menstrual", ACCENTS.menstrual) });
 const radius = RADIUS;
 
 // FIXED 27 Sep 2026 - this was one of 8 per-file copies of a date
@@ -349,7 +350,7 @@ function SaveButton({ label, onClick, canSave, T }) {
 function ListRow({ isSelected, selectMode, onClick, T, children, label, isDemo = false }) {
   return (
     <div style={{ position: "relative" }}>
-      {isDemo && <span style={{ fontSize: 9, fontWeight: 700, color: "#FFFFFF", background: T.textDisabled, borderRadius: 4, padding: "1px 4px", position: "absolute", top: 8, right: 8, zIndex: 1 }}>DEMO</span>}
+      {isDemo && <span style={{ fontSize: 9, fontWeight: 700, color: "#FFFFFF", background: T.demoBadgeBg, borderRadius: 4, padding: "1px 4px", position: "absolute", top: 8, right: 8, zIndex: 1 }}>DEMO</span>}
   <div onClick={onClick}
       role={selectMode ? "checkbox" : "button"} aria-checked={selectMode ? isSelected : undefined} aria-label={label} tabIndex={0}
       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(); } }}

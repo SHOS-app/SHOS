@@ -502,6 +502,28 @@ export function resolvePrimaryActionFill(darkMode, healthcareAccent = ACCENTS.he
   return darkMode ? resolveDarkAccent("healthcare", healthcareAccent, "#0E8144") : healthcareAccent;
 }
 
+// 28 Dec 2026 — TWO DISTINCT ROLES for every accent so dark/CVD theme changes
+// cannot silently break contrast. Dark-resolved accents (e.g. #0E8144,
+// #5B85F5, #D370C7) are brightened for THIN STROKES / ICONS ON DARK, so using
+// them as small TEXT on a near-black surface OR as a FILLED BUTTON with white
+// text drops below 4.5:1. Keep these two tables explicit:
+//   DARK_TEXT_SAFE     -> colour of text/icons ON a dark surface (lighter)
+//   WHITE_TEXT_FILL_SAFE -> background of a filled control WITH white text (darker)
+export const DARK_TEXT_SAFE = {
+  healthcare: "#5FD9A4", // 9.67:1 on #1C1C1F
+  medication: "#5B85F5", // 4.95:1 on #1C1C1F
+  medicationOnTint: "#A9C2FF", // ~8:1 on amber/warm status tints (#30281D)
+  amber: "#F0B429",      // 9.12:1 on #1C1C1F / 8.13:1 on #2B251E
+  encounters: "#D370C7", // strokes/icons only, not white-text fills
+};
+export const WHITE_TEXT_FILL_SAFE = {
+  healthcare: "#0E8144",   // 4.95:1 with white
+  medication: "#3B5FCC",   // 5.68:1 with white
+  encounters: "#8E2F7C",   // 7.37:1 with white
+  home: "#007373",         // 5.68:1 with white
+  neutralBadgeDark: "#4B4B50", // 8.67:1 with white (DEMO badges in dark mode)
+};
+
 // ADDED — real ask: "no hardcoded hexes" — SHOS_Home_Prototype.jsx's
 // own MEDS_ICON_BLUE used to be a fixed hex, chosen once by eye
 // because ACCENTS.medication's own very dark navy default reads flat

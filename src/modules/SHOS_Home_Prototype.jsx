@@ -19,7 +19,7 @@ import ClearSampleDataConfirm from "../components/ClearSampleDataConfirm";
 // every line of actual behavior below is unchanged from what was
 // working in App.jsx; only the file it lives in has changed.
 import React, { useState, useEffect, useRef } from "react";
-import { NEUTRAL, ACCENTS, ACTION, ACCENT_TEXT_SAFE, BANNER_TEXT, RADIUS, TYPE, deriveLightAccent, resolveDarkAccent, deriveDarkAccent } from "../calculations/designTokens";
+import { NEUTRAL, ACCENTS, ACTION, ACCENT_TEXT_SAFE, BANNER_TEXT, DARK_TEXT_SAFE, WHITE_TEXT_FILL_SAFE, RADIUS, TYPE, deriveLightAccent, resolveDarkAccent, deriveDarkAccent } from "../calculations/designTokens";
 // CHANGED 2 Sep 2026 — real ask: "no hardcoded hexes" (medication blue
 // specifically), then a follow-up real ask: "meds blue on recent
 // activity looks awry — might match period colour." Root cause found:
@@ -193,7 +193,9 @@ function HomeScreen({ onQuickAdd, onOpenSettings, onOpenSearch, onNavigateToReco
   // Home's meds-blue matches Medication's module exactly in dark mode
   // too, not just light mode.
   const medsBlue = darkMode ? resolveDarkAccent("medication", ACCENTS.medication, "#5B85F5") : deriveLightAccent(ACCENTS.medication);
-  const healthcareColor = darkMode ? resolveDarkAccent("healthcare", ACCENTS.healthcare, "#0E8144") : ACCENTS.healthcare;
+  // Dark-mode TEXT/stroke uses the lighter companion (#5FD9A4, 9.67:1 on
+  // dark surface); #0E8144 is reserved for filled buttons with white text.
+  const healthcareColor = darkMode ? DARK_TEXT_SAFE.healthcare : ACCENTS.healthcare;
   const actionRedColor = darkMode ? resolveDarkAccent("actionRed", ACTION.red, "#FF7A7E") : ACTION.red;
   const actionGreenColor = darkMode ? resolveDarkAccent("actionGreen", ACTION.green, "#5FD9A4") : ACTION.green;
   const homeColor = darkMode ? resolveDarkAccent("home", ACCENTS.home, deriveDarkAccent(ACCENTS.home)) : ACCENTS.home;

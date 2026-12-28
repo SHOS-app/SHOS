@@ -33,6 +33,13 @@ async function clearPrompts(page) {
     await page.waitForTimeout(100);
   }
 }
+async function closeTopDialog(page) {
+  const top = page.locator('[role="dialog"]').last();
+  if (!(await top.count())) return;
+  const back = top.getByRole("button", { name: /^(Back|Close|Cancel|Not now)$/i }).first();
+  if (await back.count()) await back.click({ timeout: 4000 }).catch(() => {});
+  else await page.keyboard.press("Escape").catch(() => {});
+}
 async function nav(page, label) {
   await clearPrompts(page);
   const tab = page.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: label, exact: true }).first();
@@ -46,7 +53,7 @@ async function axeRun(page) {
     runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
   }));
   return r.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length,
-    targets: v.nodes.slice(0, 3).map((n) => `${n.target.join(" ")} | ${(n.failureSummary || "").replace(/\s+/g, " ")}`) }));
+    targets: v.nodes.slice(0, 3).map((n) => `${n.target.join(" ")} | ${(n.failureSummary || "").replace(/\s+/g, " ")} | ${(n.html || "").slice(0, 180)}`) }));
 }
 
 async function main() {
@@ -97,6 +104,67 @@ async function main() {
           .map((el) => Math.round(el.getBoundingClientRect().height));
       });
       if (headerHeights.length) record("works", `${screen} header target heights: ${JSON.stringify([...new Set(headerHeights)])}`);
+    }
+    // Settings sub-screens carry the hyperlinks and inline status badges.
+    await nav(page, "Home");
+    await page.locator('[data-tour="settings-icon"]').first().click({ timeout: 8000 });
+    const settingsList = page.getByRole("dialog", { name: "Settings" });
+    await settingsList.waitFor({ state: "visible", timeout: 8000 });
+    record("polish", "Settings dialogs: " + JSON.stringify(await page.locator('[role="dialog"]').evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")))));
+    record("polish", "Settings buttons: " + JSON.stringify(await settingsList.getByRole("button").evaluateAll((els) => els.map((e) => (e.getAttribute("aria-label") || e.textContent || "").trim().slice(0, 30)))));
+    for (const row of ["About", "Privacy", "Resources", "Colour scheme", "Stats", "Backup & Export", "Trash"]) {
+      const target = page.getByRole("button", { name: row, exact: true }).first();
+      if (!(await target.count())) { check(false, `Settings → ${row} row present`); continue; }
+      await target.click({ timeout: 8000 });
+      await page.waitForTimeout(200);
+      const violations = await axeRun(page);
+      const vText = violations.map((v) => `${v.id}(${v.nodes})`).join(", ");
+      check(!violations.length, `Settings → ${row} dark+CVD axe clean`, vText + JSON.stringify(violations.map((v) => v.targets)));
+      // Explicit hyperlink-state check: inline/button/link text contrast.
+      const linkReport = await page.evaluate(() => {
+        const lum = (rgb) => {
+          const m = /(\d+),\s*(\d+),\s*(\d+)/.exec(rgb || "");
+          if (!m) return null;
+          return [m[1], m[2], m[3]].map((n) => Number(n) / 255)
+            .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+            .reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+        };
+        const bgOf = (el) => {
+          let cur = el;
+          while (cur) {
+            const bg = getComputedStyle(cur).backgroundColor;
+            // Skip transparent and translucent tints; blend them honestly is
+            // unnecessary when an opaque ancestor carries the real surface.
+            if (bg && !bg.startsWith("rgba(") && bg !== "transparent") return bg;
+            cur = cur.parentElement;
+          }
+          return "rgb(28, 28, 31)";
+        };
+        // Only audit controls actually visible at their own coordinates —
+        // stacked Settings dialogs stay mounted behind the active sub-screen.
+        return [...document.querySelectorAll('a[href], button, [role="button"]')]
+          .filter((el) => {
+            const r = el.getBoundingClientRect();
+            if (r.width <= 0 || !(el.textContent || "").trim()) return false;
+            // Only elements with their OWN visible text node; wrapper divs whose
+            // text lives in styled child spans inherit default black and are not
+            // what the user actually reads.
+            const ownText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+            if (!ownText) return false;
+            const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            return at === el || el.contains(at) || (at && at.contains(el));
+          })
+          .map((el) => {
+            const fg = lum(getComputedStyle(el).color), bg = lum(bgOf(el));
+            if (fg === null || bg === null) return null;
+            return { tag: el.tagName.toLowerCase(), label: (el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 40),
+              fg: getComputedStyle(el).color, bg: bgOf(el), html: (el.outerHTML || "").slice(0, 140),
+              ratio: Number(((Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05)).toFixed(2)) };
+          }).filter(Boolean).filter((x) => x.ratio < 4.5);
+      });
+      if (linkReport.length) check(false, `Settings → ${row} low-contrast controls/links`, JSON.stringify(linkReport.slice(0, 5)));
+      else record("works", `Settings → ${row} links and buttons clear 4.5:1`);
+      await closeTopDialog(page); // close the sub-screen, keep Settings root open
     }
     check(pageErrors.length === 0, "no uncaught page errors in dark+CVD sweep", pageErrors.join(" | "));
   } finally {

@@ -125,8 +125,8 @@
     "script": "scripts/theme-parity.cjs",
     "theme": "dark mode + CVD-safe palette",
     "checks": 8,
-    "axe_color_contrast_screens": 5,
+    "axe_color_contrast_screens": 0,
     "measured_failures": "0E8144 as small text 3.43-3.77:1; white on 89898C 3.48:1; white on D370C7 3.03:1; white on 5B85F5 3.43:1; 926100 on 2B251E 2.83:1",
-    "status": "open — next bounded contrast batch; browser-only findings in docs/audits.md"
+    "status": "fixed — two-role DARK_TEXT_SAFE / WHITE_TEXT_FILL_SAFE split plus DEMO badge fill; re-measured 15 checks / 0 failures across 5 modules and 7 Settings sub-screens (theme-parity.cjs)"
   }
 }

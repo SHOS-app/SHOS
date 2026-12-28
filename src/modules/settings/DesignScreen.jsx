@@ -6,7 +6,7 @@ import { useEscapeToClose } from "../../components/useEscapeToClose";
 import { FONT_FAMILY, NEUTRAL_DARK as DARK } from "../../calculations/designTokens";
 import { useReducedMotion } from "../../calculations/useReducedMotion";
 import { WarningIcon as AlertTriangle, CaretLeftIcon as ChevronLeft, ArrowUUpLeftIcon as ResetIcon } from "@phosphor-icons/react";
-import { ACCENTS, ACTION, NEUTRAL, RADIUS, TYPE, resolveDarkAccent, deriveDarkAccent, whiteTextContrast, darkenForWhiteText } from "../../calculations/designTokens";
+import { ACCENTS, ACTION, NEUTRAL, DARK_TEXT_SAFE, RADIUS, TYPE, resolveDarkAccent, deriveDarkAccent, whiteTextContrast, darkenForWhiteText } from "../../calculations/designTokens";
 import { ModuleColorRepository, CUSTOMIZABLE_MODULE_KEYS, CUSTOMIZABLE_ACTION_KEYS } from "../../repositories/moduleColorRepository";
 import { useDarkModePreference } from "../../calculations/darkModePreference";
 import { useLoadedMemo, useLoadedState } from "../../calculations/loadedRepositoryState";
@@ -221,7 +221,7 @@ function ColorInputRow({ colorKey, currentValue, displayValue, isOverridden, onS
               "feel v dated" (see ColorWheelPicker's own comment) — this
               button was a second, redundant entry point to that same
               native picker the app already moved away from. */}
-          <span role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} onClick={() => setExpanded((e) => !e)} style={{ fontSize: 11, color: darkMode ? resolveDarkAccent("medication", ACCENTS.medication, "#5B85F5") : ACCENTS.medication, fontWeight: 600, cursor: "pointer" }}>{expanded ? "Hide" : "Customise"}</span>
+          <span role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} onClick={() => setExpanded((e) => !e)} style={{ fontSize: 11, color: darkMode ? DARK_TEXT_SAFE.medicationOnTint : ACCENTS.medication, fontWeight: 600, cursor: "pointer" }}>{expanded ? "Hide" : "Customise"}</span>
         </div>
       </div>
       {/* 11 Dec (owner) — warn, never silently change: a pale custom
@@ -235,7 +235,7 @@ function ColorInputRow({ colorKey, currentValue, displayValue, isOverridden, onS
           <div role="status" style={{ margin: "0 16px 10px", padding: "8px 10px", background: `${ACTION.amber}18`, borderLeft: `3px solid ${ACTION.amber}`, borderRadius: 6, fontSize: 11, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary, lineHeight: 1.4 }}>
             <div>{t("design.lowContrastWarning", "White text on this colour can be hard to read in light mode.")}</div>
             <span role="button" tabIndex={0} onClick={() => onSetColor(colorKey, safe)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSetColor(colorKey, safe); } }}
-              style={{ display: "inline-block", marginTop: 4, minHeight: 20, fontWeight: 700, color: darkMode ? resolveDarkAccent("medication", ACCENTS.medication, "#5B85F5") : ACCENTS.medication, textDecoration: "underline", cursor: "pointer" }}>
+              style={{ display: "inline-block", marginTop: 4, minHeight: 20, fontWeight: 700, color: darkMode ? DARK_TEXT_SAFE.medicationOnTint : ACCENTS.medication, textDecoration: "underline", cursor: "pointer" }}>
               {t("design.useContrastSafe", "Use a darker version of this colour")}
             </span>
           </div>

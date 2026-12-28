@@ -1,8 +1,9 @@
 // AboutScreen — extracted verbatim from src/modules/SHOS_Settings_Prototype.jsx
 // (24 Sep 2026 settings split). Behavior unchanged; only the file moved.
-import React, { useRef, useEffect } from "react";
+import React, { useRef, useEffect, useState } from "react";
 import packageJson from "../../../package.json";
 const APP_VERSION = packageJson.version;
+import { APP_CHANGELOG } from "../../calculations/changelog";
 import { FONT_FAMILY, NEUTRAL_DARK as DARK } from "../../calculations/designTokens";
 import { CaretLeftIcon as ChevronLeft } from "@phosphor-icons/react";
 import { ACCENTS, ACTION, NEUTRAL, RADIUS, TYPE, resolveDarkAccent } from "../../calculations/designTokens";
@@ -14,6 +15,7 @@ import { useEscapeToClose } from "../../components/useEscapeToClose";
 export function AboutScreen({ onClose }) {
   const { t } = useTranslation();
   const [darkMode] = useDarkModePreference();
+  const [showAllChanges, setShowAllChanges] = useState(false);
   const dialogRef = useRef(null);
   useEffect(() => { dialogRef.current?.focus(); }, []);
   // AX2 (25 Nov): Escape closes this read-only dialog; the shared hook owns
@@ -111,6 +113,26 @@ export function AboutScreen({ onClose }) {
            </div>
            
          </div>
+        {/* 28 Dec — plain-English "What's new" beside the version number.
+            Semi-brief: first 4 changes shown, rest behind one tap. */}
+        <div style={{ background: darkMode ? DARK.surface : NEUTRAL.surface, border: "1px solid " + (darkMode ? DARK.border : NEUTRAL.border), borderRadius: RADIUS.md, padding: "12px 16px", marginTop: 12, marginBottom: 8 }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
+            <span style={{ fontSize: 14, fontWeight: 700, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary }}>
+              What&apos;s new in {APP_CHANGELOG.version}
+            </span>
+            <span style={{ fontSize: 11, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary }}>{APP_CHANGELOG.date}</span>
+          </div>
+          <ul style={{ margin: 0, paddingLeft: 18, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary, fontSize: 12, lineHeight: 1.55 }}>
+            {(showAllChanges ? APP_CHANGELOG.items : APP_CHANGELOG.items.slice(0, 4)).map((item) => (
+              <li key={item} style={{ marginBottom: 4 }}>{item}</li>
+            ))}
+          </ul>
+          {APP_CHANGELOG.items.length > 4 && (
+            <button onClick={() => setShowAllChanges((v) => !v)} style={{ marginTop: 6, minHeight: 28, padding: "4px 0", border: "none", background: "transparent", color: darkMode ? resolveDarkAccent("medication", ACCENTS.medication, "#5B85F5") : ACCENTS.medication, fontSize: 12, fontWeight: 700, textDecoration: "underline", cursor: "pointer", fontFamily: FONT_FAMILY }}>
+              {showAllChanges ? "Show less" : `Show all ${APP_CHANGELOG.items.length} changes`}
+            </button>
+          )}
+        </div>
         <div style={{ display: "flex", justifyContent: "space-between", padding: "12px 16px", borderTop: "1px solid " + (darkMode ? DARK.border : NEUTRAL.border), marginTop: 8, marginBottom: 8 }}>
           <span style={{ fontSize: TYPE.control.fontSize, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary }}>{t("about.sendFeedback", "Report a problem / send feedback (email)")}</span>
           <a href="mailto:adminshos@gmail.com?subject=SHOS%20feedback" style={{ fontSize: TYPE.control.fontSize, color: darkMode ? resolveDarkAccent("medication", ACCENTS.medication, "#5B85F5") : ACCENTS.medication, fontWeight: 600 }}>

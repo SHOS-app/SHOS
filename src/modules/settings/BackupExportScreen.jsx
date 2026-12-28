@@ -3,7 +3,7 @@
 import React, { useRef, useEffect, useState } from "react";
 import { FONT_FAMILY, NEUTRAL_DARK as DARK } from "../../calculations/designTokens";
 import { CaretLeftIcon as ChevronLeft, CaretRightIcon as ChevronRight, DownloadSimpleIcon as Download, UploadSimpleIcon as Upload, FileCsvIcon as FileCsv, LockIcon as Lock, FolderIcon as Folder, FunnelIcon as Filter, ClockIcon as Clock, WarningIcon as AlertTriangle } from "@phosphor-icons/react";
-import { ACTION, ACTION_TEXT_SAFE, NEUTRAL, RADIUS, TYPE, resolveDarkAccent } from "../../calculations/designTokens";
+import { ACTION, ACTION_TEXT_SAFE, DARK_TEXT_SAFE, NEUTRAL, RADIUS, TYPE, resolveDarkAccent } from "../../calculations/designTokens";
 import { localStorageAdapter } from "../../storage/storageAdapter";
 import { getStorageHeadroom, storageHeadroomMessage } from "../../calculations/storageHeadroom";
 import { useDarkModePreference } from "../../calculations/darkModePreference";
@@ -33,6 +33,7 @@ export function BackupExportScreen({ onClose, doPlainExport, doPlainExportToFold
   const [importStatus, setImportStatus] = useState("");
   // 28 Dec 2026 — warn before the device's localStorage ceiling is reached.
   const [headroom] = useState(() => getStorageHeadroom(localStorageAdapter.getStorageUsage().totalBytes));
+  const amberText = darkMode ? DARK_TEXT_SAFE.amber : ACTION_TEXT_SAFE.amber;
   useEffect(() => {
     let cancelled = false;
     const refresh = () => { countSampleData().then((r) => { if (!cancelled) setSampleDataCount(r.total); }).catch(() => {}); };
@@ -79,7 +80,7 @@ export function BackupExportScreen({ onClose, doPlainExport, doPlainExportToFold
         {t("backup.intro", "Everything here makes a copy of your data or brings one back in \u2014 nothing here ever leaves this device unless you choose to send it somewhere yourself.")}
       </div>
       {headroom.level !== "ok" && (
-        <div role="alert" style={{ margin: "8px 16px", padding: "10px 12px", borderRadius: RADIUS.sm, border: "1px solid " + (headroom.level === "critical" ? ACTION.red : ACTION_TEXT_SAFE.amber), background: headroom.level === "critical" ? `${ACTION.red}15` : `${ACTION_TEXT_SAFE.amber}15`, color: headroom.level === "critical" ? (darkMode ? resolveDarkAccent("actionRed", ACTION.red, "#FF7A7E") : ACTION_TEXT_SAFE.red) : ACTION_TEXT_SAFE.amber, fontSize: 12, lineHeight: 1.5 }}>
+        <div role="alert" style={{ margin: "8px 16px", padding: "10px 12px", borderRadius: RADIUS.sm, border: "1px solid " + (headroom.level === "critical" ? ACTION.red : ACTION_TEXT_SAFE.amber), background: headroom.level === "critical" ? `${ACTION.red}15` : `${ACTION_TEXT_SAFE.amber}15`, color: headroom.level === "critical" ? (darkMode ? resolveDarkAccent("actionRed", ACTION.red, "#FF7A7E") : ACTION_TEXT_SAFE.red) : amberText, fontSize: 12, lineHeight: 1.5 }}>
           {storageHeadroomMessage(headroom.level)}
         </div>
       )}
@@ -115,7 +116,7 @@ export function BackupExportScreen({ onClose, doPlainExport, doPlainExportToFold
             A plain backup file is readable by anyone who gets it; the warning
             sits under the row permanently, and the post-export status flashes
             briefly. No confirmation dialog, no extra step. */}
-        <div role="note" style={{ display: "flex", gap: 8, alignItems: "flex-start", padding: "2px 16px 10px", fontSize: 12, color: ACTION_TEXT_SAFE.amber, lineHeight: 1.5 }}>
+        <div role="note" style={{ display: "flex", gap: 8, alignItems: "flex-start", padding: "2px 16px 10px", fontSize: 12, color: amberText, lineHeight: 1.5 }}>
           <AlertTriangle size={15} style={{ flexShrink: 0, marginTop: 2 }} />
           <span>{t("backup.plainExportWarning", "Plain backups are unencrypted. Anyone with this file can read your health data — use Export encrypted backup to share or store it.")}</span>
         </div>
@@ -127,7 +128,7 @@ export function BackupExportScreen({ onClose, doPlainExport, doPlainExportToFold
             pattern already used for Export backup to a folder/
             Encrypted export below — this exact row just never had one. */}
         {plainExportStatus && (
-          <div role="status" style={{ fontSize: 12, color: plainExportStatus.ok === false ? ACTION_TEXT_SAFE.red : (plainExportStatus.warn ? ACTION_TEXT_SAFE.amber : (darkMode ? DARK.textSecondary : NEUTRAL.textSecondary)), padding: "0 16px 10px", textAlign: "center" }}>{plainExportStatus.msg}</div>
+          <div role="status" style={{ fontSize: 12, color: plainExportStatus.ok === false ? ACTION_TEXT_SAFE.red : (plainExportStatus.warn ? amberText : (darkMode ? DARK.textSecondary : NEUTRAL.textSecondary)), padding: "0 16px 10px", textAlign: "center" }}>{plainExportStatus.msg}</div>
         )}
         {/* ADDED — real ask: an explicit "choose exactly where this
             goes" alternative to the row above, which opens the Share
@@ -161,7 +162,7 @@ export function BackupExportScreen({ onClose, doPlainExport, doPlainExportToFold
         {/* ADDED — real ask: password-protected backup, for storing or
             sending a backup somewhere less trusted than this device. */}
         <SettingsRow icon={Lock} label={t("backup.exportEncrypted", "Export encrypted backup…")} onClick={onEncryptedExport} />
-        <div role="note" style={{ padding: "2px 16px 10px", fontSize: 12, color: ACTION_TEXT_SAFE.amber, lineHeight: 1.5 }}>
+        <div role="note" style={{ padding: "2px 16px 10px", fontSize: 12, color: amberText, lineHeight: 1.5 }}>
           {t("backup.cloudDisclaimer", "If you share this file to Google Drive, OneDrive or elsewhere, we have no control over access after that. Keep your cloud account secure and limit who can open the file — a lost password cannot be recovered.")}
         </div>
         <SettingsRow icon={Download} label={t("backup.restore", "Restore from backup")} onClick={onImportClick} />

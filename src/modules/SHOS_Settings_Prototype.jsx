@@ -16,7 +16,7 @@
 // on first open). This file keeps the top-level SettingsScreen menu,
 // the three export sheets, and the lazy wiring. Behavior unchanged.
 import React, { useState, useEffect, Suspense, lazy, useRef, useCallback } from "react";
-import { FONT_FAMILY, NEUTRAL_DARK as DARK } from "../calculations/designTokens";
+import { FONT_FAMILY, NEUTRAL_DARK as DARK , DARK_TEXT_SAFE} from "../calculations/designTokens";
 import { CheckIcon as Check, CaretLeftIcon as ChevronLeft, CaretRightIcon as ChevronRight, EyeIcon as Eye, EyeSlashIcon as EyeOff, DatabaseIcon as Database, TreeStructureIcon as ListTree, ShieldIcon as Shield, TrashIcon as Trash2, UploadSimpleIcon as Upload, UserIcon as User, PaletteIcon as Palette, CalendarIcon as Calendar, FileCsvIcon as FileCsv, BellIcon as Bell, LifebuoyIcon as LifeBuoy, BookOpenTextIcon as BookOpen, SlidersHorizontalIcon as SlidersHorizontal, WifiHighIcon as WifiHigh, ChartBarIcon as ChartBar, InfoIcon as Info, CompassIcon as Compass, MonitorIcon as Monitor, ShareNetworkIcon as ShareNetwork, MagnifyingGlassIcon as SearchIcon, MapPinIcon as MapPin } from "@phosphor-icons/react";
 import { ACCENTS, ACTION, NEUTRAL, RADIUS, TYPE, resolveDarkAccent } from "../calculations/designTokens";
 import { getActivitiesPerMonth, getTopKinks, getTestingFrequencyStats, BASHH_TESTING_INTERVAL_DAYS, BASHH_TESTING_SOURCE_URL, getOverallAdherence, getDoxyPepComplianceRate, getContactsAddedPerMonth, getTestingIntervalTrend, getAdherenceTrend, getTopSymptoms, getClinicVisitStats, getClinicVisitsPerMonth, getPositiveTestsByOrganism, getTestsBySite } from "../calculations/statsCalculations";
@@ -55,7 +55,7 @@ const ShareScreen = lazy(() => import("./settings/ShareScreen"));
 
 function SelectiveExportSheet({ onClose, onExported }) {
   const [darkMode] = useDarkModePreference();
-  const healthcareColor = darkMode ? resolveDarkAccent("healthcare", ACCENTS.healthcare, "#0E8144") : ACCENTS.healthcare;
+  const healthcareColor = darkMode ? DARK_TEXT_SAFE.healthcare : ACCENTS.healthcare;
 
   // All items checked by default — "everything, but deselectable",
   // exactly as asked, rather than starting from nothing and making
@@ -236,7 +236,7 @@ const CSV_EXPORT_GROUPS = EXPORT_GROUPS.filter((g) => g.key !== "profile" && g.k
 
 function CSVExportSheet({ onClose }) {
   const [darkMode] = useDarkModePreference();
-  const healthcareColor = darkMode ? resolveDarkAccent("healthcare", ACCENTS.healthcare, "#0E8144") : ACCENTS.healthcare;
+  const healthcareColor = darkMode ? DARK_TEXT_SAFE.healthcare : ACCENTS.healthcare;
   const [status, setStatus] = useState(null);
   // ADDED 1 Sep 2026 — real ask, item 3 of the follow-up feature list
   // completed: same optional date-range filter Selective/Encrypted
@@ -316,7 +316,7 @@ function CSVExportSheet({ onClose }) {
 // logic rather than a second copy of it.
 function EncryptedExportSheet({ onClose }) {
   const [darkMode] = useDarkModePreference();
-  const healthcareColor = darkMode ? resolveDarkAccent("healthcare", ACCENTS.healthcare, "#0E8144") : ACCENTS.healthcare;
+  const healthcareColor = darkMode ? DARK_TEXT_SAFE.healthcare : ACCENTS.healthcare;
   const allKeys = EXPORT_GROUPS.flatMap((g) => g.items.map((i) => i.dataKey));
   const [checked, setChecked] = useState(() => new Set(allKeys));
   const [password, setPassword] = useState("");
@@ -534,7 +534,7 @@ const SETTINGS_SEARCH_INDEX = [
 function SettingsScreen({ onClose, isScreen, onExport, onImportClick, status, onNavigateToRecord, initialScreen, registerModuleBackHandler, onStartTour, onNavigateToMyProfile }) {
   const { t } = useTranslation();
   const [darkMode] = useDarkModePreference();
-  const healthcareColor = darkMode ? resolveDarkAccent("healthcare", ACCENTS.healthcare, "#0E8144") : ACCENTS.healthcare;
+  const healthcareColor = darkMode ? DARK_TEXT_SAFE.healthcare : ACCENTS.healthcare;
   const dialogRef = useRef(null);
   const [settingsQuery, setSettingsQuery] = useState("");
   useEffect(() => { dialogRef.current?.focus(); }, []);

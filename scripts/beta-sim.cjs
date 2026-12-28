@@ -322,8 +322,9 @@ async function personaSocial(browser) {
   const search = page.getByRole("button", { name: "Search" }).first();
   if (await search.count()) {
     await search.click({ timeout: 5000 });
+    await page.getByRole("button", { name: "Filter and sort" }).first().click({ timeout: 5000 });
     const kinks = page.getByRole("button", { name: /Fisting|Piss|Rimming/i });
-    check(name, await kinks.count() > 0, "Global Search shows kink filter chips");
+    check(name, await kinks.count() > 0, "Global Search Filter & Sort menu exposes kinks");
   }
 
   // Locations directory + editor.

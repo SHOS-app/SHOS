@@ -23,7 +23,7 @@ import { TestingRepository } from "../repositories/testingRepository";
 import { PartnerNotificationRepository } from "../repositories/partnerNotificationRepository";
 import { fuzzyIncludes } from "../calculations/fuzzyMatch";
 import { exportTextFile } from "../storage/fileExportHelper";
-import { FONT_FAMILY, NEUTRAL, NEUTRAL_DARK as DARK, ACCENTS, ACTION, RADIUS, TYPE, resolveDarkAccent } from "../calculations/designTokens";
+import { FONT_FAMILY, NEUTRAL, NEUTRAL_DARK as DARK, ACCENTS, ACTION, RADIUS, TYPE, resolveDarkAccent , DARK_TEXT_SAFE} from "../calculations/designTokens";
 import { useDarkModePreference } from "../calculations/darkModePreference";
 import { useTranslation } from "../i18n/index.js";
 import { useIsDesktopWidth } from "../calculations/responsive";
@@ -439,7 +439,7 @@ export default function PartnerNotificationSheet({ testId, onClose, onQuickExit 
   // mode now gets the readable companion instead of a dark green on near-black.
   const T = {
     ...(darkMode ? DARK : NEUTRAL),
-    healthcare: darkMode ? resolveDarkAccent("healthcare", ACCENTS.healthcare, "#0E8144") : ACCENTS.healthcare,
+    healthcare: darkMode ? DARK_TEXT_SAFE.healthcare : ACCENTS.healthcare,
   };
   const sheetRef = useRef(null);
   useEffect(() => { sheetRef.current?.focus(); }, []);

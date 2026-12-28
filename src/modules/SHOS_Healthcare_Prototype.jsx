@@ -7,7 +7,7 @@
 // motion — every line of actual behavior below is unchanged from what
 // was working in App.jsx; only the file it lives in has changed.
 import React, { useState, useEffect, useLayoutEffect, useRef, lazy, Suspense } from "react";
-import { NEUTRAL, NEUTRAL_DARK, ACCENTS, ACTION, FONT_FAMILY, RADIUS, TYPE, resolveDarkAccent } from "../calculations/designTokens";
+import { NEUTRAL, NEUTRAL_DARK, ACCENTS, ACTION, FONT_FAMILY, DARK_TEXT_SAFE, WHITE_TEXT_FILL_SAFE, RADIUS, TYPE, resolveDarkAccent } from "../calculations/designTokens";
 import { useDarkModePreference } from "../calculations/darkModePreference";
 import { SkeletonList } from "../components/Skeleton";
 import { useTranslation } from "../i18n/index.js";
@@ -172,7 +172,11 @@ function HealthcareScreen({ openAddOnMount, onConsumedQuickAdd, quickAddTarget, 
   // Device finding (18 Nov): this screen's T had no textPrimary, so any
   // element using it (e.g. the More menu) fell back to a near-invisible
   // default colour in dark mode. All other uses here use textSecondary.
-  const T = { healthcare: darkMode ? resolveDarkAccent("healthcare", ACCENTS.healthcare, "#0E8144") : ACCENTS.healthcare, border: N.border, textPrimary: N.textPrimary, textSecondary: N.textSecondary, surface: N.surface, bg: N.bg };
+  const T = {
+    healthcare: darkMode ? DARK_TEXT_SAFE.healthcare : ACCENTS.healthcare,
+    healthcareFill: darkMode ? WHITE_TEXT_FILL_SAFE.healthcare : ACCENTS.healthcare,
+    border: N.border, textPrimary: N.textPrimary, textSecondary: N.textSecondary, surface: N.surface, bg: N.bg,
+  };
   // CHANGED 4 Sep 2026 — encryption-at-rest groundwork (see CLAUDE.md's
   // Known Issues / the Notion Development log): useLoadedState instead
   // of a plain useState lazy initializer, one of the ~100 real sites
@@ -345,9 +349,9 @@ function HealthcareScreen({ openAddOnMount, onConsumedQuickAdd, quickAddTarget, 
       <ModuleBanner
         headerRef={healthcareHeaderRef}
         title={tr("healthcare.title", "Healthcare")}
-        accent={T.healthcare}
+        accent={T.healthcareFill}
         bg={T.bg}
-        notchBand={<div aria-hidden="true" data-notch-band="1" style={{ position: "absolute", left: 0, right: 0, bottom: "100%", height: "env(safe-area-inset-top)", background: T.healthcare, pointerEvents: "none" }} />}
+        notchBand={<div aria-hidden="true" data-notch-band="1" style={{ position: "absolute", left: 0, right: 0, bottom: "100%", height: "env(safe-area-inset-top)", background: T.healthcareFill, pointerEvents: "none" }} />}
         settings={<SettingsIcon size={24} color="#FFFFFF" style={{ cursor: "pointer", padding: 10, margin: "-10px 0" }} onClick={() => setShowHealthcareSettings(true)} role="button" tabIndex={0} aria-label={tr("healthcare.settings", "Healthcare settings")} title={tr("healthcare.settings", "Healthcare settings")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setShowHealthcareSettings(true); } }} />}
         onQuickExit={onQuickExit}
         outerStyle={{ borderBottom: "none", borderRadius: "0", overflow: "visible" }}
@@ -377,7 +381,7 @@ function HealthcareScreen({ openAddOnMount, onConsumedQuickAdd, quickAddTarget, 
             // is the only way to switch Healthcare's own sub-tab.
             <div key={tab.key} onClick={() => setSubTab(tab.key)} role="tab" tabIndex={0} aria-selected={subTab === tab.key} aria-label={tab.label}
               onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSubTab(tab.key); } }}
-              style={{ padding: "4px 9px", borderRadius: RADIUS.full, fontSize: 12, fontWeight: 700, cursor: "pointer", minHeight: 34, flex: "0 0 auto", background: subTab === tab.key ? T.healthcare : "transparent", color: subTab === tab.key ? "#FFFFFF" : T.textSecondary, border: `1px solid ${subTab === tab.key ? T.healthcare : T.border}`, textAlign: "center", lineHeight: 1.2, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              style={{ padding: "4px 9px", borderRadius: RADIUS.full, fontSize: 12, fontWeight: 700, cursor: "pointer", minHeight: 34, flex: "0 0 auto", background: subTab === tab.key ? T.healthcareFill : "transparent", color: subTab === tab.key ? "#FFFFFF" : T.textSecondary, border: `1px solid ${subTab === tab.key ? T.healthcareFill : T.border}`, textAlign: "center", lineHeight: 1.2, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center" }}>
               {tab.label}
             </div>
           ))}
