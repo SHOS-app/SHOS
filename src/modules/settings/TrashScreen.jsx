@@ -5,7 +5,7 @@ import { FONT_FAMILY, NEUTRAL_DARK as DARK } from "../../calculations/designToke
 import ConfirmDeleteCard from "../../components/ConfirmDeleteCard";
 import EmptyState from "../../components/EmptyState";
 import { CheckIcon as Check, CaretLeftIcon as ChevronLeft } from "@phosphor-icons/react";
-import { ACCENTS, ACTION, NEUTRAL, RADIUS, TYPE, resolveDarkAccent } from "../../calculations/designTokens";
+import { ACCENTS, ACTION, ACTION_TEXT_SAFE, NEUTRAL, RADIUS, TYPE, resolveDarkAccent } from "../../calculations/designTokens";
 import { useDarkModePreference } from "../../calculations/darkModePreference";
 import { useTranslation } from "../../i18n/index.js";
 import { useEscapeToClose } from "../../components/useEscapeToClose";
@@ -21,6 +21,8 @@ import { VaccinationRepository } from "../../repositories/vaccinationRepository"
 import { MeasurementRepository } from "../../repositories/measurementRepository";
 import { EpisodeRepository } from "../../repositories/episodeRepository";
 import { TrashRepository, MODULE_LABELS as TRASH_MODULE_LABELS } from "../../repositories/trashRepository";
+import { localStorageAdapter } from "../../storage/storageAdapter";
+import { getStorageHeadroom, storageHeadroomMessage } from "../../calculations/storageHeadroom";
 
 const TRASH_REPOSITORIES = {
   contacts: ContactRepository,
@@ -72,6 +74,20 @@ export function TrashScreen({ onClose }) {
 
   const [items, setItems] = useLoadedState(() => TrashRepository.getAll(), [], []);
   const refresh = async () => setItems(await TrashRepository.getAll());
+  // 28 Dec 2026 — hidden expired Trash was never reclaimed: purgeExpired()
+  // existed but had no caller, so deleted records past the 30-day window
+  // stayed in encrypted localStorage (and in backups' storage usage) for ever.
+  // Reclaim on this screen's mount (the one place a user reviews deleted
+  // items) so hidden bytes do not quietly consume the storage quota.
+  const [headroom, setHeadroom] = useState(() => getStorageHeadroom(localStorageAdapter.getStorageUsage().totalBytes));
+  useEffect(() => {
+    TrashRepository.purgeExpired().then(async () => {
+      setItems(await TrashRepository.getAll());
+      setHeadroom(getStorageHeadroom(localStorageAdapter.getStorageUsage().totalBytes));
+    }).catch(() => {});
+  // Mount-only purge + measurement; setItems/setHeadroom are stable state setters.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // ADDED 26 Aug 2026 — real ask: 4 real actions (restore all/
   // selected, delete all/selected), with real multi-select on this
   // screen — reuses the exact same Select-toggle + toolbar pattern
@@ -131,7 +147,7 @@ export function TrashScreen({ onClose }) {
     <div ref={dialogRef} role="dialog" aria-label={t("trash.title", "Trash")} tabIndex={0} style={{ position: "fixed", inset: 0, paddingTop: "env(safe-area-inset-top)", paddingBottom: "calc(80px + env(safe-area-inset-bottom))", background: darkMode ? DARK.bg : NEUTRAL.bg, zIndex: 220, overflowY: "auto", fontFamily: FONT_FAMILY }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, padding: 16, position: "sticky", top: 0, background: darkMode ? DARK.bg : NEUTRAL.bg, borderBottom: "1px solid " + (darkMode ? DARK.border : NEUTRAL.border), justifyContent: "space-between" }}><div aria-hidden="true" data-notch-band="1" style={{ position: "absolute", left: 0, right: 0, bottom: "100%", height: "env(safe-area-inset-top)", background: darkMode ? DARK.bg : NEUTRAL.bg, pointerEvents: "none" }} />
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <ChevronLeft size={22} color={darkMode ? DARK.textPrimary : NEUTRAL.textPrimary} style={{ cursor: "pointer" }} onClick={onClose} role="button" tabIndex={0} aria-label={t("common.back", "Back")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} />
+          <ChevronLeft size={22} color={darkMode ? DARK.textPrimary : NEUTRAL.textPrimary} style={{ cursor: "pointer", padding: 11, boxSizing: "content-box", marginTop: -11, marginRight: -11, marginBottom: -11, marginLeft: -11 }} onClick={onClose} role="button" tabIndex={0} aria-label={t("common.back", "Back")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} />
           <h1 style={{ ...TYPE.subScreenTitle, margin: 0, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary }}>{t("trash.title", "Trash")}</h1>
         </div>
         {items.length > 0 && (
@@ -140,6 +156,11 @@ export function TrashScreen({ onClose }) {
           </span>
         )}
       </div>
+      {headroom.level !== "ok" && (
+        <div role="alert" style={{ margin: "8px 16px", padding: "10px 12px", borderRadius: RADIUS.sm, border: "1px solid " + (headroom.level === "critical" ? ACTION.red : ACTION_TEXT_SAFE.amber), background: headroom.level === "critical" ? `${ACTION.red}15` : `${ACTION_TEXT_SAFE.amber}15`, color: headroom.level === "critical" ? resolveDarkAccent("actionRed", ACTION.red, "#FF7A7E") : ACTION_TEXT_SAFE.amber, fontSize: 12, lineHeight: 1.5 }}>
+          {storageHeadroomMessage(headroom.level)}
+        </div>
+      )}
       {selectMode && (
         <div style={{ background: "#1B1B1F", padding: "10px 16px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <span style={{ fontSize: TYPE.control.fontSize, color: "#FFFFFF", fontWeight: 600 }}>{selectedIds.length} selected</span>

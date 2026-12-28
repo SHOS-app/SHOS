@@ -456,3 +456,58 @@ scheduling, Doze, Keystore / Data Key disposal on relock, widgets,
 FLAG_SECURE, real notification delivery, or TalkBack. Multi-timezone context
 transfer (via plaintext backup re-import) and App Lock/quiet-hours cycles are
 deferred to v2; the browser timing figures are diagnostics, not CI thresholds.
+
+### 28 Dec 2026 — storage safety, owner-reported fixes, beta v2
+
+**Storage safety / no lost writes** (owner priority: "I don't want to lose
+records after a certain size"): a failed `localStorage` save (quota reached)
+previously left the repository's in-memory array mutated, so the screen showed
+a record that was never written to disk — a known gap noted in
+`storageAdapter.js` since 10 Sep. Fixed centrally: `storageAdapter` now keeps
+the last successfully loaded/saved value per key (`getLastGoodValue`), and all
+22 repository `persist()` functions roll their in-memory collection back when
+`save()` returns false. `persistRollbackGuard.test.js` pins all 22 sites and
+proves a quota-failed `create()` leaves no phantom contact. Hidden expired
+Trash is now reclaimed on `TrashScreen` mount via `purgeExpired()` (previously
+dead code); longevity V1-B measured 3,953,048 → 3,620,020 chars after opening
+Trash. A near-quota warning (`getStorageHeadroom`, 75% warn / 90% critical
+against a conservative 5 MB budget) now appears in Backup & Export and Trash.
+
+**Owner-reported fixes:**
+- Chosen export folder was saved as `lastExportFolder` but never read, so
+  Android re-requested folder access on every export. `fileExportHelper.js`
+  now writes to the remembered folder first and only re-picks if its persisted
+  permission has lapsed (`exportFolderMemoryGuard.test.js`).
+- Location types appeared twice (`"🚗 His Car"` from `LOCATION_TYPE_OPTIONS`
+  and `"His Car"` from the editable option list). `canonicalLocationType()`
+  maps the eight legacy emoji-tagged values to their plain equivalents at the
+  shared directory boundary; `LocationEditor` offers one canonical list and
+  saves plain values; `LocationsScreen` adds an **Untyped** filter chip
+  (`locationTypeParityGuard.test.js`).
+- Dark-mode Save / "+ Add" buttons were white text on `T.textPrimary` =
+  **1.12:1** (invisible). `resolvePrimaryActionFill()` uses the green
+  healthcare light `#09582E` (8.58:1 with white) and dark `#0E8144`
+  (4.95:1 with white); pinned in `buttonContrastGuard.test.js`.
+- Small tap targets: all 29 remaining Back chevrons raised to 44px, global
+  banner and demo-banner actions to ≥28px, Resources edit pencils and compact
+  chips to ≥24px, Contacts favourite star to 26px
+  (`smallTapTargetsGuard.test.js`). `scripts/visual-parity.cjs` outlier screens
+  fell from **23 → 12** (most remaining are inline text links exempt under
+  WCAG 2.5.8, plus a few 18–20px icon controls).
+
+**Beta v2:** `scripts/longevity-sim.cjs` now has 5 scenarios / 30 checks / 0
+failures (added V2-A double-merge idempotency and V2-B multi-timezone via
+plaintext backup re-import from `Europe/London` to `America/New_York`, proving
+fake-UTC stored dates survive). `scripts/theme-parity.cjs`
+(`npm run beta:theme`) enables Dark mode + the CVD-safe palette through the
+real Settings UI and runs axe on 5 modules: **5 screens showed measured
+colour-contrast failures** (the next bounded batch):
+- `#0E8144` used as small text on dark surfaces: 3.43:1 (Home) and 3.77:1
+  (Healthcare) — dark-resolved accent brightened for strokes being used as text.
+- White text on `#89898C`: 3.48:1 (Contacts 9px badge).
+- White text on `#D370C7`: 3.03:1 (Encounter active nav / pink pill).
+- White text on `#5B85F5`: 3.43:1 (Medication selection/action buttons).
+- `#926100` amber text on `#2B251E`: 2.83:1 (Encounter warning chip).
+
+These are recorded as **browser-only** findings; no device identifiers or
+personal records appear in this file.

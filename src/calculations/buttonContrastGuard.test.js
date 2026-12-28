@@ -7,7 +7,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { ACCENTS, ACCENT_TEXT_SAFE, NEUTRAL, NEUTRAL_DARK } from "./designTokens";
+import { ACCENTS, ACCENT_TEXT_SAFE, NEUTRAL, NEUTRAL_DARK, resolvePrimaryActionFill } from "./designTokens";
 import { CVD_SAFE_PALETTE } from "../repositories/moduleColorRepository";
 
 const read = (p) => readFileSync(path.join(process.cwd(), "src", p), "utf8");
@@ -38,6 +38,13 @@ describe("fixed button contrast ratios", () => {
   it("disabled themed text clears 4.5:1 in both themes", () => {
     expect(contrast(NEUTRAL.textSecondary, NEUTRAL.surfaceVariant)).toBeGreaterThan(4.5);
     expect(contrast(NEUTRAL_DARK.textSecondary, NEUTRAL_DARK.surfaceVariant)).toBeGreaterThan(4.5);
+  });
+
+  it("green primary Save/Add fill clears 4.5:1 with white text in both themes", () => {
+    // 28 Dec: white on NEUTRAL_DARK.textPrimary was 1.12:1 in dark mode.
+    expect(contrast(resolvePrimaryActionFill(false), "#FFFFFF")).toBeGreaterThan(4.5);
+    expect(contrast(resolvePrimaryActionFill(true), "#FFFFFF")).toBeGreaterThan(4.5);
+    expect(contrast(NEUTRAL_DARK.textPrimary, "#FFFFFF")).toBeLessThan(4.5);
   });
 });
 

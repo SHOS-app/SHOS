@@ -144,7 +144,12 @@ function generateId() {
 }
 
 async function persist() {
-  await storage.save(STORAGE_KEY, episodes);
+  const __persistedOk = await storage.save(STORAGE_KEY, episodes);
+  if (!__persistedOk) {
+    const __lastGood = storage.getLastGoodValue(STORAGE_KEY);
+    if (__lastGood !== undefined) episodes = __lastGood;
+  }
+  return __persistedOk;
 }
 
 export const EpisodeRepository = {

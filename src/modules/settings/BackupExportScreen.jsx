@@ -3,7 +3,9 @@
 import React, { useRef, useEffect, useState } from "react";
 import { FONT_FAMILY, NEUTRAL_DARK as DARK } from "../../calculations/designTokens";
 import { CaretLeftIcon as ChevronLeft, CaretRightIcon as ChevronRight, DownloadSimpleIcon as Download, UploadSimpleIcon as Upload, FileCsvIcon as FileCsv, LockIcon as Lock, FolderIcon as Folder, FunnelIcon as Filter, ClockIcon as Clock, WarningIcon as AlertTriangle } from "@phosphor-icons/react";
-import { ACTION, ACTION_TEXT_SAFE, NEUTRAL, RADIUS, TYPE } from "../../calculations/designTokens";
+import { ACTION, ACTION_TEXT_SAFE, NEUTRAL, RADIUS, TYPE, resolveDarkAccent } from "../../calculations/designTokens";
+import { localStorageAdapter } from "../../storage/storageAdapter";
+import { getStorageHeadroom, storageHeadroomMessage } from "../../calculations/storageHeadroom";
 import { useDarkModePreference } from "../../calculations/darkModePreference";
 import { countSampleData, onSampleDataChanged } from "../../repositories/clearSampleData";
 import { useTranslation } from "../../i18n/index.js";
@@ -29,6 +31,8 @@ export function BackupExportScreen({ onClose, doPlainExport, doPlainExportToFold
   const [showFhirImport, setShowFhirImport] = useState(false);
   const [fhirImportBusy, setFhirImportBusy] = useState(false);
   const [importStatus, setImportStatus] = useState("");
+  // 28 Dec 2026 — warn before the device's localStorage ceiling is reached.
+  const [headroom] = useState(() => getStorageHeadroom(localStorageAdapter.getStorageUsage().totalBytes));
   useEffect(() => {
     let cancelled = false;
     const refresh = () => { countSampleData().then((r) => { if (!cancelled) setSampleDataCount(r.total); }).catch(() => {}); };
@@ -68,12 +72,17 @@ export function BackupExportScreen({ onClose, doPlainExport, doPlainExportToFold
   return (
     <div ref={dialogRef} role="dialog" aria-label={t("backup.title", "Backup & Export")} tabIndex={0} style={{ position: "fixed", inset: 0, paddingTop: "env(safe-area-inset-top)", paddingBottom: "calc(80px + env(safe-area-inset-bottom))", background: darkMode ? DARK.bg : NEUTRAL.bg, zIndex: 220, overflowY: "auto", fontFamily: FONT_FAMILY }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, padding: 16, position: "sticky", top: 0, background: darkMode ? DARK.bg : NEUTRAL.bg, borderBottom: "1px solid " + (darkMode ? DARK.border : NEUTRAL.border) }}><div aria-hidden="true" data-notch-band="1" style={{ position: "absolute", left: 0, right: 0, bottom: "100%", height: "env(safe-area-inset-top)", background: darkMode ? DARK.bg : NEUTRAL.bg, pointerEvents: "none" }} />
-        <ChevronLeft size={22} color={darkMode ? DARK.textPrimary : NEUTRAL.textPrimary} style={{ cursor: "pointer" }} onClick={onClose} role="button" tabIndex={0} aria-label={t("common.back", "Back")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} />
+        <ChevronLeft size={22} color={darkMode ? DARK.textPrimary : NEUTRAL.textPrimary} style={{ cursor: "pointer", padding: 11, boxSizing: "content-box", marginTop: -11, marginRight: -11, marginBottom: -11, marginLeft: -11 }} onClick={onClose} role="button" tabIndex={0} aria-label={t("common.back", "Back")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} />
         <h1 style={{ ...TYPE.subScreenTitle, margin: 0, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary }}>{t("backup.title", "Backup & Export")}</h1>
       </div>
       <div style={{ fontSize: 12, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary, padding: "12px 16px 4px" }}>
         {t("backup.intro", "Everything here makes a copy of your data or brings one back in \u2014 nothing here ever leaves this device unless you choose to send it somewhere yourself.")}
       </div>
+      {headroom.level !== "ok" && (
+        <div role="alert" style={{ margin: "8px 16px", padding: "10px 12px", borderRadius: RADIUS.sm, border: "1px solid " + (headroom.level === "critical" ? ACTION.red : ACTION_TEXT_SAFE.amber), background: headroom.level === "critical" ? `${ACTION.red}15` : `${ACTION_TEXT_SAFE.amber}15`, color: headroom.level === "critical" ? (darkMode ? resolveDarkAccent("actionRed", ACTION.red, "#FF7A7E") : ACTION_TEXT_SAFE.red) : ACTION_TEXT_SAFE.amber, fontSize: 12, lineHeight: 1.5 }}>
+          {storageHeadroomMessage(headroom.level)}
+        </div>
+      )}
       {/* ADDED 27 Sep 2026 — warn before exporting while sample data is present.
           buildBackup() reads through the repositories, so a user who exports on
           day one archives the made-up contacts, encounters and a POSITIVE STI

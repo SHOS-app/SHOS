@@ -478,7 +478,7 @@ function RegistryTagPicker({ label, value, onChange, T, registry, placeholder, e
                 <div onClick={() => cycleRole(sel.kinkId)} role="button" tabIndex={0}
                   onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cycleRole(sel.kinkId); } }}
                   aria-label={`Cycle role for ${nameFor(sel.kinkId)}`}
-                  style={{ padding: "4px 8px", fontSize: 11, fontWeight: 600, cursor: "pointer", borderLeft: `1px solid ${T.border}`, color: sel.role ? T.encountersPink : T.textDisabled }}>
+                  style={{ padding: "4px 8px", minHeight: 28, fontSize: 11, fontWeight: 600, cursor: "pointer", borderLeft: `1px solid ${T.border}`, color: sel.role ? T.encountersPink : T.textDisabled }}>
                   {sel.role || "+ role"}
                 </div>
               )}
@@ -1557,7 +1557,7 @@ function ActivityLanding({ T, onOpenEncounter, onAdd, encounters, refresh, delet
                   tabIndex={0}
                   onClick={async () => { await SessionRepository.update(activeSession.id, { status: "closed", endAt: nowAsStoredDateTime() }); await syncAllWidgets(); setSessionVersion((version) => version + 1); }}
                   onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }}
-                  style={{ color: T.encountersPink, fontSize: 12, fontWeight: 800, cursor: "pointer", whiteSpace: "nowrap", padding: "4px 8px", borderRadius: radius.sm, border: `1px solid ${T.encountersPink}`, textAlign: "center" }}
+                  style={{ color: T.encountersPink, fontSize: 12, fontWeight: 800, cursor: "pointer", whiteSpace: "nowrap", padding: "4px 8px", minHeight: 28, borderRadius: radius.sm, border: `1px solid ${T.encountersPink}`, textAlign: "center" }}
                 >
                   End session
                 </div>
@@ -1566,7 +1566,7 @@ function ActivityLanding({ T, onOpenEncounter, onAdd, encounters, refresh, delet
                   tabIndex={0}
                   onClick={async () => { if (confirm("Cancel this session? Encounters already logged will be kept but unlinked from the session.")) { await SessionRepository.delete(activeSession.id); await syncAllWidgets(); setSessionVersion((version) => version + 1); } }}
                   onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }}
-                  style={{ color: T.actionRed, fontSize: 12, fontWeight: 800, cursor: "pointer", whiteSpace: "nowrap", padding: "4px 8px", borderRadius: radius.sm, border: `1px solid ${T.actionRed}`, textAlign: "center" }}
+                  style={{ color: T.actionRed, fontSize: 12, fontWeight: 800, cursor: "pointer", whiteSpace: "nowrap", padding: "4px 8px", minHeight: 28, borderRadius: radius.sm, border: `1px solid ${T.actionRed}`, textAlign: "center" }}
                 >
                   Cancel session
                 </div>
@@ -1590,7 +1590,7 @@ function ActivityLanding({ T, onOpenEncounter, onAdd, encounters, refresh, delet
             the search row above, not the 10px default. */}
         <TabStickyHeader ariaLabel="Encounter list actions" background={T.bg} zIndex={5} padding="4px 16px 0">
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <div role="switch" aria-checked={showArchived} tabIndex={0} aria-label="Show archived encounters" onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setShowArchived((s) => !s); } }} onClick={() => setShowArchived((s) => !s)} style={{ display: "flex", alignItems: "center", gap: 6, padding: "4px 8px", borderRadius: radius.full, cursor: "pointer", border: `1px solid ${showArchived ? T.encountersPink : T.border}`, background: showArchived ? `${T.encountersPink}15` : "transparent", fontSize: 11, color: showArchived ? T.encountersPink : T.textSecondary, fontWeight: 600 }}>
+            <div role="switch" aria-checked={showArchived} tabIndex={0} aria-label="Show archived encounters" onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setShowArchived((s) => !s); } }} onClick={() => setShowArchived((s) => !s)} style={{ display: "flex", alignItems: "center", gap: 6, padding: "4px 8px", minHeight: 28, borderRadius: radius.full, cursor: "pointer", border: `1px solid ${showArchived ? T.encountersPink : T.border}`, background: showArchived ? `${T.encountersPink}15` : "transparent", fontSize: 11, color: showArchived ? T.encountersPink : T.textSecondary, fontWeight: 600 }}>
               {showArchived ? "Hide archived" : "Show archived"}
               <span style={{ width: 32, height: 18, borderRadius: 999, background: showArchived ? T.encountersPink : T.border, position: "relative", flexShrink: 0 }}>
                 <span style={{ position: "absolute", top: 2, left: showArchived ? 16 : 2, width: 14, height: 14, borderRadius: 999, background: "#FFFFFF" }} />
@@ -1601,7 +1601,7 @@ function ActivityLanding({ T, onOpenEncounter, onAdd, encounters, refresh, delet
               else if (encounterSort === "oldest") setEncounterSort("newest");
               else setEncounterSort("newest");
             }} role="button" tabIndex={0} aria-label={encounterSort === "newest" ? "Sort newest first" : "Sort oldest first"}
-              style={{ padding: "4px 8px", borderRadius: radius.full, border: `1px solid ${T.encountersPink}`, background: `${T.encountersPink}15`, color: T.encountersPink, fontSize: 11, fontWeight: 600, cursor: "pointer" }}>
+              style={{ padding: "4px 8px", minHeight: 28, borderRadius: radius.full, border: `1px solid ${T.encountersPink}`, background: `${T.encountersPink}15`, color: T.encountersPink, fontSize: 11, fontWeight: 600, cursor: "pointer" }}>
               {encounterSort === "newest" ? "↓ Newest" : "↑ Oldest"}
             </div>
             {sessionSummaries.length > 0 && (
@@ -1611,7 +1611,7 @@ function ActivityLanding({ T, onOpenEncounter, onAdd, encounters, refresh, delet
                 aria-controls="encounter-session-summaries"
                 aria-label={`${showSessionSummaries ? "Hide" : "Show"} session summaries`}
                 onClick={() => setShowSessionSummaries((show) => !show)}
-                style={{ padding: "4px 8px", borderRadius: radius.full, border: `1px solid ${sessionFilter ? T.encountersPink : T.border}`, background: sessionFilter ? `${T.encountersPink}15` : "transparent", color: sessionFilter ? T.encountersPink : T.textSecondary, fontSize: 11, fontWeight: 600, cursor: "pointer" }}
+                style={{ padding: "4px 8px", minHeight: 28, borderRadius: radius.full, border: `1px solid ${sessionFilter ? T.encountersPink : T.border}`, background: sessionFilter ? `${T.encountersPink}15` : "transparent", color: sessionFilter ? T.encountersPink : T.textSecondary, fontSize: 11, fontWeight: 600, cursor: "pointer" }}
               >
                 Sessions ({sessionSummaries.length})
                 {showSessionSummaries ? <Eye size={14} style={{ marginLeft: 4, verticalAlign: "middle" }} /> : <EyeSlash size={14} style={{ marginLeft: 4, verticalAlign: "middle" }} />}
@@ -1619,7 +1619,7 @@ function ActivityLanding({ T, onOpenEncounter, onAdd, encounters, refresh, delet
             )}
           </div>
           {/* ADDED 26 Aug 2026 — real ask: filters like Contacts has. */}
-          <div role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} onClick={() => setShowFilters((s) => !s)} style={{ display: "flex", alignItems: "center", gap: 3, padding: "4px 8px", borderRadius: radius.full, cursor: "pointer", border: `1px solid ${dateFilter ? T.encountersPink : T.border}`, color: dateFilter ? T.encountersPink : T.textSecondary, fontSize: 11, fontWeight: 600 }}>
+          <div role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} onClick={() => setShowFilters((s) => !s)} style={{ display: "flex", alignItems: "center", gap: 3, padding: "4px 8px", minHeight: 28, borderRadius: radius.full, cursor: "pointer", border: `1px solid ${dateFilter ? T.encountersPink : T.border}`, color: dateFilter ? T.encountersPink : T.textSecondary, fontSize: 11, fontWeight: 600 }}>
             Filter{dateFilter ? " (1)" : ""}
           </div>
 
@@ -1886,7 +1886,7 @@ function ActivityDetails({ T, encounterId, onBack, onEdit, onNavigateToRecord, o
             (Testing's TestDetail, the reference "good" screen the user
             named): T.textPrimary for plain nav, the module's own
             accent for the thing that opens edit/actions. */}
-        <ChevronLeft size={22} color={T.textPrimary} style={{ cursor: "pointer", flexShrink: 0 }} onClick={onBack} role="button" tabIndex={0} aria-label={tr("common.back", "Back")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} />
+        <ChevronLeft size={22} color={T.textPrimary} style={{ cursor: "pointer", flexShrink: 0, padding: 11, boxSizing: "content-box", marginTop: -11, marginRight: -11, marginBottom: -11, marginLeft: -11 }} onClick={onBack} role="button" tabIndex={0} aria-label={tr("common.back", "Back")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} />
         {/* CHANGED — real accessibility gap found via live axe testing:
             Encounters' landing and detail screens fully swap (the
             landing's own <h1> unmounts when detail is shown, confirmed

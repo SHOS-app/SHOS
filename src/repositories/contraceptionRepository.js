@@ -123,7 +123,12 @@ function generateId() {
 }
 
 async function persist() {
-  await storage.save(STORAGE_KEY, entries);
+  const __persistedOk = await storage.save(STORAGE_KEY, entries);
+  if (!__persistedOk) {
+    const __lastGood = storage.getLastGoodValue(STORAGE_KEY);
+    if (__lastGood !== undefined) entries = __lastGood;
+  }
+  return __persistedOk;
 }
 
 export const ContraceptionRepository = {

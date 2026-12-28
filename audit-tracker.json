@@ -62,7 +62,7 @@
     "false_alarms": 4,
     "baselined_findings": 1
   },
-  "last_updated": "2026-12-28T00:00:00+00:00",
+  "last_updated": "2026-12-28T02:00:00+00:00",
   "section49b": {
     "encounters_notes_annotation": "done",
     "contacts_empty_states": "done",
@@ -91,18 +91,18 @@
     "axe_violations": 0,
     "page_errors": 0,
     "header_icon_hit_targets_uniform_px": 44,
-    "remaining_sub_24px_target_outliers": 23,
+    "remaining_sub_24px_target_outliers": 12,
     "human_talkback_verdict": "still needed (adb focus gesture pass was inconclusive on 8 Dec)",
     "notes": "Demo data only; private reports in SHOS-artifacts/beta-sim/. Findings and fixes in docs/audits.md."
   },
   "longevity_walkthrough": {
     "date": "2026-12-27",
     "script": "scripts/longevity-sim.cjs",
-    "scenarios": 3,
-    "checks": 23,
+    "scenarios": 5,
+    "checks": 30,
     "failed": 0,
     "page_errors": 0,
-    "scope": "V1-A 24-month volume + backup round-trip + post-import ID counter; V1-B near-quota rollback + expired-Trash byte leak; V1-C same-timezone UK DST clock jump",
+    "scope": "V1-A 24-month volume + backup round-trip + post-import ID counter; V1-B near-quota rollback + expired-Trash reclamation; V1-C same-timezone UK DST clock jump; V2-A double-merge idempotency; V2-B multi-timezone via plaintext backup re-import",
     "diagnostics": "1000 unpaginated encounter cards, ~16-17s Home mount, ~2.8-4.8s 1.92MB backup export, 3.95M localStorage chars near quota, expired Trash bytes persist",
     "non_claims": "Browser-only; no Android OS alarms/Doze/Keystore/Data Key disposal/widgets/TalkBack",
     "notes": "Synthetic non-seed_ fixtures classified as real data by isDemoData(); private reports in SHOS-artifacts/longevity/. Findings in docs/audits.md."
@@ -119,5 +119,14 @@
     "spot_checks_27dec": "pass (sampled: 44px header icons, Home→Locations direct + type chips/linked chips/Save-Cancel editor, legible muted dashed shortcut, custom-time batch, Global Search kink chips, Encounter 3 tabs + rating quick-fill + Preferences device-time placement)",
     "constraints": "phone never unlocked, rotation untouched, MAA Redux left open, no device identifiers or personal records in public docs",
     "notes": "Full step-by-step private evidence outside the repo; see docs/DEVICE-PASS-27DEC.md outcome section."
+  },
+  "theme_parity_28dec": {
+    "date": "2026-12-28",
+    "script": "scripts/theme-parity.cjs",
+    "theme": "dark mode + CVD-safe palette",
+    "checks": 8,
+    "axe_color_contrast_screens": 5,
+    "measured_failures": "0E8144 as small text 3.43-3.77:1; white on 89898C 3.48:1; white on D370C7 3.03:1; white on 5B85F5 3.43:1; 926100 on 2B251E 2.83:1",
+    "status": "open — next bounded contrast batch; browser-only findings in docs/audits.md"
   }
 }

@@ -8,6 +8,26 @@
 
 export const MAPS_SEARCH_BASE = "https://www.google.com/maps/search/?api=1&query=";
 
+// 28 Dec 2026 — real owner report: LocationEditor offered duplicate types
+// ("🚗 His Car" from LOCATION_TYPE_OPTIONS and "His Car" from the editable
+// locationType list). Legacy records still hold emoji-tagged type strings, so
+// canonicalise them to the plain editable option at the shared directory
+// boundary instead of storing two versions of the same place type.
+const LEGACY_EMOJI_TYPES = {
+  "🏠 His House": "His House",
+  "🚗 His Car": "His Car",
+  "🌲 Public": "Public",
+  "👀 Cruising": "Cruising",
+  "🛀 Sauna": "Sauna",
+  "🏨 Hotel": "Hotel",
+  "🏟️ Event": "Event",
+  "🏥 Clinic": "Clinic",
+};
+export function canonicalLocationType(type) {
+  const raw = String(type || "").trim();
+  return LEGACY_EMOJI_TYPES[raw] || raw;
+}
+
 /** Full address text to copy — "address, postcode" as the user would paste it. */
 export function formatAddress(location) {
   const address = (location?.address || "").trim();
@@ -46,7 +66,7 @@ export function groupLocationsByType(locations) {
   const usable = (Array.isArray(locations) ? locations : []).filter((l) => l && !l.isArchived && (l.name || "").trim());
   const buckets = new Map();
   for (const loc of usable) {
-    const key = (loc.type || "").trim();
+    const key = canonicalLocationType(loc.type);
     if (!buckets.has(key)) buckets.set(key, []);
     buckets.get(key).push(loc);
   }
@@ -68,10 +88,11 @@ export function groupLocationsByType(locations) {
  * a type override for places that always need an address. Pure inputs so the
  * screen can compute it and tests can assert it without repositories.
  */
-export function needsAddressNudge(location, { usedByCount = 0, addressAlwaysTypes = ["🏥 Clinic"] } = {}) {
+export function needsAddressNudge(location, { usedByCount = 0, addressAlwaysTypes = ["Clinic"] } = {}) {
   if (!location || !(location.name || "").trim()) return false;
   if (hasAddress(location)) return false;
-  if (addressAlwaysTypes.some((t) => location.type === t)) return true;
+  const type = canonicalLocationType(location.type);
+  if (addressAlwaysTypes.some((t) => canonicalLocationType(t) === type)) return true;
   return usedByCount > 0;
 }
 
@@ -84,8 +105,10 @@ export function filterLocationsForDirectory(locations, { type = "", query = "" }
   const usable = (Array.isArray(locations) ? locations : [])
     .filter((l) => l && !l.isArchived && (l.name || "").trim());
   const q = String(query || "").trim().toLowerCase();
+  const wantedType = type === "__untyped__" ? "" : canonicalLocationType(type);
   return usable.filter((l) => {
-    if (type && (l.type || "").trim() !== type) return false;
+    if (type === "__untyped__" && canonicalLocationType(l.type)) return false;
+    if (wantedType && canonicalLocationType(l.type) !== wantedType) return false;
     if (!q) return true;
     return [l.name, l.type, l.address, l.postcode, l.notes]
       .filter(Boolean).some((v) => String(v).toLowerCase().includes(q));

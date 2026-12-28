@@ -5,7 +5,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { FONT_FAMILY, NEUTRAL_DARK as DARK } from "../../calculations/designTokens";
 import { CaretLeftIcon as ChevronLeft, MapPinIcon as MapPin, CopyIcon as Copy, ArrowSquareOutIcon as OpenExternal, WarningIcon as AlertTriangle } from "@phosphor-icons/react";
-import { ACCENTS, BANNER_TEXT, NEUTRAL, RADIUS, TYPE } from "../../calculations/designTokens";
+import { ACCENTS, BANNER_TEXT, NEUTRAL, RADIUS, TYPE, resolvePrimaryActionFill } from "../../calculations/designTokens";
 import { useDarkModePreference } from "../../calculations/darkModePreference";
 import { useTranslation } from "../../i18n/index.js";
 import { useEscapeToClose } from "../../components/useEscapeToClose";
@@ -165,6 +165,7 @@ export function LocationsScreen({ onClose, onNavigateToRecord, onOpenManageLists
   const contactName = (id) => (contacts.find((c) => c.id === id)?.nickname || contacts.find((c) => c.id === id)?.name || "");
   const allGroups = groupLocationsByType(locations);
   const typeChips = allGroups.filter((g) => g.type).map((g) => ({ type: g.type, label: g.label }));
+  const hasUntyped = allGroups.some((g) => !g.type);
   const filtered = groupLocationsByType(
     filterLocationsForDirectory(locations, { type: typeFilter, query })
   );
@@ -180,12 +181,12 @@ export function LocationsScreen({ onClose, onNavigateToRecord, onOpenManageLists
     <div ref={dialogRef} role="dialog" aria-label={t("locations.title", "Locations")} tabIndex={0} style={{ position: "fixed", inset: 0, paddingTop: "env(safe-area-inset-top)", paddingBottom: "calc(80px + env(safe-area-inset-bottom))", background: T.bg, zIndex: 220, overflowY: "auto", fontFamily: FONT_FAMILY }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, padding: 16, position: "sticky", top: 0, background: T.bg, borderBottom: `1px solid ${T.border}` }}>
         <div aria-hidden="true" data-notch-band="1" style={{ position: "absolute", left: 0, right: 0, bottom: "100%", height: "env(safe-area-inset-top)", background: T.bg, pointerEvents: "none" }} />
-        <ChevronLeft size={22} color={T.textPrimary} style={{ cursor: "pointer" }} onClick={onClose} role="button" tabIndex={0} aria-label={t("common.back", "Back")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClose(); } }} />
+        <ChevronLeft size={22} color={T.textPrimary} style={{ cursor: "pointer", padding: 11, boxSizing: "content-box", marginTop: -11, marginRight: -11, marginBottom: -11, marginLeft: -11 }} onClick={onClose} role="button" tabIndex={0} aria-label={t("common.back", "Back")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClose(); } }} />
         <h1 style={{ ...TYPE.subScreenTitle, margin: 0, flex: 1, color: T.textPrimary }}>{t("locations.title", "Locations")}</h1>
         {!anonymise && (
           <>
             <button onClick={() => setEditing({ location: null })} aria-label={t("locations.addOne", "Add location")}
-              style={{ padding: "7px 12px", borderRadius: 999, border: `1px solid ${ACCENTS.healthcare}`, background: T.textPrimary, color: BANNER_TEXT, fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: FONT_FAMILY }}>
+              style={{ padding: "7px 12px", borderRadius: 999, border: `1px solid ${ACCENTS.healthcare}`, background: resolvePrimaryActionFill(darkMode, ACCENTS.healthcare), color: BANNER_TEXT, fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: FONT_FAMILY }}>
               {t("locations.addButton", "+ Add")}
             </button>
             {onOpenManageLists && (
@@ -219,6 +220,16 @@ export function LocationsScreen({ onClose, onNavigateToRecord, onOpenManageLists
               style={{ padding: "5px 10px", borderRadius: 999, fontSize: 11, fontWeight: 600, cursor: "pointer", border: `1px solid ${!typeFilter ? T.textPrimary : T.border}`, color: !typeFilter ? T.surface : T.textSecondary, background: !typeFilter ? T.textPrimary : "transparent" }}>
               {t("locations.allTypes", "All types")}
             </div>
+            {hasUntyped && (() => {
+              const active = typeFilter === "__untyped__";
+              return (
+                <div key="__untyped__" onClick={() => setTypeFilter(active ? "" : "__untyped__")} role="button" tabIndex={0} aria-pressed={active}
+                  onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setTypeFilter(active ? "" : "__untyped__"); } }}
+                  style={{ padding: "5px 10px", borderRadius: 999, fontSize: 11, fontWeight: 600, cursor: "pointer", border: `1px solid ${active ? T.textPrimary : T.border}`, color: active ? T.surface : T.textSecondary, background: active ? T.textPrimary : "transparent" }}>
+                  Untyped
+                </div>
+              );
+            })()}
             {typeChips.map((c) => {
               const active = typeFilter === c.type;
               return (

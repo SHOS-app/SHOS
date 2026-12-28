@@ -1110,7 +1110,7 @@ function TagInput({ label, value, onChange, T, placeholder, suggestions = [] }) 
             const isTwitterX = /^(twitter(?:\s*\/\s*x)?|x)$/i.test(tag.trim());
             return (
               <div role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} key={tag} onClick={() => onChange(value.filter((t) => t !== tag))}
-                style={{ padding: "4px 8px", borderRadius: radius.full, fontSize: TYPE.control.fontSize, background: T.surfaceVariant, color: T.textPrimary, cursor: "pointer", display: "flex", alignItems: "center", gap: 4}}>
+                style={{ padding: "4px 8px", minHeight: 28, borderRadius: radius.full, fontSize: TYPE.control.fontSize, background: T.surfaceVariant, color: T.textPrimary, cursor: "pointer", display: "flex", alignItems: "center", gap: 4}}>
                 {/* R2 — the email entry carries an `icon`, not a `file`;
                     without this guard it requested .../undefined.png (a 404)
                     alongside the Envelope glyph already rendered below. */}
@@ -1209,7 +1209,7 @@ function RegistryTagPicker({ label, value, onChange, T, registry, placeholder, e
                   <div onClick={() => cycleRole(sel.kinkId)} role="button" tabIndex={0}
                     onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cycleRole(sel.kinkId); } }}
                     aria-label={`Cycle role for ${nameFor(sel.kinkId)}`}
-                    style={{ padding: "4px 8px", fontSize: 12, fontWeight: 600, cursor: "pointer", borderLeft: `1px solid ${T.border}`, color: sel.role ? T.contactsTeal : T.textDisabled}}>
+                    style={{ padding: "4px 8px", minHeight: 28, fontSize: 12, fontWeight: 600, cursor: "pointer", borderLeft: `1px solid ${T.border}`, color: sel.role ? T.contactsTeal : T.textDisabled}}>
                     {sel.role || "+ role"}
                   </div>
                 )}
@@ -1853,7 +1853,7 @@ function ContactCard({ contact, onOpen, T, summary = EMPTY_ENCOUNTER_SUMMARY, an
           aria-label={contact.favourited
             ? `Remove ${contact.name} from favourites`
             : `Add ${contact.name} to favourites`}
-          style={{ position: "absolute", top: 10, right: 10, zIndex: 2, cursor: "pointer", background: "transparent", border: "none", padding: 2, lineHeight: 0, color: "inherit", display: "flex", alignItems: "center", justifyContent: "center"}}>
+          style={{ position: "absolute", top: 7, right: 7, zIndex: 2, cursor: "pointer", background: "transparent", border: "none", padding: 4, minWidth: 26, minHeight: 26, lineHeight: 0, color: "inherit", display: "flex", alignItems: "center", justifyContent: "center"}}>
           <Star size={17} weight={contact.favourited ? "fill" : "regular"} color={contact.favourited ? "#E8A33D" : T.textDisabled} />
         </button>
       )}
@@ -3590,12 +3590,12 @@ function ContactsList({ contacts, onOpen, onAdd, T, sortBy, setSortBy, query, se
           style={{ flex: 1, padding: "8px 12px", borderRadius: radius.sm, border: `1px solid ${T.border}`, background: T.surfaceVariant, color: T.textPrimary, fontFamily: FONT_FAMILY, fontSize: TYPE.control.fontSize, boxSizing: "border-box", minHeight: 44 }} />
         {/* ADDED 26 Aug 2026 — real ask: filter by role/position, not
             just search. */}
-        <div role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} onClick={() => setShowFilters((s) => !s)} style={{ display: "flex", alignItems: "center", gap: 3, padding: "4px 8px", borderRadius: radius.full, cursor: "pointer", border: `1px solid ${activeFilterCount > 0 ? T.contactsTeal : T.border}`, color: activeFilterCount > 0 ? T.contactsTeal : T.textSecondary, fontSize: 12, fontWeight: 600, flexShrink: 0}}>
+        <div role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} onClick={() => setShowFilters((s) => !s)} style={{ display: "flex", alignItems: "center", gap: 3, padding: "4px 8px", minHeight: 28, borderRadius: radius.full, cursor: "pointer", border: `1px solid ${activeFilterCount > 0 ? T.contactsTeal : T.border}`, color: activeFilterCount > 0 ? T.contactsTeal : T.textSecondary, fontSize: 12, fontWeight: 600, flexShrink: 0}}>
           Filter{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
         </div>
         {/* ADDED 30 Nov 2026 (owner): Select moved here from the banner so
             the title band keeps only icon actions. Same toggle as before. */}
-        <div role="button" tabIndex={0} aria-label={selectMode ? tr("contacts.exitSelectMode", "Exit selection mode") : tr("contacts.enterSelectMode", "Enter selection mode")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectMode ? exitSelectMode() : setSelectMode(true); } }} onClick={() => selectMode ? exitSelectMode() : setSelectMode(true)} style={{ display: "flex", alignItems: "center", padding: "4px 8px", borderRadius: radius.full, cursor: "pointer", border: `1px solid ${selectMode ? T.contactsTeal : T.border}`, color: selectMode ? T.contactsTeal : T.textSecondary, fontSize: 12, fontWeight: 600, flexShrink: 0 }}>
+        <div role="button" tabIndex={0} aria-label={selectMode ? tr("contacts.exitSelectMode", "Exit selection mode") : tr("contacts.enterSelectMode", "Enter selection mode")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectMode ? exitSelectMode() : setSelectMode(true); } }} onClick={() => selectMode ? exitSelectMode() : setSelectMode(true)} style={{ display: "flex", alignItems: "center", padding: "4px 8px", minHeight: 28, borderRadius: radius.full, cursor: "pointer", border: `1px solid ${selectMode ? T.contactsTeal : T.border}`, color: selectMode ? T.contactsTeal : T.textSecondary, fontSize: 12, fontWeight: 600, flexShrink: 0 }}>
           {selectMode ? tr("common.done", "Done") : tr("common.select", "Select")}
         </div>
       </div>

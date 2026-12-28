@@ -26,6 +26,7 @@ import { compareKeysAreEqual } from "../calculations/textCanonicalisation";
 import { TestingRepository } from "../repositories/testingRepository";
 import { compressImageFileToDataUrl } from "../storage/imageCompression";
 import { LocationsRepository } from "../repositories/locationsRepository";
+import { canonicalLocationType } from "../calculations/locationDirectory";
 import { MedicationRepository } from "../repositories/medicationRepository";
 import { SymptomsRegistry } from "../registries/symptomsRegistry";
 import { SymptomLogRepository } from "../repositories/symptomLogRepository";
@@ -229,7 +230,7 @@ function RelationPicker({ label, value, onChange, T, items, placeholder }) {
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 6 }}>
           {value.map((id) => (
             <div role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} key={id} onClick={() => onChange(value.filter((v) => v !== id))}
-              style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "4px 8px", borderRadius: radius.full, fontSize: TYPE.control.fontSize, background: T.surfaceVariant, color: T.textPrimary, cursor: "pointer"}}>
+              style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "4px 8px", minHeight: 28, borderRadius: radius.full, fontSize: TYPE.control.fontSize, background: T.surfaceVariant, color: T.textPrimary, cursor: "pointer"}}>
               {nameFor(id)}<X size={11} />
             </div>
           ))}
@@ -305,7 +306,7 @@ function ClinicianField({ value, onChange, T }) {
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 6 }}>
           {value.map((c) => (
             <div role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} key={c} onClick={() => removeClinician(c)}
-              style={{ padding: "4px 8px", borderRadius: radius.full, fontSize: TYPE.control.fontSize, background: T.surfaceVariant, color: T.textPrimary, cursor: "pointer", display: "flex", alignItems: "center", gap: 4}}>
+              style={{ padding: "4px 8px", minHeight: 28, borderRadius: radius.full, fontSize: TYPE.control.fontSize, background: T.surfaceVariant, color: T.textPrimary, cursor: "pointer", display: "flex", alignItems: "center", gap: 4}}>
               {c} <X size={11} />
             </div>
           ))}
@@ -382,7 +383,7 @@ function ReasonForVisitField({ value, onChange, options, T, listName }) {
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 6 }}>
           {value.map((r) => (
             <div role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} key={r} onClick={() => removeReason(r)}
-              style={{ padding: "4px 8px", borderRadius: radius.full, fontSize: TYPE.control.fontSize, background: T.surfaceVariant, color: T.textPrimary, cursor: "pointer", display: "flex", alignItems: "center", gap: 4}}>
+              style={{ padding: "4px 8px", minHeight: 28, borderRadius: radius.full, fontSize: TYPE.control.fontSize, background: T.surfaceVariant, color: T.textPrimary, cursor: "pointer", display: "flex", alignItems: "center", gap: 4}}>
               {r} <X size={11} />
             </div>
           ))}
@@ -443,12 +444,12 @@ function ClinicVisitLocationField({ value, onChange, locationId, onLocationIdCha
   // The registry's places, narrowed the same way, and CLINICS FIRST: a
   // clinic is the thing this field is for, and the registry holds houses and
   // saunas too.
-  const clinicType = "🏥 Clinic";
+  const clinicType = "Clinic";
   const visiblePlaces = places
     .filter((p) => (typed ? fuzzyIncludes(p.name, typed) : true))
     .sort((a, b) => {
-      const aClinic = a.type === clinicType ? 0 : 1;
-      const bClinic = b.type === clinicType ? 0 : 1;
+      const aClinic = canonicalLocationType(a.type) === clinicType ? 0 : 1;
+      const bClinic = canonicalLocationType(b.type) === clinicType ? 0 : 1;
       if (aClinic !== bClinic) return aClinic - bClinic;
       return (a.name || "").localeCompare(b.name || "");
     })

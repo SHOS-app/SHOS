@@ -160,7 +160,12 @@ function generateEntryId() {
 }
 
 async function persist() {
-  await storage.save(STORAGE_KEY, entries);
+  const __persistedOk = await storage.save(STORAGE_KEY, entries);
+  if (!__persistedOk) {
+    const __lastGood = storage.getLastGoodValue(STORAGE_KEY);
+    if (__lastGood !== undefined) entries = __lastGood;
+  }
+  return __persistedOk;
 }
 
 // ADDED 26 Aug 2026 — real migration: an old entry may have only the

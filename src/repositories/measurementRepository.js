@@ -380,7 +380,12 @@ function generateId() {
 }
 
 async function persist() {
-  await storage.save(STORAGE_KEY, measurements);
+  const __persistedOk = await storage.save(STORAGE_KEY, measurements);
+  if (!__persistedOk) {
+    const __lastGood = storage.getLastGoodValue(STORAGE_KEY);
+    if (__lastGood !== undefined) measurements = __lastGood;
+  }
+  return __persistedOk;
 }
 
 function shapeForCreate(data) {

@@ -367,7 +367,12 @@ function generateVisitId() {
 }
 
 async function persist() {
-  await storage.save(STORAGE_KEY, visits);
+  const __persistedOk = await storage.save(STORAGE_KEY, visits);
+  if (!__persistedOk) {
+    const __lastGood = storage.getLastGoodValue(STORAGE_KEY);
+    if (__lastGood !== undefined) visits = __lastGood;
+  }
+  return __persistedOk;
 }
 
 export const ClinicVisitsRepository = {

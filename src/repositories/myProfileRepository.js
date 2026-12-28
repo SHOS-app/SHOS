@@ -222,7 +222,12 @@ async function ensureLoaded() {
 }
 
 async function persist() {
-  await storage.save(STORAGE_KEY, profile);
+  const __persistedOk = await storage.save(STORAGE_KEY, profile);
+  if (!__persistedOk) {
+    const __lastGood = storage.getLastGoodValue(STORAGE_KEY);
+    if (__lastGood !== undefined) profile = __lastGood;
+  }
+  return __persistedOk;
 }
 
 // ADDED 20 Aug 2026 — same fix as contactRepository.js/encounterRepository.js:

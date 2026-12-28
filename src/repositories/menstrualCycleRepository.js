@@ -111,7 +111,12 @@ function generateId() {
 }
 
 async function persist() {
-  await storage.save(STORAGE_KEY, cycles);
+  const __persistedOk = await storage.save(STORAGE_KEY, cycles);
+  if (!__persistedOk) {
+    const __lastGood = storage.getLastGoodValue(STORAGE_KEY);
+    if (__lastGood !== undefined) cycles = __lastGood;
+  }
+  return __persistedOk;
 }
 
 export const MenstrualCycleRepository = {

@@ -367,7 +367,12 @@ function generateTestId() {
 }
 
 async function persist() {
-  await storage.save(STORAGE_KEY, tests);
+  const __persistedOk = await storage.save(STORAGE_KEY, tests);
+  if (!__persistedOk) {
+    const __lastGood = storage.getLastGoodValue(STORAGE_KEY);
+    if (__lastGood !== undefined) tests = __lastGood;
+  }
+  return __persistedOk;
 }
 
 export const TestingRepository = {

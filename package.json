@@ -21,6 +21,7 @@
     "beta:parity": "node scripts/visual-parity.cjs",
     "beta:static": "node scripts/static-parity.cjs",
     "beta:longevity": "node scripts/longevity-sim.cjs",
+    "beta:theme": "node scripts/theme-parity.cjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",

@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   formatAddress, hasAddress, buildMapsQuery, buildMapsSearchUrl,
-  groupLocationsByType, needsAddressNudge, filterLocationsForDirectory, MAPS_SEARCH_BASE,
+  groupLocationsByType, needsAddressNudge, filterLocationsForDirectory, canonicalLocationType, MAPS_SEARCH_BASE,
 } from "./locationDirectory.js";
 
 describe("location directory", () => {
@@ -25,8 +25,22 @@ describe("location directory", () => {
       { name: "Clinic", type: "🏥 Clinic" }, { name: "NoType" },
       { name: "", type: "x" }, { name: "Archived", isArchived: true },
     ]);
-    expect(groups.map((g) => g.label)).toEqual(["🏥 Clinic", "🛀 Sauna", "Untyped"]);
+    expect(groups.map((g) => g.label)).toEqual(["Clinic", "Sauna", "Untyped"]);
     expect(groups[1].locations.map((l) => l.name)).toEqual(["A", "B"]);
+  });
+
+  it("canonicalises legacy emoji-tagged types so no duplicate option or group appears", () => {
+    expect(canonicalLocationType("🚗 His Car")).toBe("His Car");
+    expect(canonicalLocationType("His Car")).toBe("His Car");
+    expect(canonicalLocationType("")).toBe("");
+    const groups = groupLocationsByType([
+      { name: "Legacy car", type: "🚗 His Car" },
+      { name: "Plain car", type: "His Car" },
+    ]);
+    expect(groups).toHaveLength(1);
+    expect(groups[0].locations.map((l) => l.name)).toEqual(["Legacy car", "Plain car"]);
+    expect(filterLocationsForDirectory(groups[0].locations, { type: "His Car" })).toHaveLength(2);
+    expect(filterLocationsForDirectory([{ name: "A" }, { name: "B", type: "Sauna" }], { type: "__untyped__" }).map((l) => l.name)).toEqual(["A"]);
   });
 
   it("flags missing addresses by usage with an always-needed type override", () => {

@@ -195,3 +195,24 @@ Trash byte leak; and a same-timezone UK DST clock jump. All 23 checks green,
 0 page errors; measurements, real findings and explicit browser-only
 non-claims are in `docs/audits.md` and `audit-tracker.json`
 (`longevity_walkthrough`).
+
+## 28 Dec — owner-reported fixes and storage safety
+
+- **No phantom writes when storage fills:** `storageAdapter` remembers the
+  last good value per key; all 22 repository `persist()` functions roll back
+  in-memory state on a failed save. Hidden expired Trash is purged on open,
+  and a near-quota warning appears in Backup & Export and Trash.
+- **Folder permission remembered:** `lastExportFolder` was saved but never
+  read; chosen-folder export now reuses it and only re-picks if permission
+  lapses.
+- **Locations:** legacy emoji-tagged types canonicalised so "His Car" no
+  longer appears twice, plus an **Untyped** filter chip.
+- **Dark-mode Save / "+ Add":** white-on-off-white 1.12:1 replaced with green
+  fills (8.58:1 light / 4.95:1 dark with white text).
+- **Small tap targets:** Back chevrons to 44px, banner/demo actions to ≥28px,
+  Resources edit pencils and compact chips to ≥24px, favourite star to 26px;
+  visual-parity outlier screens fell 23 → 12.
+- **Beta v2:** longevity-sim extended to 5 scenarios / 30 checks (double-merge
+  idempotency, London → New York backup re-import); new `scripts/theme-parity.cjs`
+  measured 5 dark+CVD contrast failures for the next bounded batch. Full
+  details in `docs/audits.md`.

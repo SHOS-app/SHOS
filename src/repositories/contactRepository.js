@@ -709,7 +709,12 @@ async function ensureLoaded() {
 // explicit, adjacent steps rather than hiding the save inside a proxy
 // or a setter, so it's obvious from reading any method that it saves.
 async function persist() {
-  await storage.save(STORAGE_KEY, contacts);
+  const __persistedOk = await storage.save(STORAGE_KEY, contacts);
+  if (!__persistedOk) {
+    const __lastGood = storage.getLastGoodValue(STORAGE_KEY);
+    if (__lastGood !== undefined) contacts = __lastGood;
+  }
+  return __persistedOk;
 }
 
 // Derived from the actual IDs present, not from contacts.length — so a

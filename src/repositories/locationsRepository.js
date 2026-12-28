@@ -119,7 +119,12 @@ async function ensureLoaded() {
 }
 
 async function persist() {
-  await storage.save(STORAGE_KEY, locations);
+  const __persistedOk = await storage.save(STORAGE_KEY, locations);
+  if (!__persistedOk) {
+    const __lastGood = storage.getLastGoodValue(STORAGE_KEY);
+    if (__lastGood !== undefined) locations = __lastGood;
+  }
+  return __persistedOk;
 }
 
 function computeNextLocationNumber(existing) {

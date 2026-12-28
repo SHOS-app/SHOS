@@ -44,8 +44,13 @@ function generateId() {
 }
 
 async function persist() {
-  await storage.save(STORAGE_KEY, sessions);
+  const __persistedOk = await storage.save(STORAGE_KEY, sessions);
+  if (!__persistedOk) {
+    const __lastGood = storage.getLastGoodValue(STORAGE_KEY);
+    if (__lastGood !== undefined) sessions = __lastGood;
+  }
   if (typeof window !== "undefined") window.dispatchEvent(new Event("shos-session-changed"));
+  return __persistedOk;
 }
 
 export const SessionRepository = {

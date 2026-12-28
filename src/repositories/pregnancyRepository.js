@@ -172,7 +172,12 @@ function generateId() {
 }
 
 async function persist() {
-  await storage.save(STORAGE_KEY, pregnancies);
+  const __persistedOk = await storage.save(STORAGE_KEY, pregnancies);
+  if (!__persistedOk) {
+    const __lastGood = storage.getLastGoodValue(STORAGE_KEY);
+    if (__lastGood !== undefined) pregnancies = __lastGood;
+  }
+  return __persistedOk;
 }
 
 // `existing` is the prior stored record (empty object on create),

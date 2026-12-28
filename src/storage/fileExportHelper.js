@@ -204,7 +204,39 @@ export async function exportTextFileToChosenFolder(filename, contents, mimeType 
     }
     return { ok: false, reason: "unavailable" };
   }
-  let folder;
+  // 28 Dec 2026 — real owner report: "folder access re-requested every time".
+  // lastExportFolder was saved after every export but never read, so every
+  // export opened the SAF picker and Android asked for access again. Try the
+  // remembered folder FIRST; only re-pick if its persisted permission has
+  // lapsed (OEM revocation / folder deleted) or no folder is stored yet.
+  const { AppPreferencesRepository } = await import("../repositories/appPreferencesRepository");
+  let folder = null;
+  try {
+    const prefs = await AppPreferencesRepository.getPreferences();
+    if (prefs.lastExportFolder?.id) folder = prefs.lastExportFolder;
+  } catch (prefErr) {
+    console.warn("[fileExportHelper] Could not read last export folder:", prefErr);
+  }
+
+  const writeToFolder = async (target) => {
+    await ScopedStoragePlugin.writeFile({ folder: target, path: filename, data: contents, encoding: "utf8", mimeType });
+    try {
+      await AppPreferencesRepository.update({ lastExportFolder: target });
+    } catch (prefErr) {
+      console.warn("[fileExportHelper] Could not persist last export folder:", prefErr);
+    }
+    return { ok: true, path: `${target.name || "chosen folder"}/${filename}` };
+  };
+
+  if (folder) {
+    try {
+      return await writeToFolder(folder);
+    } catch (err) {
+      console.warn("[fileExportHelper] Saved folder no longer writable; re-picking:", err?.message || err);
+      folder = null;
+    }
+  }
+
   try {
     ({ folder } = await ScopedStoragePlugin.pickFolder());
   } catch (err) {
@@ -217,16 +249,7 @@ export async function exportTextFileToChosenFolder(filename, contents, mimeType 
   }
   if (!folder) return { ok: false, reason: "cancelled" };
   try {
-    await ScopedStoragePlugin.writeFile({ folder, path: filename, data: contents, encoding: "utf8", mimeType });
-    // Remember this folder so the next export doesn't re-prompt.
-    try {
-      const { AppPreferencesRepository } = await import("../repositories/appPreferencesRepository");
-      const prefs = await AppPreferencesRepository.getPreferences();
-      await AppPreferencesRepository.update({ lastExportFolder: folder });
-    } catch (prefErr) {
-      console.warn("[fileExportHelper] Could not persist last export folder:", prefErr);
-    }
-    return { ok: true, path: `${folder.name || "chosen folder"}/${filename}` };
+    return await writeToFolder(folder);
   } catch (err) {
     console.error("[fileExportHelper] Writing into the chosen folder failed:", err);
     return { ok: false, reason: "error", error: err };

@@ -264,7 +264,14 @@ async function ensureListsLoaded() {
   }
   return lists;
 }
-async function persist() { await storage.save(STORAGE_KEY, lists); }
+async function persist() {
+  const __persistedOk = await storage.save(STORAGE_KEY, lists);
+  if (!__persistedOk) {
+    const __lastGood = storage.getLastGoodValue(STORAGE_KEY);
+    if (__lastGood !== undefined) lists = __lastGood;
+  }
+  return __persistedOk;
+}
 
 // ADDED 16 Sep 2026 — real ask (#75): a genuinely separate storage key
 // from `lists` above, same reasoning as `usageMeta`'s own separate key

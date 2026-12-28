@@ -74,6 +74,12 @@ import { encryptForStorage, decryptFromStorage, isEncryptedShape, isVaultUnlocke
 // transient failure recovers on the next load. clearAllAppData() clears it too,
 // so "Reset all app data" can never leave the app permanently unable to save.
 const unreadableKeys = new Set();
+// 28 Dec 2026 — last value successfully loaded or saved per key, kept so a
+// failed save (quota exceeded) can roll the repository's in-memory array back
+// to exactly what is on disk. Without this, repositories mutate their array
+// before calling save() and a failed save leaves a phantom record on screen
+// that will vanish on the next reload. See persistRollbackGuard.test.js.
+const lastGoodValues = new Map();
 
 // cryptoService throws this exact message when there is simply no Data Key
 // loaded yet — a boot-order condition, not data loss.
@@ -106,6 +112,7 @@ export const localStorageAdapter = {
       raw = localStorage.getItem(key);
       if (!raw) {
         // Genuine first run — the one case where `fallback` is correct.
+        lastGoodValues.set(key, fallback);
         return fallback;
       }
       const parsed = JSON.parse(raw);
@@ -117,9 +124,11 @@ export const localStorageAdapter = {
         // read would let that stale empty cache be saved over the real data.
         // The refusal lasts for this process; the next app start re-reads
         // cleanly, so it is fail-closed, not permanent.
+        lastGoodValues.set(key, value);
         return value;
       }
       // Legacy plaintext, not yet migrated — legitimate, not a failure.
+      lastGoodValues.set(key, parsed);
       return parsed;
     } catch (err) {
       let activeErr = err;
@@ -140,8 +149,10 @@ export const localStorageAdapter = {
             const parsed = JSON.parse(raw);
             if (isEncryptedShape(parsed)) {
               const value = JSON.parse(await decryptFromStorage(parsed));
+              lastGoodValues.set(key, value);
               return value;
             }
+            lastGoodValues.set(key, parsed);
             return parsed;
           } catch (retryErr) {
             // Fall through to the classification below with the retry's own
@@ -231,6 +242,7 @@ export const localStorageAdapter = {
       }
       const encrypted = await encryptForStorage(JSON.stringify(value));
       localStorage.setItem(key, JSON.stringify(encrypted));
+      lastGoodValues.set(key, value);
       return true;
     } catch (err) {
       console.error(`Storage save failed for "${key}":`, err);
@@ -277,7 +289,15 @@ export const localStorageAdapter = {
     // supported escape hatch from the refusal above, so it has to actually
     // work.
     unreadableKeys.clear();
+    lastGoodValues.clear();
     return keysToRemove;
+  },
+
+  // Last value known to be on disk for this key (from load() or a successful
+  // save()). Used by repository persist() to roll back in-memory state on a
+  // quota failure, so no phantom record is ever shown to the user.
+  getLastGoodValue(key) {
+    return lastGoodValues.get(key);
   },
 
   // Test-only hook, matching the existing `ContactRepository.__testOnlyReset()`
@@ -288,6 +308,7 @@ export const localStorageAdapter = {
   // trap this file invites rather than one a reader would anticipate.
   __testOnlyReset() {
     unreadableKeys.clear();
+    lastGoodValues.clear();
   },
 
   // ADDED — real ask: a storage-usage indicator for Developer Tools.

@@ -403,7 +403,10 @@ async function main() {
   }
   await browser.close();
 
-  const failed = results.flatMap((r) => r.checks.filter((c) => !c.pass).map((c) => `${r.persona}: ${c.label}`));
+  const failed = results.flatMap((r) => [
+    ...r.checks.filter((c) => !c.pass).map((c) => `${r.persona}: ${c.label}`),
+    ...r.edgeCases.filter((e) => e.startsWith("PERSONA ERROR")).map((e) => `${r.persona}: ${e}`),
+  ]);
   const pageErrors = results.flatMap((r) => r.pageErrors.map((e) => `${r.persona}: ${e}`));
   const axeViolations = results.flatMap((r) => (r.axe?.violations || []).map((v) => `${r.persona}: ${v.id}(${v.nodes})`));
 

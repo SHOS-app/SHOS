@@ -219,7 +219,12 @@ function generateId() {
 }
 
 async function persist() {
-  await storage.save(STORAGE_KEY, vaccinations);
+  const __persistedOk = await storage.save(STORAGE_KEY, vaccinations);
+  if (!__persistedOk) {
+    const __lastGood = storage.getLastGoodValue(STORAGE_KEY);
+    if (__lastGood !== undefined) vaccinations = __lastGood;
+  }
+  return __persistedOk;
 }
 
 // FIXED 1 Sep 2026 — real ask: "Vaccination log symptoms not correct

@@ -109,7 +109,12 @@ async function ensureLoaded() {
 }
 
 async function persist() {
-  await storage.save(STORAGE_KEY, logs);
+  const __persistedOk = await storage.save(STORAGE_KEY, logs);
+  if (!__persistedOk) {
+    const __lastGood = storage.getLastGoodValue(STORAGE_KEY);
+    if (__lastGood !== undefined) logs = __lastGood;
+  }
+  return __persistedOk;
 }
 
 // Derived from actual IDs present, not logs.length — same fix already

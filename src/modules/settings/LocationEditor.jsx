@@ -3,16 +3,20 @@
 // filtering and editing locations. No on-blur writes — every field is local
 // state until Save is tapped, so a mistyped address cannot silently persist.
 import React, { useState } from "react";
-import { BANNER_TEXT, FONT_FAMILY, RADIUS, TYPE } from "../../calculations/designTokens";
+import { BANNER_TEXT, FONT_FAMILY, RADIUS, TYPE, ACCENTS, resolvePrimaryActionFill } from "../../calculations/designTokens";
+import { useDarkModePreference } from "../../calculations/darkModePreference";
 import { useTranslation } from "../../i18n/index.js";
 import { useAnonymiseMode, ANONYMISED } from "../../calculations/anonymiseDisplay";
 import { useLoadedMemo, useLoadedState } from "../../calculations/loadedRepositoryState";
-import { LocationsRepository, DEFAULT_LOCATION, LOCATION_TYPE_OPTIONS } from "../../repositories/locationsRepository";
+import { LocationsRepository, DEFAULT_LOCATION } from "../../repositories/locationsRepository";
+import { canonicalLocationType } from "../../calculations/locationDirectory";
 import { CustomOptionListsRepository } from "../../repositories/customOptionListsRepository";
 import { ContactRepository } from "../../repositories/contactRepository";
 
 export default function LocationEditor({ location = null, onSave, onCancel, T }) {
   const { t } = useTranslation();
+  const [darkMode] = useDarkModePreference();
+  const saveFill = resolvePrimaryActionFill(darkMode, ACCENTS.healthcare);
   const anonymise = useAnonymiseMode();
   const [form, setForm] = useState(() => ({ ...DEFAULT_LOCATION, ...(location || {}) }));
   const [typeOptions, setTypeOptions] = useLoadedState(
@@ -30,7 +34,12 @@ export default function LocationEditor({ location = null, onSave, onCancel, T })
     border: `1px solid ${T.border}`, background: T.surfaceVariant, color: T.textPrimary,
     fontFamily: FONT_FAMILY, fontSize: TYPE.control.fontSize, boxSizing: "border-box", marginBottom: 10,
   };
-  const types = [...new Set([...LOCATION_TYPE_OPTIONS, ...typeOptions, ...(form.type ? [form.type] : [])])];
+  // 28 Dec 2026 — one canonical list (the editable locationType option list).
+  // LOCATION_TYPE_OPTIONS still held emoji-tagged legacy labels ("🚗 His Car")
+  // alongside their plain equivalents ("His Car"), producing duplicate picker
+  // entries. Legacy saved values are canonicalised so they stay selectable.
+  const currentType = canonicalLocationType(form.type);
+  const types = [...new Set([...typeOptions.map(canonicalLocationType), ...(currentType ? [currentType] : [])])];
 
   const addType = async () => {
     const value = newType.trim();
@@ -49,7 +58,7 @@ export default function LocationEditor({ location = null, onSave, onCancel, T })
     try {
       const payload = {
         name,
-        type: form.type || "",
+        type: currentType,
         address: (form.address || "").trim(),
         postcode: (form.postcode || "").trim(),
         notes: (form.notes || "").trim(),
@@ -106,7 +115,7 @@ export default function LocationEditor({ location = null, onSave, onCancel, T })
         aria-label={t("locations.notesPlaceholder", "Notes (optional)")}
         rows={2} style={{ ...inputStyle, resize: "vertical", marginBottom: 12 }} />
       <div style={{ display: "flex", gap: 8 }}>
-        <button onClick={save} disabled={saving} style={{ padding: "10px 18px", borderRadius: RADIUS.full, border: "none", background: T.textPrimary, color: BANNER_TEXT, fontSize: TYPE.control.fontSize, fontWeight: 700, cursor: saving ? "default" : "pointer", fontFamily: FONT_FAMILY }}>
+        <button onClick={save} disabled={saving} style={{ padding: "10px 18px", borderRadius: RADIUS.full, border: "none", background: saveFill, color: BANNER_TEXT, fontSize: TYPE.control.fontSize, fontWeight: 700, cursor: saving ? "default" : "pointer", fontFamily: FONT_FAMILY }}>
           {t("common.save", "Save")}
         </button>
         <button onClick={onCancel} style={{ padding: "10px 18px", borderRadius: RADIUS.full, border: `1px solid ${T.border}`, background: "transparent", color: T.textPrimary, fontSize: TYPE.control.fontSize, fontWeight: 600, cursor: "pointer", fontFamily: FONT_FAMILY }}>

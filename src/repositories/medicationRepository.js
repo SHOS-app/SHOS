@@ -192,7 +192,12 @@ async function ensureLoaded() {
 // Every mutating method below calls this after changing `medications` —
 // same explicit "change, then persist" pattern as ContactRepository.
 async function persist() {
-  await storage.save(STORAGE_KEY, medications);
+  const __persistedOk = await storage.save(STORAGE_KEY, medications);
+  if (!__persistedOk) {
+    const __lastGood = storage.getLastGoodValue(STORAGE_KEY);
+    if (__lastGood !== undefined) medications = __lastGood;
+  }
+  return __persistedOk;
 }
 
 // Derived from the actual IDs present, not from medications.length — a

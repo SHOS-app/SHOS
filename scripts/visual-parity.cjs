@@ -187,7 +187,8 @@ async function main() {
 
   for (const tab of ["Home", "Contacts", "Encounter", "Medication", "Healthcare"]) {
     await nav(page, tab);
-    await page.waitForTimeout(250);
+    // Bounded wait on real content, never a fixed 250ms (CLAUDE.md).
+    await page.waitForFunction(() => (document.querySelector("main")?.innerText || "").length > 80, undefined, { timeout: 10000 }).catch(() => {});
     headers.push(await measureHeader(page, tab));
     screens.push(await measureScreen(page, tab));
   }

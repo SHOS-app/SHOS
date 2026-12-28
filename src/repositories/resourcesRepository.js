@@ -257,7 +257,12 @@ async function ensureLoaded() {
 }
 
 async function persist() {
-  await storage.save(STORAGE_KEY, categories);
+  const __persistedOk = await storage.save(STORAGE_KEY, categories);
+  if (!__persistedOk) {
+    const __lastGood = storage.getLastGoodValue(STORAGE_KEY);
+    if (__lastGood !== undefined) categories = __lastGood;
+  }
+  return __persistedOk;
 }
 
 export const ResourcesRepository = {

@@ -94,7 +94,12 @@ async function ensureLoaded() {
   return lists;
 }
 async function persist() {
-  await storage.save(STORAGE_KEY, lists);
+  const __persistedOk = await storage.save(STORAGE_KEY, lists);
+  if (!__persistedOk) {
+    const __lastGood = storage.getLastGoodValue(STORAGE_KEY);
+    if (__lastGood !== undefined) lists = __lastGood;
+  }
+  return __persistedOk;
 }
 
 export const PartnerNotificationRepository = {

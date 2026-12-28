@@ -582,7 +582,12 @@ async function ensureLoaded() {
 }
 
 async function persist() {
-  await storage.save(STORAGE_KEY, encounters);
+  const __persistedOk = await storage.save(STORAGE_KEY, encounters);
+  if (!__persistedOk) {
+    const __lastGood = storage.getLastGoodValue(STORAGE_KEY);
+    if (__lastGood !== undefined) encounters = __lastGood;
+  }
+  return __persistedOk;
 }
 
 // Same ID-safety approach as ContactRepository: derived from the actual

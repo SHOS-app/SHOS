@@ -231,8 +231,8 @@ async function dismissPrompts(page) {
   }
 }
 
-async function boot(browser, { installClock = false } = {}) {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: "Europe/London", acceptDownloads: true });
+async function boot(browser, { installClock = false, timezoneId = "Europe/London" } = {}) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId, acceptDownloads: true });
   const page = await context.newPage();
   const pageErrors = [];
   page.on("pageerror", (e) => pageErrors.push(e.message));
@@ -295,16 +295,16 @@ async function writeFixture(backup, filename) {
   return p;
 }
 
-async function replaceAllImport(page, backup, filename) {
-  const file = await writeFixture(backup, filename);
+async function importFilePath(page, file, mode = "replace") {
   await openBackupScreen(page);
   const quotaSeen = async () => page.getByRole("alert")
     .filter({ hasText: /last change may not have saved/i })
     .waitFor({ state: "visible", timeout: 1500 }).then(() => true).catch(() => false);
   await page.getByRole("button", { name: "Restore from backup", exact: true }).first().click({ timeout: 5000 });
+  const buttonName = mode === "merge" ? "Merge into existing data" : "Replace all data";
   const [chooser] = await Promise.all([
     page.waitForEvent("filechooser", { timeout: 8000 }),
-    page.getByRole("button", { name: "Replace all data", exact: true }).click({ timeout: 5000 }),
+    page.getByRole("button", { name: buttonName, exact: true }).click({ timeout: 5000 }),
   ]);
   await chooser.setFiles(file);
   let quotaAlertSeen = await quotaSeen();
@@ -316,7 +316,11 @@ async function replaceAllImport(page, backup, filename) {
   return { quotaAlertSeen };
 }
 
-async function exportBackup(page, filename) {
+async function replaceAllImport(page, backup, filename, mode = "replace") {
+  return importFilePath(page, await writeFixture(backup, filename), mode);
+}
+
+async function exportBackupFile(page, filename) {
   await openBackupScreen(page);
   const [download] = await Promise.all([
     page.waitForEvent("download", { timeout: 20000 }),
@@ -324,7 +328,23 @@ async function exportBackup(page, filename) {
   ]);
   const out = path.join(FIXTURES_DIR, filename);
   await download.saveAs(out);
-  return JSON.parse(fs.readFileSync(out, "utf8"));
+  // On Windows the saved file can still be flushing when saveAs() resolves;
+  // retry the parse briefly until a valid backup envelope is on disk.
+  let data = null;
+  for (let i = 0; i < 8; i++) {
+    try {
+      data = JSON.parse(fs.readFileSync(out, "utf8"));
+      if (data && data.schemaVersion <= 1 && data.data && typeof data.data === "object") break;
+      data = null;
+    } catch { data = null; }
+    await new Promise((r) => setTimeout(r, 150));
+  }
+  if (!data) throw new Error(`exportBackupFile: no valid backup envelope in ${out}`);
+  return { path: out, data };
+}
+
+async function exportBackup(page, filename) {
+  return (await exportBackupFile(page, filename)).data;
 }
 
 async function storageChars(page) {
@@ -421,8 +441,8 @@ async function scenarioB(browser) {
     const trashText = await page.getByRole("dialog", { name: "Trash" }).innerText();
     check(name, !/Encounter/.test(trashText), "Trash UI hides expired entries", trashText.replace(/\s+/g, " ").slice(0, 160));
     r.diagnostics.trashBytesRetained = await storageChars(page);
-    check(name, r.diagnostics.trashBytesRetained >= r.diagnostics.afterImportChars,
-      "expired Trash bytes persist on disk (purgeExpired has no caller)",
+    check(name, r.diagnostics.trashBytesRetained < r.diagnostics.afterImportChars,
+      "opening Trash reclaims expired bytes (purgeExpired now wired)",
       `${r.diagnostics.trashBytesRetained} vs ${r.diagnostics.afterImportChars} chars`);
 
     // Second Replace All with a larger payload attempts to exhaust quota.
@@ -510,11 +530,77 @@ async function scenarioC(browser) {
   }
 }
 
+// ── V2-A: double-merge idempotency ──────────────────────────────────────
+async function scenarioD(browser) {
+  const name = "V2-A double-merge idempotency";
+  const r = start(name);
+  const { context, page, pageErrors } = await boot(browser);
+  try {
+    await replaceAllImport(page, clockFixture(), "v2-base.json");
+    const base = await exportBackup(page, "v2-base-out.json");
+    const keys = ["medications", "logs", "trash"];
+    const baseCounts = Object.fromEntries(keys.map((k) => [k, (base.data[k] || []).length]));
+    await importFilePath(page, path.join(FIXTURES_DIR, "v2-base-out.json"), "merge");
+    await importFilePath(page, path.join(FIXTURES_DIR, "v2-base-out.json"), "merge");
+    const after = await exportBackup(page, "v2-after-merge.json");
+    for (const k of keys) {
+      const list = after.data[k] || [];
+      const ids = list.map((x) => x.id || x.trashId);
+      check(name, list.length === baseCounts[k] && new Set(ids).size === ids.length,
+        `double merge keeps exact ${k} count and unique ids`, `${list.length} vs ${baseCounts[k]}`);
+    }
+    check(name, pageErrors.length === 0, "no page errors across double merge", pageErrors.join(" | "));
+  } finally {
+    r.pageErrors = [...pageErrors];
+    await context.close();
+  }
+}
+
+// ── V2-B: multi-timezone via plaintext backup re-import ────────────────
+async function scenarioE(browser) {
+  const name = "V2-B multi-timezone via backup re-import";
+  const r = start(name);
+  const first = await boot(browser, { timezoneId: "Europe/London" });
+  let exported = null;
+  try {
+    const fixture = clockFixture();
+    await replaceAllImport(first.page, fixture, "v2-tz-in.json");
+    exported = await exportBackupFile(first.page, "v2-tz-london.json");
+    // Read the saved private file as the authority (download temp path can be
+    // reused by Chromium on Windows between contexts).
+    const londonBackup = JSON.parse(fs.readFileSync(exported.path, "utf8"));
+    r.diagnostics.londonExportKeys = Object.keys(londonBackup.data || {}).slice(0, 8).join(",");
+    r.diagnostics.londonLogCount = (londonBackup.data?.logs || []).length;
+    check(name, (londonBackup.data?.logs || []).length === 60,
+      "London context exported 60 dated logs", `${(londonBackup.data?.logs || []).length}`);
+  } finally {
+    first.pageErrors.length && (r.pageErrors.push(...first.pageErrors));
+    await first.context.close();
+  }
+  if (!exported) return;
+  const second = await boot(browser, { timezoneId: "America/New_York" });
+  try {
+    // New BrowserContext + plaintext backup re-import is the supported way to
+    // change IANA timezone (raw localStorage transfer loses the IDB CryptoKey).
+    await importFilePath(second.page, exported.path, "replace");
+    const after = await exportBackup(second.page, "v2-tz-newyork.json");
+    const origDates = (JSON.parse(fs.readFileSync(exported.path, "utf8")).data?.logs || []).map((l) => l.date);
+    const newDates = (after.data.logs || []).map((l) => l.date);
+    check(name, JSON.stringify(newDates) === JSON.stringify(origDates),
+      "fake-UTC stored dates unchanged across London -> New York re-import",
+      `${newDates.length} vs ${origDates.length} logs`);
+    check(name, second.pageErrors.length === 0, "no page errors in New York context", second.pageErrors.join(" | "));
+  } finally {
+    r.pageErrors.push(...second.pageErrors);
+    await second.context.close();
+  }
+}
+
 async function main() {
   fs.mkdirSync(FIXTURES_DIR, { recursive: true });
   const browser = await chromium.launch({ executablePath: PLAYWRIGHT_EXECUTABLE });
   try {
-    for (const fn of [scenarioA, scenarioB, scenarioC]) {
+    for (const fn of [scenarioA, scenarioB, scenarioC, scenarioD, scenarioE]) {
       try { await fn(browser); }
       catch (err) {
         const last = results[results.length - 1];

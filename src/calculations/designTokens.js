@@ -494,6 +494,14 @@ export function resolveDarkAccent(overrideKey, currentValue, defaultDarkValue = 
   return overrideKey in overrides ? deriveDarkAccent(currentValue) : defaultDarkValue;
 }
 
+// 28 Dec 2026 — one owner for green primary Save/Add buttons. White text on
+// NEUTRAL_DARK.textPrimary was 1.12:1 in dark mode (literally invisible).
+// Healthcare's own light (#09582E, 8.58:1 with white) and dark (#0E8144,
+// 4.95:1 with white) companions clear WCAG AA in both themes and stay green.
+export function resolvePrimaryActionFill(darkMode, healthcareAccent = ACCENTS.healthcare) {
+  return darkMode ? resolveDarkAccent("healthcare", healthcareAccent, "#0E8144") : healthcareAccent;
+}
+
 // ADDED — real ask: "no hardcoded hexes" — SHOS_Home_Prototype.jsx's
 // own MEDS_ICON_BLUE used to be a fixed hex, chosen once by eye
 // because ACCENTS.medication's own very dark navy default reads flat
