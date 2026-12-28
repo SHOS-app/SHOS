@@ -112,6 +112,15 @@ describe("a red gate must actually block a published artefact", () => {
     expect(src.slice(tagStep, tagStep + 260)).toMatch(/github\.event\.inputs\.checkout_sha == ''/);
   });
 
+  it("workflows running full verify install Playwright Chromium and pass the docs base ref", () => {
+    for (const f of ["build-apk.yml", "play-aab.yml", "smoke-test.yml"]) {
+      const src = read(f);
+      expect(src, `${f} does not run full verify`).toMatch(/run: npm run verify\s*$/m);
+      expect(src, `${f} full verify lacks Chromium`).toMatch(/npx playwright install --with-deps chromium/);
+      expect(src, `${f} full verify lacks DOCS_BASE_REF`).toMatch(/DOCS_BASE_REF:/);
+    }
+  });
+
   it("play-aab gates the bundle and bumps versionCode for each upload", () => {
     const src = read("play-aab.yml");
     expect(src).toMatch(/run: npm run verify/);

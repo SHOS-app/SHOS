@@ -65,6 +65,8 @@ jobs:
         uses: actions/checkout@v5
         with:
           ref: ${{ github.event.inputs.checkout_sha || github.sha }}
+          # Full history is REQUIRED by the docs gate's pushed-range diff.
+          fetch-depth: 0
 
       - name: Set up Node
         uses: actions/setup-node@v5
@@ -125,9 +127,27 @@ jobs:
       # smoke, a11y ratchet, docs) INSIDE the publishing workflow, so a
       # release can never be published on unit tests alone. Dispatch builds
       # remain ungated by design for bisecting historical commits.
+      # Full verify runs smoke + a11y ratchet, so CI needs Playwright's
+      # Chromium installed exactly as smoke-test.yml does.
+      - name: Cache Playwright browsers
+        if: github.event_name == 'push'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Playwright + Chromium
+        if: github.event_name == 'push'
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
       - name: Gate (full verify before publishing)
         if: github.event_name == 'push'
         run: npm run verify
+        env:
+          DOCS_BASE_REF: ${{ github.event.before }}
+          CI: "true"
 
       # Signing hard cut 9 Dec. The private key never lives in the repo: it is
       # held in encrypted Actions secrets and written into the runner only for
