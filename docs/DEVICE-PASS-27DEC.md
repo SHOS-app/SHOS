@@ -45,3 +45,22 @@ and device dumps in private storage (`SHOS-artifacts/`), never in this repo.
 
 Record PASS/FAIL per step in the private handoff and session bus; do not put
 device identifiers or personal records in public docs or issues.
+
+## Outcome (27–28 Dec, sanitised)
+
+Verified APK for commit `9c19b36` (published `secure` release checksum matched)
+installed over the previous build with `adb install -r`; real records and all
+8 widget placements/tiers (`Full`) were preserved. Fresh plain backup exported
+from physical device storage and restored via the real Replace all data UI;
+record counts, widget tiers and integrity check ("Broken references: None
+found") stayed intact with no app crash. Process-death draft survival passed
+with the test setting restored afterwards. Sampled 27 Dec spot-checks passed:
+44px header icon targets, Home → Locations direct with type chips, linked
+record chips and explicit Save/Cancel editor, legible muted dashed shortcut,
+custom-time batch control, Global Search kink chips, Encounter 3-tab form with
+rating quick-fill and the device-time switch correctly located in Settings →
+Preferences. TalkBack/widget checks are partial (read-only labels and widget
+tiers verified; human swipe traversal still needed). Airplane mode was skipped
+at the owner's instruction. Full step-by-step results and private evidence stay
+outside the repo; the coverage axis is `device_pass_27dec` in
+`audit-tracker.json`.

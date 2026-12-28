@@ -434,16 +434,17 @@ clock.
   Exact collection counts and encounter ID sets survive export/import; creating
   one encounter through the UI produces `encounter_6001`, continuing above the
   imported range with no legacy seed ID. Diagnostics on this 4 GB box:
-  1,000 unpaginated encounter cards, ~16.3 s Home mount, ~4.6 s Encounter nav,
-  ~2.8 s backup export (1.92 MB), 1.56 M localStorage chars, 0 page errors.
+  1,000 unpaginated encounter cards, ~16–17 s Home mount, ~4.8 s Encounter nav,
+  ~2.8–4.8 s backup export (1.92 MB), 1.56 M localStorage chars, 0 page errors.
 - **V1-B — near-quota / rollback / expired-Trash byte leak:** 12 tests with
   ~2.6 MB base64 attachments → ~3.95 M localStorage chars of ciphertext;
-  6 expired Trash entries hidden from the Trash UI and backup JSON. A second
-  ~6 MB Replace All exhausts quota and **rolls back cleanly** to the pre-restore
-  12 tests with a visible "Import failed" status (no silent partial corruption,
-  no page errors). Expired-Trash bytes persist on disk (2,643 extra chars after
-  the jump in V1-C): `purgeExpired()` has no caller, so hidden Trash is a real
-  slow storage leak.
+  6 expired Trash entries (~240 KB of payload) hidden from the Trash UI and
+  backup JSON. A second ~6 MB Replace All exhausts quota and **rolls back
+  cleanly** to the pre-restore 12 tests with a visible "Import failed" status
+  (no silent partial corruption, no page errors; the storage quota alert did
+  not fire on this rollback path). Expired-Trash bytes persist on disk while
+  hidden — `purgeExpired()` has no caller, so hidden Trash is a real slow
+  storage leak.
 - **V1-C — same-timezone clock jump (UK spring DST, 29 Mar 2027):**
   `setSystemTime` + reload + `visibilitychange` + one `runFor(60_000)`.
   60 historical dose logs survive, expired Trash hides at the 30-day cutoff,

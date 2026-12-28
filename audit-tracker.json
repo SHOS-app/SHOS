@@ -62,7 +62,7 @@
     "false_alarms": 4,
     "baselined_findings": 1
   },
-  "last_updated": "2026-12-27T00:00:00+00:00",
+  "last_updated": "2026-12-28T00:00:00+00:00",
   "section49b": {
     "encounters_notes_annotation": "done",
     "contacts_empty_states": "done",
@@ -103,8 +103,21 @@
     "failed": 0,
     "page_errors": 0,
     "scope": "V1-A 24-month volume + backup round-trip + post-import ID counter; V1-B near-quota rollback + expired-Trash byte leak; V1-C same-timezone UK DST clock jump",
-    "diagnostics": "1000 unpaginated encounter cards, ~16.3s Home mount, ~2.8s 1.92MB backup export, 3.95M localStorage chars near quota, expired Trash bytes persist",
+    "diagnostics": "1000 unpaginated encounter cards, ~16-17s Home mount, ~2.8-4.8s 1.92MB backup export, 3.95M localStorage chars near quota, expired Trash bytes persist",
     "non_claims": "Browser-only; no Android OS alarms/Doze/Keystore/Data Key disposal/widgets/TalkBack",
     "notes": "Synthetic non-seed_ fixtures classified as real data by isDemoData(); private reports in SHOS-artifacts/longevity/. Findings in docs/audits.md."
+  },
+  "device_pass_27dec": {
+    "date": "2026-12-28",
+    "checklist": "docs/DEVICE-PASS-27DEC.md",
+    "apk_commit": "9c19b36",
+    "install": "pass (SHA-256 matched published secure release checksum)",
+    "upgrade_and_restore_round_trip": "pass (fresh 723-record backup exported to physical device storage, pulled privately, restored via Replace all data; counts, widget tiers and integrity check intact, no app crash)",
+    "process_death": "pass (draft survived background/return cycle; test setting restored)",
+    "talkback_and_widgets": "partial (read-only labels and all 8 widget tiers Full verified; human TalkBack swipe traversal still needed)",
+    "airplane_mode": "not run (owner instructed to leave airplane mode for now)",
+    "spot_checks_27dec": "pass (sampled: 44px header icons, Home→Locations direct + type chips/linked chips/Save-Cancel editor, legible muted dashed shortcut, custom-time batch, Global Search kink chips, Encounter 3 tabs + rating quick-fill + Preferences device-time placement)",
+    "constraints": "phone never unlocked, rotation untouched, MAA Redux left open, no device identifiers or personal records in public docs",
+    "notes": "Full step-by-step private evidence outside the repo; see docs/DEVICE-PASS-27DEC.md outcome section."
   }
 }
