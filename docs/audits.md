@@ -742,7 +742,7 @@ the next device pass.
   975-1050`); `saveFailureRecoveryGuard.test.js` has 3 behavioural tests;
   `verify-changes.mjs` exits `2` when a gate is skipped for low RAM; the
   widened `connect-src` is a recorded 9 Dec owner decision.
-- **Still open / owner-gated:** Play Console setup (Data Safety, health
+- **Owner-gated / deferred:** Play Console setup (Data Safety, health
   declaration, IARC, privacy URL, counsel review, closed test), device pass on
   the current build, human TalkBack, airplane mode, and the Fix-listed narrow
   crypto migration failure-injection (does not run on a fresh `com.shos.secure`
