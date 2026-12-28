@@ -714,7 +714,7 @@ function MedicationCard({ med, onLogDose, onLogRefill, onLogWaste, onCorrectStoc
                 <span style={neutralChipStyle}>{med.usualSupplier}</span>
               )}
               {stockIsLow && (
-                <span role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} onClick={() => onMarkRequested(med.id)} style={{ ...chipStyle(T.medsBlue), cursor: "pointer" }}>{tr("medication.markAsRequested", "Mark as requested")}</span>
+                <span role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} onClick={() => onMarkRequested(med.id)} style={{ ...chipStyle(T.medsBlue), cursor: "pointer", minHeight: 24, display: "inline-flex", alignItems: "center", marginTop: -2, marginBottom: -2 }}>{tr("medication.markAsRequested", "Mark as requested")}</span>
               )}
             </div>
           </>
@@ -2252,10 +2252,17 @@ export default function MedicationDashboard({ openAddOnMount = false, onConsumed
   const logDose = async (id, customDateTime = null) => {
     const med = await MedicationRepository.getById(id);
     if (!med) return;
-    const entry = await LogRepository.create({ medicationId: id, type: "dose", delta: -med.unitsPerDose, date: customDateTime || nowAsStoredDateTime(), tzOffsetMinutes: currentTimezoneOffsetMinutes() });
-    setLastLoggedEntry(entry);
-    setRedoAvailable(null);
-    setTimeout(() => setLastLoggedEntry((current) => (current?.id === entry.id ? null : current)), 8000);
+    const { entry, saved } = await LogRepository.createWithStatus({ medicationId: id, type: "dose", delta: -med.unitsPerDose, date: customDateTime || nowAsStoredDateTime(), tzOffsetMinutes: currentTimezoneOffsetMinutes() });
+    if (saved) {
+      setLastLoggedEntry(entry);
+      setRedoAvailable(null);
+      setTimeout(() => setLastLoggedEntry((current) => (current?.id === entry.id ? null : current)), 8000);
+    } else {
+      // Never show an Undo toast for a dose that was not written to storage.
+      setLastLoggedEntry(null);
+      setBulkFlash(`Could not save the dose for ${med.name} — check the warning above, then log it again if it is missing.`);
+      setTimeout(() => setBulkFlash(""), 4000);
+    }
     // ADDED 26 Aug 2026 — real ask: DoxyPEP 72h notification. Cheap,
     // idempotent no-op if this dose wasn't DoxyPEP — but if it was,
     // this is what promptly cancels a pending alert rather than
@@ -2278,14 +2285,21 @@ export default function MedicationDashboard({ openAddOnMount = false, onConsumed
     }
     const timestamp = customDateTime || nowAsStoredDateTime();
     const offset = currentTimezoneOffsetMinutes();
-    for (const m of dueDailyMeds) await LogRepository.create({ medicationId: m.id, type: "dose", delta: -m.unitsPerDose, date: timestamp, tzOffsetMinutes: offset });
+    let savedCount = 0;
+    const failedNames = [];
+    for (const m of dueDailyMeds) {
+      const { saved } = await LogRepository.createWithStatus({ medicationId: m.id, type: "dose", delta: -m.unitsPerDose, date: timestamp, tzOffsetMinutes: offset });
+      if (saved) savedCount += 1; else failedNames.push(m.name);
+    }
     syncDoxyPepAlert();
     await syncMedicationReminders(true);
     syncRefillReminder();
     refreshMeds();
     const timeStr = new Date(realTimestampFromStored(timestamp)).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-    setBulkFlash(`Logged all daily meds at ${timeStr}`);
-    setTimeout(() => setBulkFlash(""), 3000);
+    setBulkFlash(failedNames.length
+      ? `Saved ${savedCount} of ${dueDailyMeds.length} at ${timeStr}. NOT saved: ${failedNames.join(", ")} — check the warning above and log those again if missing.`
+      : `Saved all ${savedCount} daily dose${savedCount === 1 ? "" : "s"} at ${timeStr}.`);
+    setTimeout(() => setBulkFlash(""), failedNames.length ? 5000 : 3000);
   };
 
   const logQuantity = async (units) => {
@@ -2539,7 +2553,7 @@ export default function MedicationDashboard({ openAddOnMount = false, onConsumed
           onSearch={openMedSearch}
           searchLabel="Search medications"
           select={
-            <span onClick={() => selectMode ? exitSelectMode() : setSelectMode(true)} role="button" tabIndex={0} aria-label={selectMode ? "Exit selection mode" : "Enter selection mode"} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectMode ? exitSelectMode() : setSelectMode(true); } }} style={{ fontSize: TYPE.control.fontSize, fontWeight: 600, color: "#FFFFFF", cursor: "pointer"}}>
+            <span onClick={() => selectMode ? exitSelectMode() : setSelectMode(true)} role="button" tabIndex={0} aria-label={selectMode ? "Exit selection mode" : "Enter selection mode"} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectMode ? exitSelectMode() : setSelectMode(true); } }} style={{ fontSize: TYPE.control.fontSize, fontWeight: 600, color: "#FFFFFF", cursor: "pointer", minHeight: 24, display: "inline-flex", alignItems: "center", marginTop: -4, marginBottom: -4 }}>
               {selectMode ? "Done" : "Select"}
             </span>
           }
@@ -2550,7 +2564,7 @@ export default function MedicationDashboard({ openAddOnMount = false, onConsumed
         >
           <div role="tablist" aria-label={tr("medication.tabs", "Medication sections")} style={{ display: "flex", gap: 20, padding: "0 16px" }}>
             {["Registry", "Log", "Inventory"].map((t) => (
-              <div role="tab" tabIndex={0} aria-selected={tab === t} aria-label={t} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} key={t} onClick={() => setTab(t)} style={{ paddingBottom: 10, fontSize: TYPE.control.fontSize, fontWeight: 600, color: tab === t ? T.medsBlue : T.textSecondary, borderBottom: tab === t ? `2px solid ${T.medsBlue}` : "2px solid transparent", cursor: "pointer"}}>{t}</div>
+              <div role="tab" tabIndex={0} aria-selected={tab === t} aria-label={t} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} key={t} onClick={() => setTab(t)} style={{ paddingBottom: 10, minWidth: 24, fontSize: TYPE.control.fontSize, fontWeight: 600, color: tab === t ? T.medsBlue : T.textSecondary, borderBottom: tab === t ? `2px solid ${T.medsBlue}` : "2px solid transparent", cursor: "pointer"}}>{t}</div>
             ))}
           </div>
         </ModuleBanner>

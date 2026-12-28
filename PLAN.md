@@ -7,9 +7,11 @@ the audit index lives in `docs/audits.md` with `audit-tracker.json`.
 ## Current queue
 
 1. **Triage remaining measured follow-up defects from `docs/audits.md`:**
-   12 sub-24px target outlier screens (mostly inline text links, plus a few
-   18–20px icon controls), unpaginated long lists (~16–17 s Home mount with
-   1,000 encounters), and App Lock/quiet-hours cycles in browser beta v2.
+   unpaginated long lists (~16–17 s Home mount with 1,000 encounters) and
+   App Lock/quiet-hours cycles in browser beta v2. Small tap targets were cut
+   from 12 outlier screens to 6 (all remaining are inline links exempt under
+   WCAG 2.5.8), and the real-device save-failure/circular-event blank-screen
+   defect was fixed with honest recovery actions.
    Storage safety (no phantom writes, expired-Trash purge, near-quota warning),
    folder-permission memory, canonical location types + Untyped filter,
    dark-mode green Save/Add, the highest-count tap targets, Global Search

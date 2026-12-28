@@ -199,7 +199,9 @@ function ColorInputRow({ colorKey, currentValue, displayValue, isOverridden, onS
     <div style={{ borderBottom: "1px solid " + (darkMode ? DARK.border : NEUTRAL.border) }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 16px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <div role="button" tabIndex={0} aria-label={t("design.customiseColour", "Customise {label} colour", { label })} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} onClick={() => setExpanded((e) => !e)} style={{ width: 16, height: 16, borderRadius: "50%", background: displayValue || currentValue, border: "1px solid " + (darkMode ? DARK.border : NEUTRAL.border), cursor: "pointer" }} />
+          <div role="button" tabIndex={0} aria-label={t("design.customiseColour", "Customise {label} colour", { label })} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} onClick={() => setExpanded((e) => !e)} style={{ width: 24, height: 24, margin: -4, display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
+            <span aria-hidden="true" style={{ width: 16, height: 16, borderRadius: "50%", background: displayValue || currentValue, border: "1px solid " + (darkMode ? DARK.border : NEUTRAL.border) }} />
+          </div>
           <span style={{ fontSize: 14, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary, fontWeight: 500 }}>{label}</span>
           {isOverridden && <span style={{ fontSize: 10, color: darkMode ? DARK.textDisabled : NEUTRAL.textDisabled, fontStyle: "italic" }}>(customised)</span>}
         </div>
@@ -221,7 +223,7 @@ function ColorInputRow({ colorKey, currentValue, displayValue, isOverridden, onS
               "feel v dated" (see ColorWheelPicker's own comment) — this
               button was a second, redundant entry point to that same
               native picker the app already moved away from. */}
-          <span role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} onClick={() => setExpanded((e) => !e)} style={{ fontSize: 11, color: darkMode ? DARK_TEXT_SAFE.medicationOnTint : ACCENTS.medication, fontWeight: 600, cursor: "pointer" }}>{expanded ? "Hide" : "Customise"}</span>
+          <span role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} onClick={() => setExpanded((e) => !e)} style={{ fontSize: 11, color: darkMode ? DARK_TEXT_SAFE.medicationOnTint : ACCENTS.medication, fontWeight: 600, cursor: "pointer", minHeight: 24, display: "inline-flex", alignItems: "center", marginTop: -5, marginBottom: -5 }}>{expanded ? "Hide" : "Customise"}</span>
         </div>
       </div>
       {/* 11 Dec (owner) — warn, never silently change: a pale custom
@@ -235,7 +237,7 @@ function ColorInputRow({ colorKey, currentValue, displayValue, isOverridden, onS
           <div role="status" style={{ margin: "0 16px 10px", padding: "8px 10px", background: `${ACTION.amber}18`, borderLeft: `3px solid ${ACTION.amber}`, borderRadius: 6, fontSize: 11, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary, lineHeight: 1.4 }}>
             <div>{t("design.lowContrastWarning", "White text on this colour can be hard to read in light mode.")}</div>
             <span role="button" tabIndex={0} onClick={() => onSetColor(colorKey, safe)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSetColor(colorKey, safe); } }}
-              style={{ display: "inline-block", marginTop: 4, minHeight: 20, fontWeight: 700, color: darkMode ? DARK_TEXT_SAFE.medicationOnTint : ACCENTS.medication, textDecoration: "underline", cursor: "pointer" }}>
+              style={{ display: "inline-flex", alignItems: "center", marginTop: 2, minHeight: 24, fontWeight: 700, color: darkMode ? DARK_TEXT_SAFE.medicationOnTint : ACCENTS.medication, textDecoration: "underline", cursor: "pointer" }}>
               {t("design.useContrastSafe", "Use a darker version of this colour")}
             </span>
           </div>

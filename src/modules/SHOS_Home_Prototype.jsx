@@ -406,11 +406,11 @@ function HomeScreen({ onQuickAdd, onOpenSettings, onOpenSearch, onNavigateToReco
       }
       setLockOverrideId(null);
     }
-    await LogRepository.create({ medicationId: med.id, type: "dose", delta: -med.unitsPerDose, date: nowAsStoredDateTime(), tzOffsetMinutes: currentTimezoneOffsetMinutes() });
+    const { saved } = await LogRepository.createWithStatus({ medicationId: med.id, type: "dose", delta: -med.unitsPerDose, date: nowAsStoredDateTime(), tzOffsetMinutes: currentTimezoneOffsetMinutes() });
     syncDoxyPepAlert();
     await syncMedicationReminders(true);
     syncRefillReminder();
-    showDoseFlash(`Logged ${med.name}.`);
+    showDoseFlash(saved ? `Saved dose: ${med.name}.` : `Could not save the dose for ${med.name} — check the warning above, then log it again if it is missing.`);
     const fresh = await refreshQuickAddEligibility();
     setDoxyLocked(fresh.doxyLocked);
     setPrepLocked(fresh.prepLocked);
@@ -431,11 +431,18 @@ function HomeScreen({ onQuickAdd, onOpenSettings, onOpenSearch, onNavigateToReco
     }
     const timestamp = customDateTime || nowAsStoredDateTime();
     const offset = currentTimezoneOffsetMinutes();
-    for (const m of due) await LogRepository.create({ medicationId: m.id, type: "dose", delta: -m.unitsPerDose, date: timestamp, tzOffsetMinutes: offset });
+    let savedCount = 0;
+    const failedNames = [];
+    for (const m of due) {
+      const { saved } = await LogRepository.createWithStatus({ medicationId: m.id, type: "dose", delta: -m.unitsPerDose, date: timestamp, tzOffsetMinutes: offset });
+      if (saved) savedCount += 1; else failedNames.push(m.name);
+    }
     syncDoxyPepAlert();
     await syncMedicationReminders(true);
     syncRefillReminder();
-    showDoseFlash(`Logged ${due.length} routine med${due.length === 1 ? "" : "s"}: ${due.map((m) => m.name).join(", ")}.`);
+    showDoseFlash(failedNames.length
+      ? `Saved ${savedCount} of ${due.length} dose${due.length === 1 ? "" : "s"}. NOT saved: ${failedNames.join(", ")} — check the warning above and log those again if missing.`
+      : `Saved ${savedCount} routine dose${savedCount === 1 ? "" : "s"}: ${due.map((m) => m.name).join(", ")}.`);
     const fresh = await refreshQuickAddEligibility();
     setDoxyLocked(fresh.doxyLocked);
     setPrepLocked(fresh.prepLocked);

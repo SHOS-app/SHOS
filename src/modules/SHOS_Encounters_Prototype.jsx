@@ -1477,7 +1477,7 @@ function ActivityLanding({ T, onOpenEncounter, onAdd, encounters, refresh, delet
         onSearch={openEncounterSearch}
         searchLabel="Search encounters"
         select={
-          <span role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectMode ? exitSelectMode() : setSelectMode(true); } }} onClick={() => selectMode ? exitSelectMode() : setSelectMode(true)} style={{ fontSize: TYPE.control.fontSize, fontWeight: 600, color: "#FFFFFF", cursor: "pointer" }}>
+          <span role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectMode ? exitSelectMode() : setSelectMode(true); } }} onClick={() => selectMode ? exitSelectMode() : setSelectMode(true)} style={{ fontSize: TYPE.control.fontSize, fontWeight: 600, color: "#FFFFFF", cursor: "pointer", minHeight: 24, display: "inline-flex", alignItems: "center", marginTop: -4, marginBottom: -4 }}>
             {selectMode ? "Done" : "Select"}
           </span>
         }
@@ -1680,7 +1680,7 @@ function ActivityLanding({ T, onOpenEncounter, onAdd, encounters, refresh, delet
                 "INFERRED — not confirmed: PrEP coverage is…" — rather than two
                 separate flex spans that left an awkward gap/wrap on narrow screens. */}
             <span style={{ flex: "0 1 auto", minWidth: 0 }}>⚠ <strong style={{ color: T.actionRedText }}>INFERRED — not confirmed:</strong> PrEP coverage is estimated from your 7-day medication log and reassessed 24h post-event — not a confirmed lab result.</span>
-            <button onClick={() => setDismissedPrepWarning(true)} aria-label="Dismiss PrEP coverage note" style={{ flex: "0 0 auto", width: 22, height: 22, display: "grid", placeItems: "center", borderRadius: 999, border: "none", background: "transparent", color: T.textSecondary, cursor: "pointer", fontSize: 14, lineHeight: 1, padding: 0, marginLeft: 4, WebkitAppearance: "none", MozAppearance: "none", appearance: "none" }}>×</button>
+            <button onClick={() => setDismissedPrepWarning(true)} aria-label="Dismiss PrEP coverage note" style={{ flex: "0 0 auto", width: 24, height: 24, marginTop: -1, marginBottom: -1, display: "grid", placeItems: "center", borderRadius: 999, border: "none", background: "transparent", color: T.textSecondary, cursor: "pointer", fontSize: 14, lineHeight: 1, padding: 0, marginLeft: 4, WebkitAppearance: "none", MozAppearance: "none", appearance: "none" }}>×</button>
           </div>
         )}
       <div style={{ padding: "4px 16px" }}>

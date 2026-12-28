@@ -40,4 +40,22 @@ describe("small tap target families raised to >=24px", () => {
     expect(contacts).toMatch(/minWidth: 26, minHeight: 26/);
     expect(contacts).toMatch(/aria-label=\{selectMode \?[\s\S]{0,450}minHeight: 28/);
   });
+
+  it("28 Dec sweep: status dots, Select toggles, info swatches and chevrons clear 24px", () => {
+    const contacts = read("modules/SHOS_Contacts_Prototype.jsx");
+    expect(contacts).toMatch(/Active contact, tap for details[\s\S]{0,250}width: 24, height: 24, marginTop: -8/);
+    expect(contacts).toMatch(/Contact methods — tap for details[\s\S]{0,450}minWidth: 24, minHeight: 24/);
+    const encounters = read("modules/SHOS_Encounters_Prototype.jsx");
+    expect(encounters).toMatch(/minHeight: 24, display: "inline-flex", alignItems: "center", marginTop: -4/);
+    expect(encounters).toMatch(/aria-label="Dismiss PrEP coverage note"[\s\S]{0,300}width: 24, height: 24/);
+    const med = read("modules/SHOS_Medication_Dashboard_Prototype.jsx");
+    expect(med).toMatch(/minHeight: 24, display: "inline-flex", alignItems: "center", marginTop: -4/);
+    expect(med).toMatch(/role="tab"[\s\S]{0,400}minWidth: 24/);
+    const stats = read("modules/settings/StatsScreen.jsx");
+    expect(stats).toMatch(/More information[\s\S]{0,300}width: 24, height: 24, margin: -4/);
+    const design = read("modules/settings/DesignScreen.jsx");
+    expect(design).toMatch(/Customise \{label\} colour[\s\S]{0,500}width: 24, height: 24, margin: -4/);
+    const calendar = read("modules/settings/CalendarScreen.jsx");
+    expect(calendar).toMatch(/padding: 2, boxSizing: "content-box", margin: -2[\s\S]{0,300}aria-label="Previous month"/);
+  }, 30_000);
 });

@@ -585,6 +585,50 @@ splits left alone:
   location picker expression (`locationDirectoryGuard`) were updated to assert
   the shipped behaviour rather than weakened.
 
+### 28 Dec (fourth pass) — real-device save-failure recovery + tap targets
+
+**Owner report (real device):** "Log all daily meds" produced
+"Your last change may not have saved" with low-storage advice despite a small
+personal dataset; after tapping individual meds and navigating Dashboard ↔
+Medication, Registry/Log/Inventory appeared blank. Error log showed
+`unhandledrejection: Failed to execute 'structuredClone' on 'Window':
+PointerEvent object could not be cloned` roughly ten times at once and
+`storage-save-failed: Converting circular structure to JSON ... Window`.
+
+- **Root cause:** a DOM/React event object reached `JSON.stringify(value)` in
+  `storageAdapter.save()`. That threw a circular-structure error (NOT quota),
+  dispatched the generic `shos:storage-save-failed` banner whose copy always
+  blamed low storage, and triggered `persist()` rollback to `lastGoodValues` —
+  leaving the in-memory collections blank in that session.
+- **Fix (`storageAdapter.js`):** `safeJsonStringify()` strips DOM Events,
+  `window`/`document`, nodes and ancestor cycles before encrypting, logging the
+  key and field names; the real serialisable value is stored as `lastGoodValues`
+  so rollback can never reintroduce the junk field. Save-failure events now
+  carry `cause` (`quota`/`locked`/`unreadable`/`other`) and the key name.
+  `getStorageDiagnostics()` gives a read-only per-collection on-disk snapshot.
+- **Honest banner (`App.jsx`):** shows the real error message and names the key;
+  only blames storage space when `cause === "quota"`; offers **Check saved data**
+  (read-only diagnostics with a clear verdict) and **Reload app** (non-destructive
+  re-read from disk). No automatic delete or blind re-write.
+- **Truthful dose confirmations:** `LogRepository.createWithStatus()` reports
+  whether `persist()` succeeded; Home and Medication Dashboard bulk/individual
+  dose logging now say "Saved N" or "NOT saved: … — log again if missing", and
+  never show an Undo toast for an unsaved dose.
+- **Error log dedupe (`errorLogRepository.js`, `main.jsx`):** identical
+  source+message within 5 seconds collapses into one entry with `repeatCount`,
+  so a failing loop produces one actionable line instead of ten; `main.jsx`
+  formats non-Error rejection reasons instead of `"[object Object]"`.
+- **Guarded by `src/storage/saveFailureRecoveryGuard.test.js` (4).**
+
+**Small tap-target sweep:** `scripts/visual-parity.cjs` outliers fell from
+12 screens / 73 targets to 6 screens / 15 targets. Raised to >=24px with
+compensating negative margins (no visual layout rewrite): Contacts status dots
+and contact-method badges, all banner Select toggles, Encounters' PrEP note
+dismiss, Medication Log tab / Mark as requested, Stats info dots, Design
+swatches / Customise links, Calendar chevrons / Filter, and info affordances.
+The 6 remaining screens are inline text links exempt under WCAG 2.5.8. Guarded
+by `smallTapTargetsGuard.test.js` (4).
+
 **Deliberately kept (explicit design decisions, documented in code):** Clinic
 Visit `symptomTypeIds` vs `symptomsDiscussedIds` (tag vocabulary vs dated
 occurrences); Contraception `intervalDays` vs `nextDueDate` (owner-requested

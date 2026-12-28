@@ -74,7 +74,10 @@ import "@fontsource/jetbrains-mono/700.css";
 // unlocked) encrypted storage layer.
 function logErrorLocally(source, error) {
   import("./repositories/errorLogRepository.js").then(({ ErrorLogRepository }) => {
-    ErrorLogRepository.record({ source, message: error?.message ?? error, stack: error?.stack });
+    const message = error instanceof Error
+      ? `${error.name}: ${error.message}`
+      : (typeof error === "string" ? error : (error?.message || error?.name || String(error || "Unknown error")));
+    ErrorLogRepository.record({ source, message, stack: error?.stack });
   }).catch(() => {
     // Logging the error failed too (e.g. vault not unlocked yet) —
     // console.error is the same honest fallback this file already uses

@@ -136,5 +136,12 @@
     "migration": "runOptionListDedupeMigration() wired in App.jsx after unlock; idempotent, rewrites frozen stored lists and shos_tests sampleType without stamping isSeed: false",
     "guards": "src/calculations/optionListDedupeGuard.test.js (3), src/calculations/globalSearchFilters.test.js (6)",
     "deliberately_kept": "see docs/audits.md §28 Dec third pass for the explicitly justified splits (symptom vocabulary vs occurrences, interval vs next-due, saved vs temporary location, etc.)"
+  },
+  "save_failure_recovery_28dec": {
+    "date": "2026-12-28",
+    "owner_report": "Log all daily meds showed 'Your last change may not have saved' with low-storage advice on a small dataset; Medication Registry/Log/Inventory appeared blank; error log: structuredClone PointerEvent + storage-save-failed Converting circular structure to JSON (Window)",
+    "fix": "safeJsonStringify() strips DOM events/cycles before encryption; save events carry cause+key; honest banner with Check saved data / Reload app; LogRepository.createWithStatus() truthful dose confirmation; error-log dedupe with repeatCount",
+    "guards": "src/storage/saveFailureRecoveryGuard.test.js (4), src/components/smallTapTargetsGuard.test.js (4)",
+    "visual_parity_outliers": "12 screens / 73 targets -> 6 screens / 15 targets (all remaining are inline text links exempt under WCAG 2.5.8)"
   }
 }

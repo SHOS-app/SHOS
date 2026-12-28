@@ -32,7 +32,9 @@ function InfoIcon({ onClick }) {
   const { t } = useTranslation();
 
   return (
-    <div onClick={onClick} role="button" tabIndex={0} aria-label={t("stats.moreInfo", "More information")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(); } }} style={{ width: 16, height: 16, borderRadius: 999, border: "1px solid #656568", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, fontWeight: 700, color: darkMode ? DARK.textDisabled : NEUTRAL.textDisabled, cursor: "pointer", flexShrink: 0 }}>i</div>
+    <div onClick={onClick} role="button" tabIndex={0} aria-label={t("stats.moreInfo", "More information")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(); } }} style={{ width: 24, height: 24, margin: -4, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 }}>
+      <span aria-hidden="true" style={{ width: 16, height: 16, borderRadius: 999, border: "1px solid #656568", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, fontWeight: 700, color: darkMode ? DARK.textDisabled : NEUTRAL.textDisabled }}>i</span>
+    </div>
   );
 }
 

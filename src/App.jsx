@@ -29,6 +29,7 @@ import { bootUnlock, unlockWithPin, unlockWithBiometric, isDuressPin, hasBiometr
 // single cold boot once App Lock is on. See each file's own comment.
 import { runKinkExpansionMigration } from "./registries/kinkRegistry";
 import { runSampleTypeMigration, runOptionListDedupeMigration } from "./repositories/customOptionListsRepository";
+import { getStorageDiagnostics } from "./storage/storageAdapter.js";
 import { runSeedIdMigration } from "./storage/seedIdMigration";
 import { runVaginalHealthMigration } from "./repositories/vaginalHealthMigration";
 import { runPregnancyTestOwnershipMigration } from "./repositories/pregnancyTestOwnershipMigration";
@@ -1649,8 +1650,9 @@ export default function App() {
   // recent change may not be saved and to check their device's free
   // storage, not pretending to auto-recover something already lost.
   const [saveFailedBanner, setSaveFailedBanner] = useState(null);
+  const [storageCheck, setStorageCheck] = useState(null);
   useEffect(() => {
-    const onSaveFailed = (event) => setSaveFailedBanner(event.detail?.message || "Unknown error");
+    const onSaveFailed = (event) => setSaveFailedBanner(event.detail || { cause: "other", message: "Unknown save error" });
     window.addEventListener("shos:storage-save-failed", onSaveFailed);
     return () => window.removeEventListener("shos:storage-save-failed", onSaveFailed);
   }, []);
@@ -3116,10 +3118,58 @@ const [acknowledgedReminders, setAcknowledgedReminders] = useState([]);
         <div role="alert" style={{ position: "fixed", top: "env(safe-area-inset-top)", left: 16, right: 16, marginTop: 10, display: "flex", alignItems: "flex-start", gap: 10, background: ACTION.red, color: "#FFFFFF", padding: "12px 14px", borderRadius: RADIUS.md, boxShadow: "0 8px 24px rgba(0,0,0,.25)", zIndex: 150, fontFamily: FONT_FAMILY }}>
           <AlertTriangle size={20} color="#FFFFFF" style={{ flexShrink: 0, marginTop: 1 }} />
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: TYPE.control.fontSize, fontWeight: 700 }}>Your last change may not have saved</div>
-            <div style={{ fontSize: 12, marginTop: 2, color: "rgba(255,255,255,.9)" }}>Your device may be low on storage. Check the Storage section in Settings → Developer tools, and try freeing up space.</div>
+            <div style={{ fontSize: TYPE.control.fontSize, fontWeight: 700 }}>
+              {saveFailedBanner.cause === "quota" ? "Storage is full — your last change was NOT saved" : "Your last change may not have saved"}
+            </div>
+            <div style={{ fontSize: 12, marginTop: 2, color: "rgba(255,255,255,.95)" }}>
+              {saveFailedBanner.cause === "quota"
+                ? "Export a backup in Settings → Backup & Export, then free up space before logging it again."
+                : "This was not a storage-full error — check the exact cause below or in Settings → Developer tools → Error log."}
+            </div>
+            <div style={{ fontSize: 11, marginTop: 4, color: DARK.text, wordBreak: "break-word" }}>{String(saveFailedBanner.message || "").slice(0, 240)}</div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
+              <button onClick={() => setStorageCheck(getStorageDiagnostics())} style={{ minHeight: 32, padding: "6px 10px", borderRadius: RADIUS.sm, border: `1px solid ${DARK.text}`, background: "transparent", color: DARK.text, fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: FONT_FAMILY }}>
+                Check saved data
+              </button>
+              <button onClick={() => window.location.reload()} style={{ minHeight: 32, padding: "6px 10px", borderRadius: RADIUS.sm, border: `1px solid ${DARK.text}`, background: "transparent", color: DARK.text, fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: FONT_FAMILY }}>
+                Reload app
+              </button>
+            </div>
           </div>
-          <X size={18} color="rgba(255,255,255,.85)" style={{ cursor: "pointer", flexShrink: 0, alignSelf: "flex-start" }} onClick={() => setSaveFailedBanner(null)} aria-label="Dismiss storage save-failed banner" />
+          <X size={18} color="rgba(255,255,255,.95)" style={{ cursor: "pointer", flexShrink: 0, alignSelf: "flex-start", padding: 4, boxSizing: "content-box", margin: -4 }} onClick={() => setSaveFailedBanner(null)} aria-label="Dismiss storage save-failed banner" />
+        </div>
+      )}
+
+      {storageCheck && (
+        <div role="dialog" aria-label="Saved data check" style={{ position: "fixed", inset: 0, padding: "24px 16px", background: `${DARK.bg}D9`, zIndex: 250, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONT_FAMILY }}>
+          <div style={{ width: "100%", maxWidth: 420, maxHeight: "80vh", overflowY: "auto", background: NEUTRAL.surface, color: NEUTRAL.textPrimary, borderRadius: RADIUS.md, padding: 18 }}>
+            <div style={{ fontSize: 18, fontWeight: 700, marginBottom: 8 }}>Saved data check</div>
+            <div style={{ fontSize: 13, lineHeight: 1.5 }}>
+              {storageCheck.unreadableKeys.length > 0
+                ? "Some stored records could not be read. Nothing has been overwritten; reload the app and check Settings → Developer tools → Error log before deleting or restoring anything."
+                : "Your existing records are still in storage. Reload the app to show them; the failed change was NOT added, so log that dose again once you have confirmed it is missing."}
+            </div>
+            <div style={{ fontSize: 12, color: NEUTRAL.textSecondary, margin: "10px 0 6px" }}>
+              {storageCheck.keyCount} stored collections · {(storageCheck.totalBytes / 1024).toFixed(1)} KB used
+            </div>
+            {Object.entries(storageCheck.collections).map(([key, info]) => (
+              <div key={key} style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 12, padding: "4px 0", borderBottom: `1px solid ${NEUTRAL.border}` }}>
+                <span>{key.replace(/^shos_/, "")}</span>
+                <span style={{ fontWeight: 700, color: info.unreadable ? ACTION.red : NEUTRAL.textPrimary }}>
+                  {info.unreadable ? "unreadable" : info.stored ? `${info.lastGoodCount ?? "?"} records` : "no stored file"}
+                </span>
+              </div>
+            ))}
+            {storageCheck.sanitisationLog?.length > 0 && (
+              <div style={{ fontSize: 11, color: NEUTRAL.textSecondary, marginTop: 8 }}>
+                Last save stripped a non-serialisable field from {storageCheck.sanitisationLog[0].key}. The rest of that record was saved.
+              </div>
+            )}
+            <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
+              <button onClick={() => window.location.reload()} style={{ flex: 1, minHeight: 40, borderRadius: RADIUS.sm, border: "none", background: ACCENTS.home, color: DARK.text, fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: FONT_FAMILY }}>Reload app</button>
+              <button onClick={() => setStorageCheck(null)} style={{ flex: 1, minHeight: 40, borderRadius: RADIUS.sm, border: `1px solid ${NEUTRAL.border}`, background: "transparent", color: NEUTRAL.textPrimary, fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: FONT_FAMILY }}>Close</button>
+            </div>
+          </div>
         </div>
       )}
 

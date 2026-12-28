@@ -126,7 +126,7 @@ function TextField({ label, value, onChange, T, placeholder, type = "text", read
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
         <div style={{ fontSize: 12, color: T.textSecondary }}>{label}</div>
         {type === "date" && !readOnly && (
-          <span role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} onClick={() => onChange(nowAsDateString())} style={{ fontSize: 12, fontWeight: 700, color: T.healthcare, cursor: "pointer"}}>Now</span>
+          <span role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} onClick={() => onChange(nowAsDateString())} style={{ fontSize: 12, fontWeight: 700, color: T.healthcare, cursor: "pointer", minHeight: 24, display: "inline-flex", alignItems: "center", marginTop: -4, marginBottom: -4 }}>Now</span>
         )}
       </div>
       {readOnly ? (
@@ -906,7 +906,7 @@ function MeasurementsLanding({ onOpen, onAdd, onAddType, onOpenPreferences, T, t
               groups, same "gear icon within the module itself" pattern
               already used by Medication's own preferences. */}
           <Gear size={20} color={T.healthcare} style={{ cursor: "pointer", padding: 12, boxSizing: "content-box", marginTop: -12, marginBottom: -12, marginLeft: -12, marginRight: -12 }} onClick={onOpenPreferences} role="button" tabIndex={0} aria-label={tr("measurements.preferences", "Measurement preferences")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpenPreferences(); } }} />
-           <span onClick={() => selectMode ? exitSelectMode() : setSelectMode(true)} role="button" tabIndex={0} aria-label={selectMode ? "Exit select mode" : "Enter select mode"} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectMode ? exitSelectMode() : setSelectMode(true); } }} style={{ fontSize: 12, fontWeight: 700, color: T.healthcare, cursor: "pointer"}}>
+           <span onClick={() => selectMode ? exitSelectMode() : setSelectMode(true)} role="button" tabIndex={0} aria-label={selectMode ? "Exit select mode" : "Enter select mode"} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectMode ? exitSelectMode() : setSelectMode(true); } }} style={{ fontSize: 12, fontWeight: 700, color: T.healthcare, cursor: "pointer", minHeight: 24, display: "inline-flex", alignItems: "center", marginTop: -4, marginBottom: -4 }}>
              {selectMode ? tr("common.done", "Done") : tr("common.select", "Select")}
            </span>
         </div>

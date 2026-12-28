@@ -65,7 +65,21 @@ export const ErrorLogRepository = {
   // value a human typed into a date field).
   async record({ source, message, stack }) {
     await ensureLoaded();
-    entries = [{ source, message: String(message || "").slice(0, 500), stack: String(stack || "").slice(0, 4000), occurredAt: new Date().toISOString() }, ...entries].slice(0, MAX_ENTRIES);
+    const cleanMessage = String(message || "").slice(0, 500);
+    const now = Date.now();
+    // 28 Dec 2026 — a single failing loop can reject ~10 times at once with the
+    // identical message; ten separate log entries make the log unreadable and
+    // bury the one real cause. Collapse repeats of the same source+message seen
+    // within 5 seconds into the newest entry with a count.
+    if (entries.length && entries[0].source === source && entries[0].message === cleanMessage) {
+      const lastAt = Date.parse(entries[0].occurredAt || "");
+      if (Number.isFinite(lastAt) && now - lastAt < 5000) {
+        entries = [{ ...entries[0], occurredAt: new Date(now).toISOString(), repeatCount: (entries[0].repeatCount || 1) + 1 }, ...entries.slice(1)];
+        await persist();
+        return entries;
+      }
+    }
+    entries = [{ source, message: cleanMessage, stack: String(stack || "").slice(0, 4000), occurredAt: new Date(now).toISOString(), repeatCount: 1 }, ...entries].slice(0, MAX_ENTRIES);
     await persist();
     return entries;
   },

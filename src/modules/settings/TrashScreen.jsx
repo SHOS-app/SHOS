@@ -151,7 +151,7 @@ export function TrashScreen({ onClose }) {
           <h1 style={{ ...TYPE.subScreenTitle, margin: 0, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary }}>{t("trash.title", "Trash")}</h1>
         </div>
         {items.length > 0 && (
-          <span role="button" tabIndex={0} aria-label={selectMode ? "Done selecting" : "Select items"} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} onClick={() => selectMode ? exitSelectMode() : setSelectMode(true)} style={{ fontSize: TYPE.control.fontSize, fontWeight: 600, color: restoreTextColor, cursor: "pointer" }}>
+          <span role="button" tabIndex={0} aria-label={selectMode ? "Done selecting" : "Select items"} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} onClick={() => selectMode ? exitSelectMode() : setSelectMode(true)} style={{ fontSize: TYPE.control.fontSize, fontWeight: 600, color: restoreTextColor, cursor: "pointer", minHeight: 24, display: "inline-flex", alignItems: "center", marginTop: -4, marginBottom: -4 }}>
             {selectMode ? t("trash.done", "Done") : t("trash.select", "Select")}
           </span>
         )}
@@ -202,7 +202,7 @@ export function TrashScreen({ onClose }) {
                 select mode. */}
             {!selectMode && (
               <div style={{ display: "flex", gap: 16, marginBottom: 12 }}>
-                <span role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} onClick={restoreAll} style={{ fontSize: TYPE.control.fontSize, fontWeight: 600, color: restoreTextColor, cursor: "pointer" }}>{t("trash.restoreAll", "Restore all")}</span>
+                <span role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} onClick={restoreAll} style={{ fontSize: TYPE.control.fontSize, fontWeight: 600, color: restoreTextColor, cursor: "pointer", minHeight: 24, display: "inline-flex", alignItems: "center", marginTop: -4, marginBottom: -4 }}>{t("trash.restoreAll", "Restore all")}</span>
                 <span role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} onClick={() => setConfirmDeleteAll(true)} style={{ fontSize: TYPE.control.fontSize, fontWeight: 600, color: ACTION.red, cursor: "pointer" }}>{t("trash.deleteAll", "Delete all")}</span>
               </div>
             )}

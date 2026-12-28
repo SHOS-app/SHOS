@@ -80,6 +80,44 @@ const unreadableKeys = new Set();
 // before calling save() and a failed save leaves a phantom record on screen
 // that will vanish on the next reload. See persistRollbackGuard.test.js.
 const lastGoodValues = new Map();
+// 28 Dec 2026 — a stray DOM/React event or circular reference in a value passed
+// to save() used to make JSON.stringify throw "Converting circular structure to
+// JSON ... Window", which fired the "Your last change may not have saved" banner
+// (mislabelled as low storage) and rolled the repository's in-memory array back.
+// Strip only non-serialisable fields (ancestor-cycle detection, never shared
+// sibling objects) so one junk field can never cost the whole health record.
+// Every strip is logged with its key and field so the source can still be fixed.
+const sanitisationLog = [];
+function safeJsonStringify(key, value) {
+  const ancestors = [];
+  const stripped = [];
+  const text = JSON.stringify(value, function replacer(prop, current) {
+    while (ancestors.length > 0 && ancestors[ancestors.length - 1] !== this) ancestors.pop();
+    if (current && typeof current === "object") {
+      const isDom = (typeof Event !== "undefined" && current instanceof Event)
+        || (typeof window !== "undefined" && current === window)
+        || (typeof document !== "undefined" && current === document)
+        || typeof current.nodeType === "number";
+      if (isDom || ancestors.includes(current)) {
+        stripped.push(prop || "(root)");
+        return undefined;
+      }
+      ancestors.push(current);
+    }
+    if (typeof current === "function" || typeof current === "symbol") {
+      stripped.push(prop || "(root)");
+      return undefined;
+    }
+    return current;
+  });
+  if (stripped.length) {
+    const entry = { key, fields: [...new Set(stripped)].slice(0, 10), at: new Date().toISOString() };
+    sanitisationLog.unshift(entry);
+    if (sanitisationLog.length > 20) sanitisationLog.pop();
+    console.warn(`[storageAdapter] Stripped non-serialisable field(s) from "${key}" before saving:`, entry.fields.join(", "));
+  }
+  return text;
+}
 
 // cryptoService throws this exact message when there is simply no Data Key
 // loaded yet — a boot-order condition, not data loss.
@@ -225,6 +263,11 @@ export const localStorageAdapter = {
       console.error(message);
       if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
         window.dispatchEvent(new CustomEvent("shos:storage-read-failed", { detail: { key, message } }));
+        // Also report the refused save so the save-failure banner can say
+        // plainly that the change did NOT land, rather than blaming quota.
+        window.dispatchEvent(new CustomEvent("shos:storage-save-failed", {
+          detail: { key, cause: "unreadable", message: `[${key}] ${message}` },
+        }));
       }
       return false;
     }
@@ -240,9 +283,13 @@ export const localStorageAdapter = {
           throw new Error("The vault is still locked, so this was not saved.");
         }
       }
-      const encrypted = await encryptForStorage(JSON.stringify(value));
+      const safeValue = safeJsonStringify(key, value);
+      const encrypted = await encryptForStorage(safeValue);
       localStorage.setItem(key, JSON.stringify(encrypted));
-      lastGoodValues.set(key, value);
+      // Remember the exact serialisable value that is now on disk, not the raw
+      // in-memory object (which may still hold a stripped event until React
+      // re-renders) — rollback must never reintroduce the junk field.
+      lastGoodValues.set(key, JSON.parse(safeValue));
       return true;
     } catch (err) {
       console.error(`Storage save failed for "${key}":`, err);
@@ -254,11 +301,16 @@ export const localStorageAdapter = {
       const quotaFailure = err?.name === "QuotaExceededError"
         || err?.name === "NS_ERROR_DOM_QUOTA_REACHED"
         || /quota|exceeded/i.test(String(err?.message || ""));
-      const message = quotaFailure
+      const lockedFailure = /not unlocked|still locked/i.test(String(err?.message || ""));
+      const cause = quotaFailure ? "quota" : lockedFailure ? "locked" : "other";
+      const detailMessage = quotaFailure
         ? `Storage is full — your latest change was NOT saved. Export a backup now, then remove large attachments or old records before adding more.`
-        : (err?.message || String(err));
+        : lockedFailure
+          ? `Saving was paused while your records were unlocking — this change was NOT saved. Reload the app and check the record before adding it again.`
+          : (err?.message || String(err));
+      const message = `[${key}] ${detailMessage}`;
       if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
-        window.dispatchEvent(new CustomEvent("shos:storage-save-failed", { detail: { key, message } }));
+        window.dispatchEvent(new CustomEvent("shos:storage-save-failed", { detail: { key, cause, message } }));
       }
       return false;
     }
@@ -336,4 +388,32 @@ export const localStorageAdapter = {
     byKey.sort((a, b) => b.bytes - a.bytes);
     return { totalBytes, byKey };
   },
+
+  // Read-only diagnostic snapshot for the storage save-failure recovery panel.
+  // Answers the user's actual question — "are my records still on disk, and
+  // was it really storage space?" — without writing or overwriting anything.
+  getStorageDiagnostics() {
+    const usage = localStorageAdapter.getStorageUsage();
+    const collections = ["shos_medications", "shos_logs", "shos_contacts", "shos_encounters", "shos_tests", "shos_custom_option_lists"];
+    const counts = {};
+    for (const key of collections) {
+      const good = lastGoodValues.get(key);
+      counts[key] = {
+        stored: localStorage.getItem(key) ? true : false,
+        unreadable: unreadableKeys.has(key),
+        lastGoodCount: Array.isArray(good) ? good.length : (good && typeof good === "object" ? Object.keys(good).length : null),
+      };
+    }
+    return {
+      totalBytes: usage.totalBytes,
+      keyCount: usage.byKey.length,
+      unreadableKeys: [...unreadableKeys],
+      sanitisationLog: sanitisationLog.slice(0, 5),
+      collections: counts,
+    };
+  },
 };
+
+export function getStorageDiagnostics() {
+  return localStorageAdapter.getStorageDiagnostics();
+}

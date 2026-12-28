@@ -230,6 +230,17 @@ non-claims are in `docs/audits.md` and `audit-tracker.json`
   modules and 7 Settings sub-screens, including inline text and link states.
 - **Changelog:** plain-English "What's new" section in Settings → About →
   Version, mirrored in `public/changelog.json`.
+- **Real-device save-failure recovery (28 Dec):** the "may not have saved"
+  banner was reporting a circular DOM/React event in `JSON.stringify` as if it
+  were a storage-full error, and blanked Medication tabs in that session.
+  `storageAdapter.save()` now strips non-serialisable fields rather than losing
+  the record, names the real cause and key, and provides **Check saved data**
+  and **Reload app**; dose logging confirms actual saves; repeated identical
+  error-log entries collapse into one with a count.
+- **Small tap targets:** Contacts status dots/method badges, banner Select
+  toggles, info swatches and Calendar chevrons raised to >=24px without changing
+  visual layout (visual-parity outliers 12 screens → 6, all remaining inline
+  links exempt under WCAG 2.5.8).
 - **Duplicate fields / entries (owner clarification of "redundancy"):** Global
   Search presets and From/To are now one mutually exclusive Date filter;
   `"Mouth swab"` consolidated into `"Throat swab"` and the dead `injectionSite`

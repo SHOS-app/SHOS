@@ -160,7 +160,10 @@ export const LogRepository = {
   // optional — most dose entries won't set them, same as Notion's own
   // schema (Reason and Side effects were never required fields there
   // either).
-  async create(data) {
+  // 28 Dec 2026 — save status at the write boundary. Callers that show a
+  // "Logged" confirmation must be able to prove the write actually landed;
+  // create() keeps its old return shape for every existing caller.
+  async createWithStatus(data) {
     await ensureLoaded();
     const newEntry = {
       id: generateLogId(),
@@ -178,8 +181,12 @@ export const LogRepository = {
       isDemo: false,
     };
     logs = [...logs, newEntry];
-    await persist();
-    return newEntry;
+    const saved = await persist();
+    return { entry: newEntry, saved };
+  },
+
+  async create(data) {
+    return (await LogRepository.createWithStatus(data)).entry;
   },
 
   // Corrects an existing entry's amount, date, or type — this is the
