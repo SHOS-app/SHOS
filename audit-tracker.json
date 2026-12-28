@@ -154,5 +154,12 @@
     "release_pipeline": "build-apk.yml gates publishing on full npm run verify, refuses latest/main tag force-move, blocks historical bisect dispatch from moving secure, publishes immutable per-commit APK+checksum; play-aab.yml gates on full verify and bumps versionCode via -PshosVersionCode",
     "docs_backend": "stale tracker/review figures reconciled; Notion Development Log & Audits & Reviews appended at final HEAD (previously last edited 17 Nov / 14 Oct)",
     "device_status": "no device pass has run on the 28 Dec builds yet; 27-28 Dec pass was on 9c19b36"
+  },
+  "docs_and_clutter_28dec": {
+    "date": "2026-12-28",
+    "docs": "owner-approved banners + verified factual drift fixes (no deletions); exact-line comparison found no duplicated file bodies, only authority drift; docs/HISTORY.md verbatim preserved",
+    "clutter_safe_batch": "optionListUsage SOURCES + labels/icons for ethnicity/build/locationType and zero-move reassociate guard; Stats CSV/loads/fists/kinks field fixes + honest date-range label + raw-key Customize removed; dead includeArchivedInContactCount and followUpNeeded removed; autoExportEnabled comment aligned",
+    "guards": "optionListUsageCoverage.test.js (3), statsScreenCleanupGuard.test.js (3), snapshotFidelity.test.js (14)",
+    "developer_diagnostics_review": "read-only: 2,000 lines / 5 files, only 1 smoke flow touches Developer tools; protective owner-asked diagnostics, not clutter; recommendation pending owner decision (Advanced disclosure + one CI smoke flow)"
   }
 }

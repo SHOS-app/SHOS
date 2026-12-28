@@ -129,8 +129,15 @@ export function OptionListDetail({ listName, onClose }) {
   };
   const doReassociate = async (oldValue, newValue) => {
     const count = await reassociateOptionValue(listName, oldValue, newValue);
-    await CustomOptionListsRepository.permanentlyDeleteArchived(listName, oldValue);
     setReassociatingValue(null);
+    if (count === 0) {
+      // 28 Dec — never permanently delete an archived value after moving 0
+      // records: that silently destroyed an option with no surviving records.
+      // Keep it archived so the user can restore it instead.
+      setReassociateStatus(`No records use "${oldValue}", so it was kept archived rather than deleted.`);
+      return;
+    }
+    await CustomOptionListsRepository.permanentlyDeleteArchived(listName, oldValue);
     setReassociateStatus(`Moved ${count} record${count === 1 ? "" : "s"} from "${oldValue}" to "${newValue}".`);
     refresh();
   };

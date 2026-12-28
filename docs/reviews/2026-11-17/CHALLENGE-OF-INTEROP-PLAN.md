@@ -1,5 +1,12 @@
 # Challenge of my own deep-link / automation / interop plan (17 Nov 2026)
 
+> **HISTORICAL SNAPSHOT (28 Dec 2026 tidy-up).** Dated findings and status
+
+> claims below belong to the time they were written; current truth lives in
+
+> `PLAN.md`, `docs/audits.md` and `audit-tracker.json`.
+
+
 Plain-language review. **Analogy:** my previous document was like a shop catalog — I listed everything that *could* be on the shelves. This challenge asks: "who actually needs each item, and would putting it there break anything?" UK-first throughout; US compatibility noted where it matters.
 
 ## 1. Shells/stalls — resolved first

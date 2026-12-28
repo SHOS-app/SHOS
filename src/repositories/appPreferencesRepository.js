@@ -24,9 +24,6 @@ export const DEFAULT_APP_PREFERENCES = {
   // ADDED - optional Contacts-card weekly schedule summary. Off by default
   // because availability is sensitive and the extra line is user-selectable.
   showAvailabilityOnContactCards: false,
-  // ADDED 17 Nov 2026 - contacts count display preference. When true,
-  // archived contacts are included in the count shown on the Contacts list.
-  includeArchivedInContactCount: false,
   // ADDED 26 Aug 2026 — real ask: onboarding, deliberately built last
   // per the user's own ordering ("comes after all features made") — a
   // walkthrough is only worth building once there's something real to
@@ -84,9 +81,10 @@ export const DEFAULT_APP_PREFERENCES = {
   // ADDED — real ask: "scheduled auto-export" as a genuine backlog item
   // alongside the manual export/backup already built — the existing
   // reminder (BACKUP_REMINDER_DAYS, backupService.js) only ever nags
-  // you to export by hand; this actually does it, unattended. Off by
-  // default, same as every other opt-in feature in this app — see
-  // backupService.js's runAutoExportIfDue() for the real mechanism.
+  // you to export by hand; this actually does it, unattended. The switch
+  // defaults to true but nothing is written until the user picks a folder
+  // (autoExportFolder: null); backupService.js's runAutoExportIfDue()
+  // requires BOTH, so the feature is effectively off until opted in.
   // Since 9 Dec it writes an ENCRYPTED envelope only, and only to a folder
   // the user picked — never a silent plain copy in public Documents.
   autoExportEnabled: true,

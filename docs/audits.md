@@ -748,7 +748,53 @@ the next device pass.
   and sanitised on read. It changes only how many cards render — `visible`,
   totals, search, statistics, bulk selection and repository derivations always
   use the full dataset.
-- **Owner-gated / deferred:** Play Console setup (Data Safety, health
+- ### 28 Dec (seventh pass) — docs tidy-up, safe clutter batch, diagnostics review
+
+Owner approved "banners + drift fixes" for documentation, the "safe first batch"
+for in-app clutter, and a read-only deep review of Developer diagnostics.
+
+- **Documentation:** one-line dated superseded-by banners added to 8 dated
+  reports lacking them (`GLOBAL-APPRAISAL.md`, `FULL-APP-ASSESSMENT.md`,
+  `DEVICE-TEST-CHECKLIST.md`, `WIDGET-REVIEW-2026-10-20.md`,
+  `A11Y-2026-12-13.md`, and 3 files under `docs/reviews/2026-11-17/`), never
+  `docs/HISTORY.md` or historical bodies. Verified drift fixed: User Guide
+  `0.2.0` → `0.3.0`; Release Decisions no longer pins a stale HEAD SHA;
+  Device Pass header now points to its own Outcome section; root `AUDITS.md`
+  title says historical; `docs/START-HERE.md` gained two pointer lines only;
+  private `SHOS-artifacts/README.md` names `SHOS-app/SHOS` instead of old
+  `SHOS-V2`. Negative-status, instruction and encoding guards all green.
+- **Manage Lists data-loss risk closed:** `optionListUsage.js` now maps
+  `ethnicity`, `build` and `locationType` to their real repository fields,
+  with friendly labels and icons; `SOURCES` is exported and
+  `optionListUsageCoverage.test.js` (3) asserts both directions (every
+  `SEED_LISTS` key mapped, no dead mappings) plus the zero-move guard.
+  `doReassociate` refuses to permanently delete an archived value when 0
+  records moved, keeping it archived with honest feedback.
+- **Stats honesty:** CSV and detailed tiles now read `loadsCount`, `fistCount`
+  and `kinksInvolved.length` instead of nonexistent `loads`/`fists`/`kinks`;
+  date-range labelled "Encounter date range · Activity only"; "Group by
+  location" falls back to saved place strings when no registry id exists;
+  raw-key session-only Customize checkboxes removed.
+  `statsScreenCleanupGuard.test.js` (3) pins all three.
+- **Dead lines removed:** `includeArchivedInContactCount` (0 readers/writers),
+  owner-retired `followUpNeeded` (0 readers), and the contradictory
+  `autoExportEnabled` "off by default" comment (now explains the folder gate).
+  `snapshotFidelity.test.js` (14) confirms the frozen demo snapshot still
+  recognises all seed encounters.
+- **Deep review — Developer diagnostics (read-only, no changes):** five files
+  (`DeveloperToolsScreen.jsx` 768, `ErrorLogScreen.jsx` 249,
+  `dataAnomalyScan.js` 424, `orphanReferenceCheck.js` 311,
+  `referenceRepair.js` 248 = **2,000 lines**), a diagnostic bay sitting in the
+  everyday Settings list while only **one** smoke flow (`sample-data-devtools`)
+  ever opens Developer tools — OrphanRow, anomaly scan, reference repair and
+  the error log are never driven end-to-end in CI. They are protective tools
+  born from real integrity incidents, not speculative clutter, so deletion is
+  not recommended. Two options for an owner decision: (a) tuck them behind a
+  clearly labelled "Advanced / diagnostics" disclosure, and (b) add one smoke
+  flow driving ErrorLogScreen + anomaly/orphan scan on a seeded fixture so the
+  2,000 lines are actually exercised.
+
+**Owner-gated / deferred:** Play Console setup (Data Safety, health
   declaration, IARC, privacy URL, counsel review, closed test), device pass on
   the current build, human TalkBack, airplane mode, and the Fix-listed narrow
   crypto migration failure-injection (does not run on a fresh `com.shos.secure`

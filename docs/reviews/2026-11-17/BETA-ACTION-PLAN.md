@@ -1,5 +1,12 @@
 # SHOS — Consolidated Beta Action Plan
 
+> **HISTORICAL SNAPSHOT (28 Dec 2026 tidy-up).** Dated findings and status
+
+> claims below belong to the time they were written; current truth lives in
+
+> `PLAN.md`, `docs/audits.md` and `audit-tracker.json`.
+
+
 **Generated:** 17 Nov 2026 from three sources:
 - `BETA-FEEDBACK-REPORT.md` (Gemini transcript analysis + challenges + full plan + coverage gap)
 - `BETA-TESTER-CRITIQUE.md` (module-by-module critique)

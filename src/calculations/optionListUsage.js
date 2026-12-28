@@ -27,6 +27,7 @@ import { ContactRepository } from "../repositories/contactRepository.js";
 import { MyProfileRepository } from "../repositories/myProfileRepository.js";
 import { MeasurementRepository } from "../repositories/measurementRepository.js";
 import { MenstrualCycleRepository } from "../repositories/menstrualCycleRepository.js";
+import { LocationsRepository } from "../repositories/locationsRepository.js";
 
 // EXPORTED 30 Sep 2026 (t037) so the two date-rendering entries can be tested. 
 // They were unreachable before: findRecordsUsingOptionValue is async and reaches 
@@ -49,12 +50,13 @@ export const label = {
   contact: (r) => r.name || "Unnamed contact",
   measurement: (r) => (r.date ? `${r.type || "Measurement"} · ${formatStoredDate(r.date)}` : r.type || "Measurement"),
   cycle: (r) => (r.startDate ? `Cycle starting ${formatStoredDate(r.startDate)}` : "Cycle"),
+  location: (r) => r.name || "Untitled location",
 };
 
 // moduleKey is used only to route a "view this record" tap — matches
 // the module-key vocabulary already established by calendarModuleAccent()
 // in calendarCalculations.js, not a new naming scheme.
-const SOURCES = {
+export const SOURCES = {
   medicationType: [{ repo: MedicationRepository, field: "medicationType", isArray: false, moduleKey: "medication", getLabel: label.medication }],
   route: [{ repo: MedicationRepository, field: "route", isArray: false, moduleKey: "medication", getLabel: label.medication }],
   medicationCategory: [{ repo: MedicationRepository, field: "category", isArray: true, moduleKey: "medication", getLabel: label.medication }],
@@ -80,6 +82,21 @@ const SOURCES = {
     { repo: MyProfileRepository, field: "contraception", isArray: true, singleton: true, moduleKey: "myProfile", getLabel: () => "My Profile" },
   ],
   relationshipStatus: [{ repo: MyProfileRepository, field: "relationshipStatus", isArray: false, singleton: true, moduleKey: "myProfile", getLabel: () => "My Profile" }],
+  // 28 Dec — the three lists that previously had NO mapping, so the editor
+  // lied "0 records use this" and reassociate could delete an archived value
+  // after moving 0 records. Every field below is read from its DEFAULT_*.
+  ethnicity: [
+    { repo: ContactRepository, field: "ethnicity", isArray: false, moduleKey: "contact", getLabel: label.contact },
+    { repo: MyProfileRepository, field: "ethnicity", isArray: false, singleton: true, moduleKey: "myProfile", getLabel: () => "My Profile" },
+  ],
+  build: [
+    { repo: ContactRepository, field: "build", isArray: false, moduleKey: "contact", getLabel: label.contact },
+    { repo: MyProfileRepository, field: "build", isArray: false, singleton: true, moduleKey: "myProfile", getLabel: () => "My Profile" },
+  ],
+  locationType: [
+    { repo: LocationsRepository, field: "type", isArray: false, moduleKey: "locations", getLabel: label.location },
+    { repo: MeasurementRepository, field: "locationType", isArray: false, moduleKey: "measurement", getLabel: label.measurement },
+  ],
 };
 
 function hasValue(record, source, value) {

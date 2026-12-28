@@ -90,14 +90,12 @@ export function StatsScreen({ onClose }) {
   const [showDetailedStats, setShowDetailedStats] = useState(false);
   const [dateRange, setDateRange] = useState("all");
   const [groupBy, setGroupBy] = useState("none");
-  const [showCustomize, setShowCustomize] = useState(false);
   const [visibleStats, setVisibleStats] = useState({ encounters: true, testing: true, healthcare: true, medication: true, contacts: true, detailed: false });
 
   // AX2 (25 Nov): these three panels are inline overlays, not dialogs.
   // Escape closes the topmost open one before leaving Stats.
   useEscapeToClose(() => {
-    if (showCustomize) setShowCustomize(false);
-    else if (showDetailedStats) setShowDetailedStats(false);
+    if (showDetailedStats) setShowDetailedStats(false);
     else if (showOrganismInfo) setShowOrganismInfo(false);
     else onClose();
   });
@@ -190,12 +188,15 @@ export function StatsScreen({ onClose }) {
       </div>
       <div style={{ padding: 16 }}>
       <div style={{ marginBottom: 12, display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <select aria-label="Date range" value={dateRange} onChange={(e) => setDateRange(e.target.value)} style={{ padding: "6px 12px", borderRadius: 8, border: "1px solid " + (darkMode ? DARK.border : NEUTRAL.border), background: darkMode ? DARK.surface : NEUTRAL.surface, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>
+        {/* Date range honestly applies to the Encounter section only, not to
+            testing, contacts or medication stats. */}
+        <select aria-label="Encounter date range" value={dateRange} onChange={(e) => setDateRange(e.target.value)} style={{ padding: "6px 12px", borderRadius: 8, border: "1px solid " + (darkMode ? DARK.border : NEUTRAL.border), background: darkMode ? DARK.surface : NEUTRAL.surface, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>
           <option value="7d">Last 7 days</option>
           <option value="30d">Last 30 days</option>
           <option value="90d">Last 90 days</option>
           <option value="all">All time</option>
         </select>
+        <span style={{ fontSize: 11, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary, alignSelf: "center" }}>Activity only</span>
         <select aria-label="Group stats by" value={groupBy} onChange={(e) => setGroupBy(e.target.value)} style={{ padding: "6px 12px", borderRadius: 8, border: "1px solid " + (darkMode ? DARK.border : NEUTRAL.border), background: darkMode ? DARK.surface : NEUTRAL.surface, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>
           <option value="none">No grouping</option>
           <option value="partner">By partner</option>
@@ -205,21 +206,10 @@ export function StatsScreen({ onClose }) {
         <button onClick={() => setShowDetailedStats(!showDetailedStats)} style={{ padding: "6px 12px", borderRadius: 8, border: "1px solid " + (darkMode ? DARK.border : NEUTRAL.border), background: darkMode ? DARK.surface : NEUTRAL.surface, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>
           {showDetailedStats ? "Hide detailed stats" : "Show detailed stats"}
         </button>
-        <button onClick={() => setShowCustomize(!showCustomize)} style={{ padding: "6px 12px", borderRadius: 8, border: "1px solid " + (darkMode ? DARK.border : NEUTRAL.border), background: darkMode ? DARK.surface : NEUTRAL.surface, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>
-          {showCustomize ? "Done customizing" : "Customize"}
-        </button>
-      {showCustomize && (
-        <div style={{ marginBottom: 12, padding: 12, background: darkMode ? DARK.surface : NEUTRAL.surface, border: "1px solid " + (darkMode ? DARK.border : NEUTRAL.border), borderRadius: 8, display: "flex", gap: 12, flexWrap: "wrap" }}>
-          {["encounters", "testing", "healthcare", "medication", "contacts", "detailed"].map((key) => (
-            <label key={key} style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 12, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary, cursor: "pointer" }}>
-              <input type="checkbox" checked={visibleStats[key]} onChange={() => setVisibleStats((v) => ({ ...v, [key]: !v[key] }))} />
-              {key}
-            </label>
-          ))}
-        </div>
-      )}
+        {/* The old Customize popover showed raw internal keys as session-only
+            checkboxes with no owner ask or persistent setting — removed. */}
         <button onClick={() => {
-          const rows = ["Metric,Value", "Total encounters," + filteredEncounters.filter(e => !e.isArchived).length, "Unique partners," + new Set(filteredEncounters.filter(e => !e.isArchived).flatMap(e => e.attendeeIds || [])).size, "Loads," + filteredEncounters.filter(e => !e.isArchived).reduce((s,e) => s + (e.loads||0),0), "Fists," + filteredEncounters.filter(e => !e.isArchived).reduce((s,e) => s + (e.fists||0),0)];
+          const rows = ["Metric,Value", "Total encounters," + filteredEncounters.filter(e => !e.isArchived).length, "Unique partners," + new Set(filteredEncounters.filter(e => !e.isArchived).flatMap(e => e.attendeeIds || [])).size, "Loads," + filteredEncounters.filter(e => !e.isArchived).reduce((s,e) => s + (e.loadsCount||0),0), "Fists," + filteredEncounters.filter(e => !e.isArchived).reduce((s,e) => s + (e.fistCount||0),0)];
           const blob = new Blob([rows.join("\n")], { type: "text/csv" });
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a"); a.href = url; a.download = "shos-stats.csv"; a.click(); URL.revokeObjectURL(url);
@@ -242,7 +232,7 @@ export function StatsScreen({ onClose }) {
                 const counts = {};
                 filteredEncounters.filter(e => !e.isArchived).forEach(e => {
                   let key = null;
-                  if (groupBy === "location") key = e.locationId;
+                  if (groupBy === "location") key = e.locationId || e.location || e.temporaryLocation || null;
                   else if (groupBy === "partner") key = (e.attendeeIds || [])[0];
                   else if (groupBy === "month") key = e.date ? e.date.slice(0,7) : null;
                   else key = (e.attendeeIds || [])[0];
@@ -274,9 +264,9 @@ export function StatsScreen({ onClose }) {
               })()}
             </div>
             {showDetailedStats && <>
-            <div><div style={{ fontSize: 11, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary }}>Loads</div><div style={{ fontSize: 18, fontWeight: 700, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary }}>{filteredEncounters.filter(e => !e.isArchived).reduce((s,e) => s + (e.loads || 0), 0)}</div></div>
-            <div><div style={{ fontSize: 11, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary }}>Fists</div><div style={{ fontSize: 18, fontWeight: 700, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary }}>{filteredEncounters.filter(e => !e.isArchived).reduce((s,e) => s + (e.fists || 0), 0)}</div></div>
-            <div><div style={{ fontSize: 11, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary }}>Kinks</div><div style={{ fontSize: 18, fontWeight: 700, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary }}>{filteredEncounters.filter(e => !e.isArchived).reduce((s,e) => s + (e.kinks || 0), 0)}</div></div>
+            <div><div style={{ fontSize: 11, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary }}>Loads</div><div style={{ fontSize: 18, fontWeight: 700, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary }}>{filteredEncounters.filter(e => !e.isArchived).reduce((s,e) => s + (e.loadsCount || 0), 0)}</div></div>
+            <div><div style={{ fontSize: 11, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary }}>Fists</div><div style={{ fontSize: 18, fontWeight: 700, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary }}>{filteredEncounters.filter(e => !e.isArchived).reduce((s,e) => s + (e.fistCount || 0), 0)}</div></div>
+            <div><div style={{ fontSize: 11, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary }}>Kinks</div><div style={{ fontSize: 18, fontWeight: 700, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary }}>{filteredEncounters.filter(e => !e.isArchived).reduce((s,e) => s + (e.kinksInvolved || []).length, 0)}</div></div>
             </>}
           </div>
           <div style={{ padding: "12px 16px", borderBottom: "1px solid " + (darkMode ? DARK.border : NEUTRAL.border) }}>

@@ -12,5 +12,7 @@ the public landing page or `README.md`.
   [`CHANGE-PROCEDURE.md`](CHANGE-PROCEDURE.md).
 - User and developer guide: [`USER-GUIDE.md`](USER-GUIDE.md).
 - Plain-language terms: [`GLOSSARY.md`](GLOSSARY.md).
+- Dated shipped history (verbatim): [`HISTORY.md`](HISTORY.md).
+- Canonical audit findings: [`audits.md`](audits.md) + [`audit-tracker.json`](../audit-tracker.json).
 
 Each topic has one home. Follow the links; keep new facts in their home file.

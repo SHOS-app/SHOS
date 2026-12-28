@@ -1,5 +1,12 @@
 # Full App Critical Assessment — SHOS-V2
 
+> **HISTORICAL SNAPSHOT (28 Dec 2026 tidy-up).** Dated findings and status
+
+> claims below belong to the time they were written; current truth lives in
+
+> `PLAN.md`, `docs/audits.md` and `audit-tracker.json`.
+
+
 ## 1. Architecture & Structure
 - **Modules:** 21 module prototypes (Contacts, Encounters, Testing, Medication, Healthcare, etc.) + 20 settings screens.
 - **Pattern:** Self-contained modules with own THEME, repository calls, inline styles. No shared component library beyond JargonNote, ClearSampleDataConfirm.

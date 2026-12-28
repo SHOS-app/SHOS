@@ -177,16 +177,9 @@ export const DEFAULT_ENCOUNTER = {
   chemsAlcoholUsed: [],
   wouldMeetAgain: "",
   protectionUsed: [],
-  // FLAGGED OBSOLETE 18 Aug 2026 (the user): too ambiguous in practice — could
-  // mean "should I meet this person again" (already covered by
-  // wouldMeetAgain above) or "this entry is incomplete, come back to it".
-  // Removed from the UI entirely (no checkbox, no read-only display) per
-  // The user's direct ask. Left here rather than deleted, staged for manual
-  // removal — same standing pattern as other obsolete fields flagged
-  // this project (e.g. Medication Log's old Next refill date): a live
-  // field is never silently dropped from the data model, only from the
-  // UI, until a deliberate cleanup pass removes it for real.
-  followUpNeeded: false,
+  // followUpNeeded was removed 28 Dec 2026 in the deliberate cleanup pass
+  // staged on 18 Aug (owner-flagged ambiguous, no UI, no readers). Old
+  // backups carrying it are harmlessly ignored by defensive-default merges.
   notes: "",
   enjoymentRating: null,
   symptomsNoted: [],

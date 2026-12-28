@@ -1,5 +1,12 @@
 # Widget redesign — device findings and design decisions (20 Oct 2026)
 
+> **HISTORICAL SNAPSHOT (28 Dec 2026 tidy-up).** Dated findings and status
+
+> claims below belong to the time they were written; current truth lives in
+
+> `PLAN.md`, `docs/audits.md` and `audit-tracker.json`.
+
+
 Source of truth for the next session. Written before the implementation so the
 reasoning survives the context window.
 

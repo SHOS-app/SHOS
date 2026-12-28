@@ -2,7 +2,7 @@
 
 SHOS (Sexual Health Operating System) is a **personal sexual-health and lifestyle tracker for one person on one device**. It is not an electronic health record, not a clinical record system, and it does not diagnose, prescribe, or give clinical advice. Everything is stored on the device: there is no backend, no cloud sync, and no account.
 
-Version: `0.2.0` (see `package.json`). Ships as an Android APK (Capacitor) and a web/PWA build.
+Version: `0.3.0` (see `package.json`). Ships as an Android APK (Capacitor) and a web/PWA build.
 
 > Medical disclaimer: SHOS is an organisational aid only. Exposure-window flags, retest suggestions, cycle predictions, and reminders are informational and are never automated actions. Always follow advice from a clinician or sexual-health service.
 

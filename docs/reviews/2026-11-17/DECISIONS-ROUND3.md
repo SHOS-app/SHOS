@@ -1,5 +1,12 @@
 # Decisions — round 3 popup (17 Nov 2026)
 
+> **HISTORICAL SNAPSHOT (28 Dec 2026 tidy-up).** Dated findings and status
+
+> claims below belong to the time they were written; current truth lives in
+
+> `PLAN.md`, `docs/audits.md` and `audit-tracker.json`.
+
+
 ## Explanations given (simple terms)
 - **Deep link:** a home-screen widget's "signpost/address" into the app — e.g. `clinic-visits?id=123` means "go to Healthcare → Clinic Visits → that specific visit". All current routes have a widget that uses them. A `contact?id=` route would be a signpost to a shop that isn't open (no widget needs it yet).
 - **LOINC:** a barcode for a lab test. Dropped — nobody would type it and nothing scans SHOS exports.

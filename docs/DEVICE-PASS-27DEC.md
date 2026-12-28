@@ -1,7 +1,8 @@
 # Device release pass — 27 Dec 2026
 
-Owner-approved pass to run when a phone is connected. This is a checklist, not
-a claim that any step has been executed. Keep all screenshots, backups, logs
+Owner-approved pass to run when a phone is connected. This section is the
+checklist; the completed 27–28 Dec outcome is recorded under **Outcome** below.
+Keep all screenshots, backups, logs
 and device dumps in private storage (`SHOS-artifacts/`), never in this repo.
 
 **Hard constraints**

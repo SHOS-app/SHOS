@@ -1,6 +1,6 @@
 # Release decisions — writeup for sign-off
 
-> **Current state (28 Dec 2026, HEAD `9382757` onward):** §1–§6 are dated
+> **Current state (28 Dec 2026; check `git log -1` for live HEAD):** §1–§6 are dated
 > verbatim decision records, not a live status check. The 9 Dec private-signing
 > hard cut is recorded in §7; the live `secure` APK is built by
 > `.github/workflows/build-apk.yml` (full `npm run verify` gate, immutable

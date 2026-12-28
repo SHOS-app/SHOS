@@ -1,5 +1,12 @@
 # Global Critical Appraisal — SHOS-V2
 
+> **HISTORICAL SNAPSHOT (28 Dec 2026 tidy-up).** Dated findings and status
+
+> claims below belong to the time they were written; current truth lives in
+
+> `PLAN.md`, `docs/audits.md` and `audit-tracker.json`.
+
+
 ## Scope
 App-wide review covering data integrity, security/privacy, accessibility, i18n, performance, testing, build/deploy.
 

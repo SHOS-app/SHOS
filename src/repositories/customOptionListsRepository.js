@@ -212,6 +212,9 @@ export const OPTION_LIST_LABELS = {
   measurementType: "Measurement type",
   menstrualFlow: "Menstrual flow",
   relationshipStatus: "Relationship status",
+  ethnicity: "Ethnicity",
+  build: "Build",
+  locationType: "Location type",
 };
 
 // ADDED 19 Aug 2026 — real ask: same icon+color treatment as the
@@ -245,6 +248,9 @@ export const OPTION_LIST_ICONS = {
   measurementType: { icon: "Ruler", color: ACCENTS.healthcare },
   menstrualFlow: { icon: "Drop", color: ACCENTS.healthcare },
   relationshipStatus: { icon: "Heart", color: ACCENTS.contacts },
+  ethnicity: { icon: "User", color: ACCENTS.contacts },
+  build: { icon: "User", color: ACCENTS.contacts },
+  locationType: { icon: "MapPin", color: ACCENTS.healthcare },
 };
 
 // CHANGED — Phase 2 encryption groundwork: ensureLoaded()/memoized-

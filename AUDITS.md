@@ -1,4 +1,4 @@
-# SHOS-V2 AUDITS.md — live audit findings log
+# SHOS-V2 AUDITS.md — historical raw audit findings log
 
 > HISTORICAL AUDIT LOG. The canonical audit home is `docs/audits.md` with
 > `audit-tracker.json`; this file is kept for historical evidence only.
