@@ -58,7 +58,9 @@ const NESTED_ESCAPE = {
   "DeveloperToolsScreen.jsx": /sampleList \? \(\) => setSampleList\(null\) : onClose/,
   "NotificationsScreen.jsx": /showHistory \? \(\) => setShowHistory\(false\) : onClose/,
   "PeriodCsvImportSheet.jsx": /useEscapeToClose\(onClose, !saving\)/,
-  "StatsScreen.jsx": /if \(showCustomize\) setShowCustomize\(false\)/,
+  // Customize was removed in the 28 Dec clutter pass; detailed stats and
+  // organism info remain nested overlays closed before the parent screen.
+  "StatsScreen.jsx": /if \(showDetailedStats\) setShowDetailedStats\(false\);\s*else if \(showOrganismInfo\)/,
   "TrashScreen.jsx": /if \(confirmDeleteEntry\) setConfirmDeleteEntry\(null\)/,
 };
 const NEW_HOOK = [
