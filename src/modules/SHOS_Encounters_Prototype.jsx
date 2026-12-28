@@ -1445,14 +1445,19 @@ function ActivityLanding({ T, onOpenEncounter, onAdd, encounters, refresh, delet
   // backup/calendar derivations read the repository directly, never this list.
   // Only the DOM cards are capped per page; grouping runs on the page so
   // unrendered months never leave empty headings behind.
-  const PAGE_SIZE = 40;
+  // Configurable screen-load setting in Encounter settings (20/40/80/160).
+  // Purely visual: `visible` stays the full filtered set for counts, search,
+  // statistics and bulk actions. Sanitise stored values so a corrupted pref
+  // can never set a page size of 0 or millions.
+  const PAGE_SIZE = [20, 40, 80, 160].includes(encounterPrefs.encounterPageSize)
+    ? encounterPrefs.encounterPageSize : 40;
   const [visibleLimit, setVisibleLimit] = useState(PAGE_SIZE);
   const showMoreRef = useRef(null);
   const showLessRef = useRef(null);
   // Reset on every `visible` identity change (sort, date filter, session chip,
-  // query, showArchived, anonymise, late registry resolution, refresh/undo) so
-  // newly included or restored records are never stranded on a hidden page.
-  useEffect(() => { setVisibleLimit(PAGE_SIZE); }, [visible]);
+  // query, showArchived, anonymise, late registry resolution, refresh/undo) or
+  // a changed page-size setting, so newly included records are never stranded.
+  useEffect(() => { setVisibleLimit(PAGE_SIZE); }, [visible, PAGE_SIZE]);
   const pagedVisible = useMemo(() => visible.slice(0, visibleLimit), [visible, visibleLimit]);
   const hasMoreEncounters = visible.length > visibleLimit;
   const visibleGroups = useMemo(() => groupConsecutive(pagedVisible, (e) => monthLabel(e.date)), [pagedVisible]);

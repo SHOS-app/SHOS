@@ -9,8 +9,13 @@ import path from "node:path";
 const src = fs.readFileSync(path.resolve("src/modules/SHOS_Encounters_Prototype.jsx"), "utf8");
 
 describe("Encounters list pagination contracts", () => {
-  it("pages only rendered cards, never the filtered set", () => {
-    expect(src).toMatch(/const PAGE_SIZE = 40;/);
+  it("pages only rendered cards, never the filtered set, with a configurable default", () => {
+    expect(src).toMatch(/const PAGE_SIZE = \[20, 40, 80, 160\]\.includes\(encounterPrefs\.encounterPageSize\)/);
+    const prefs = fs.readFileSync(path.resolve("src/repositories/appPreferencesRepository.js"), "utf8");
+    expect(prefs).toMatch(/encounterPageSize: 40/);
+    const settings = fs.readFileSync(path.resolve("src/modules/settings/EncountersSettingsScreen.jsx"), "utf8");
+    expect(settings).toMatch(/\[20, 40, 80, 160\]\.map/);
+    expect(settings).toMatch(/encounterPageSize: n/);
     expect(src).toMatch(/const pagedVisible = useMemo\(\(\) => visible\.slice\(0, visibleLimit\)/);
     expect(src).toMatch(/groupConsecutive\(pagedVisible,/);
     // Full-set selection, bulk actions and the live count still read `visible`.
@@ -19,7 +24,7 @@ describe("Encounters list pagination contracts", () => {
   });
 
   it("resets the page on every visible-set change", () => {
-    expect(src).toMatch(/useEffect\(\(\) => \{ setVisibleLimit\(PAGE_SIZE\); \}, \[visible\]\);/);
+    expect(src).toMatch(/useEffect\(\(\) => \{ setVisibleLimit\(PAGE_SIZE\); \}, \[visible, PAGE_SIZE\]\);/);
   });
 
   it("gives the pager a durable target, live status and focus handoff", () => {

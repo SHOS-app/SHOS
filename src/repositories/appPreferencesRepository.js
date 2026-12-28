@@ -164,6 +164,10 @@ export const DEFAULT_APP_PREFERENCES = {
   // reset on every mount; these are the persisted DEFAULTS they start from,
   // and each toggle still works as a per-session override.
   encounterDefaultSort: "newest",           // newest | oldest
+  // 28 Dec — how many Encounter cards to render before "Show more". Pure
+  // screen-load setting: totals, statistics, search, bulk actions and
+  // repository derivations always use the full dataset.
+  encounterPageSize: 40,                    // 20 | 40 | 80 | 160
   encounterShowSessionSummaries: false,
   encounterShowArchived: false,
   // ADDED — real ask: "option/button to hide pregnancy tab if toggled

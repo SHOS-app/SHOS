@@ -742,6 +742,12 @@ the next device pass.
   975-1050`); `saveFailureRecoveryGuard.test.js` has 3 behavioural tests;
   `verify-changes.mjs` exits `2` when a gate is skipped for low RAM; the
   widened `connect-src` is a recorded 9 Dec owner decision.
+- **Configurable screen-load setting (owner ask 28 Dec):** Encounter settings
+  now offers 20 / 40 / 80 / 160 "Activities shown at once" with Show more /
+  Show less; `encounterPageSize` is persisted in `AppPreferencesRepository`
+  and sanitised on read. It changes only how many cards render — `visible`,
+  totals, search, statistics, bulk selection and repository derivations always
+  use the full dataset.
 - **Owner-gated / deferred:** Play Console setup (Data Safety, health
   declaration, IARC, privacy URL, counsel review, closed test), device pass on
   the current build, human TalkBack, airplane mode, and the Fix-listed narrow

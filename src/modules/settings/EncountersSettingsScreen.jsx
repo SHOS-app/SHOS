@@ -77,6 +77,23 @@ export default function EncountersSettingsScreen({ onClose, onPreferencesUpdated
             ))}
           </div>
         </div>
+        <div data-tour="encounter-page-size-default" style={{ background: T.surface, border: `1px solid ${T.border}`, borderRadius: RADIUS.md, padding: 16, marginBottom: 12 }}>
+          <div style={{ fontSize: TYPE.control.fontSize, fontWeight: 600, color: T.textPrimary, marginBottom: 4 }}>
+            {t("encounters.pageSizeDefault", "Activities shown at once")}
+          </div>
+          <div style={{ fontSize: 11, color: T.textSecondary, marginBottom: 12, lineHeight: 1.45 }}>
+            {t("encounters.pageSizeDesc", "Only changes how many cards load on screen — totals, statistics, search and bulk actions still cover every record. Tap Show more for the rest.")}
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+            {[20, 40, 80, 160].map((n) => (
+              <div key={n} onClick={() => update({ encounterPageSize: n })} role="button" tabIndex={0} aria-pressed={prefs.encounterPageSize === n}
+                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); update({ encounterPageSize: n }); } }}
+                style={{ minHeight: 36, padding: "6px 14px", borderRadius: RADIUS.full, cursor: "pointer", fontSize: TYPE.control.fontSize, fontWeight: 600, border: `1px solid ${prefs.encounterPageSize === n ? accent : T.border}`, color: prefs.encounterPageSize === n ? accent : T.textSecondary, background: prefs.encounterPageSize === n ? `${accent}15` : "transparent" }}>
+                {n}
+              </div>
+            ))}
+          </div>
+        </div>
         <div style={{ background: T.surface, border: `1px solid ${T.border}`, borderRadius: RADIUS.md, padding: "4px 16px" }}>
           <SettingSwitch T={T} accent={accent} testId="encounter-session-summaries-default"
             label={t("encounters.showSessionSummariesDefault", "Show session summaries")}

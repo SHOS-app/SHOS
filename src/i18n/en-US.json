@@ -123,6 +123,8 @@
     "showSessionSummariesDesc": "Start with the Live session strip visible when you open Encounter.",
     "showArchivedDefault": "Show archived by default",
     "showArchivedDesc": "Off by default — archived encounters stay hidden until you ask for them.",
+    "pageSizeDefault": "Activities shown at once",
+    "pageSizeDesc": "Only changes how many cards load on screen — totals, statistics, search and bulk actions still cover every record. Tap Show more for the rest.",
     "untitledEncounter": "Untitled encounter",
     "noDate": "No date",
     "noContactsYet": "No contacts yet — start typing a name above to add one.",
