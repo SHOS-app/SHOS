@@ -25,6 +25,7 @@ vi.mock("../storage/storageAdapter.js", () => ({
       mockStore.set(key, JSON.parse(JSON.stringify(value)));
       return true;
     }),
+    getLastGoodValue: vi.fn((key) => mockStore.get(key)),
   },
 }));
 
