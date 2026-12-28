@@ -782,6 +782,11 @@ for in-app clutter, and a read-only deep review of Developer diagnostics.
   `autoExportEnabled` "off by default" comment (now explains the folder gate).
   `snapshotFidelity.test.js` (14) confirms the frozen demo snapshot still
   recognises all seed encounters.
+- **Gradle dependency cache (CI robustness):** Maven Central returned HTTP 429
+  twice on 28 Dec when a fresh runner re-downloaded AGP, failing the APK build
+  while all gates passed. `build-apk.yml` and `play-aab.yml` now cache
+  `~/.gradle/caches` + wrapper keyed on Gradle inputs; `ciWorkflowGuards` (19)
+  pins it.
 - **Deep review — Developer diagnostics (read-only, no changes):** five files
   (`DeveloperToolsScreen.jsx` 768, `ErrorLogScreen.jsx` 249,
   `dataAnomalyScan.js` 424, `orphanReferenceCheck.js` 311,

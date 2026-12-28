@@ -62,6 +62,15 @@ jobs:
             "$PLAY_UPLOAD_KEYSTORE_PASSWORD" "$PLAY_UPLOAD_KEY_ALIAS" "$PLAY_UPLOAD_KEY_PASSWORD" \
             > android/app/keystore.properties
 
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('android/gradle/wrapper/gradle-wrapper.properties', 'android/**/*.gradle*') }}
+          restore-keys: gradle-${{ runner.os }}-
+
       - name: Build signed AAB
         working-directory: android
         run: |

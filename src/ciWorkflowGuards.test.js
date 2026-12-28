@@ -121,6 +121,14 @@ describe("a red gate must actually block a published artefact", () => {
     }
   });
 
+  it("Gradle-using workflows cache ~/.gradle/caches to avoid Maven 429 failures", () => {
+    for (const f of ["build-apk.yml", "play-aab.yml"]) {
+      const src = read(f);
+      expect(src, `${f} has no Gradle cache`).toMatch(/~\/\.gradle\/caches/);
+      expect(src, `${f} cache key ignores Gradle inputs`).toMatch(/hashFiles\('android\/gradle\/wrapper\/gradle-wrapper\.properties'/);
+    }
+  });
+
   it("play-aab gates the bundle and bumps versionCode for each upload", () => {
     const src = read("play-aab.yml");
     expect(src).toMatch(/run: npm run verify/);

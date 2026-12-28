@@ -181,6 +181,19 @@ jobs:
       - name: Sync Capacitor Android project
         run: npx cap sync android
 
+      # Gradle dependency cache: Maven Central intermittently returns HTTP 429
+      # on fresh runners (observed twice on 28 Dec), which failed the APK build
+      # even when every gate passed. Caching ~/.gradle/caches keyed on the
+      # Gradle inputs avoids re-downloading AGP on every push.
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('android/gradle/wrapper/gradle-wrapper.properties', 'android/**/*.gradle*') }}
+          restore-keys: gradle-${{ runner.os }}-
+
       - name: Build privately signed APK
         working-directory: android
         run: |
