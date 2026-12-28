@@ -1944,11 +1944,10 @@ function MedicationSettingsScreen({ onClose, onOpenGeneralSettings, T }) {
   const { t: tr } = useTranslation();
   useEscapeToClose(onClose);
   const [prefs, setPrefs] = useLoadedState(() => MedicationPreferencesRepository.getPreferences(), [], DEFAULT_MEDICATION_PREFERENCES);
-  const toggleReminders = async () => {
-    const updated = await MedicationPreferencesRepository.updatePreferences({ doseRemindersEnabled: !prefs.doseRemindersEnabled });
-    setPrefs(updated);
-    syncMedicationReminders();
-  };
+  // 28 Dec 2026 — the dose-reminders ON/OFF switch used to live here AND in
+  // Settings → Notifications, two controls for one preference. The single
+  // control now lives in the unified Notifications screen; this screen keeps
+  // only the medication-specific timing options.
   // ADDED 26 Aug 2026 — real ask: customizable settings, not just
   // on/off. Snooze length matches TakeYourPills/Medisafe's own
   // default (30 min, confirmed via their store listings).
@@ -1973,19 +1972,8 @@ function MedicationSettingsScreen({ onClose, onOpenGeneralSettings, T }) {
       </div>
       <div style={{ padding: 16 }}>
         <div style={{ background: T.surface, border: `1px solid ${T.border}`, borderRadius: radius.md, overflow: "hidden", marginBottom: 20 }}>
-          {/* CHANGED 28 Oct 2026 (Lily, t209) — same treatment as ToggleRow: the
-              row is the switch so the target is the full 44px row, and the pill
-              is a pointer-events:none indicator so a tap cannot register twice. */}
-          <div onClick={toggleReminders} role="switch" tabIndex={0} aria-checked={prefs.doseRemindersEnabled} aria-label="Dose reminders"
-            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleReminders(); } }}
-            style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 16px", minHeight: 44, cursor: "pointer" }}>
-            <div>
-              <div style={{ fontSize: 14, color: T.textPrimary, fontWeight: 500 }}>{tr("medication.doseReminders", "Dose reminders")}</div>
-              <div style={{ fontSize: 12, color: T.textSecondary, marginTop: 2 }}>{tr("medication.notifyWhenDue", "Notify when a daily medication is due")}</div>
-            </div>
-            <div style={{ width: 44, height: 26, borderRadius: 999, background: prefs.doseRemindersEnabled ? T.medsBlue : T.border, position: "relative", flexShrink: 0, pointerEvents: "none" }}>
-              <div style={{ width: 20, height: 20, borderRadius: "50%", background: "#FFFFFF", position: "absolute", top: 3, left: prefs.doseRemindersEnabled ? 21 : 3, transition: reducedMotion ? "none" : "left 0.15s" }} />
-            </div>
+          <div style={{ padding: "14px 16px", fontSize: 12, color: T.textSecondary, lineHeight: 1.5 }}>
+            {tr("medication.doseRemindersManagedInNotifications", "Dose reminders are turned on or off in Settings → Notifications.")}
           </div>
           {prefs.doseRemindersEnabled && (
             <div style={{ padding: "0 16px 14px", borderTop: `1px solid ${T.border}` }}>

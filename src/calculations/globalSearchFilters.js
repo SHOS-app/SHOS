@@ -78,14 +78,29 @@ export function buildFilterOptions(index) {
   };
 }
 
+// One date concept, one active control. Presets and From/To are mutually
+// exclusive views of the same Date filter: choosing a preset clears the custom
+// bounds, and typing a bound clears the preset. Without the second half, a
+// preset chip's cutoff silently stayed applied while no chip looked selected —
+// two entries for the same concept that disagreed with each other.
+export function patchDateFilter(filters, patch) {
+  const next = { ...filters, ...patch };
+  if (patch.datePreset !== undefined) {
+    next.dateFrom = "";
+    next.dateTo = "";
+  } else if (patch.dateFrom !== undefined || patch.dateTo !== undefined) {
+    next.datePreset = "any";
+  }
+  return next;
+}
+
 export function activeFilterCount(filters) {
   let n = 0;
   if (filters.kinkIds?.length) n += 1;
   if (filters.personIds?.length) n += 1;
   if (filters.types?.length) n += 1;
   if (filters.ageBand && filters.ageBand !== "any") n += 1;
-  if (filters.datePreset && filters.datePreset !== "any") n += 1;
-  if (filters.dateFrom || filters.dateTo) n += 1;
+  if ((filters.datePreset && filters.datePreset !== "any") || filters.dateFrom || filters.dateTo) n += 1;
   return n;
 }
 

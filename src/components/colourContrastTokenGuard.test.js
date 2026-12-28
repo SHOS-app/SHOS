@@ -50,7 +50,9 @@ describe("accepted contrast token changes", () => {
     const enc = read("src/modules/SHOS_Encounters_Prototype.jsx");
     expect(enc).not.toMatch(/color: "#fff"/);
     expect(enc).toMatch(/color: T\.textPrimary, fontSize: 10/);
-    expect(enc).toMatch(/color: ACTION_TEXT_SAFE\.amber/);
+    // 28 Dec: theme-aware T.actionAmberText (ACTION_TEXT_SAFE.amber in light,
+    // DARK_TEXT_SAFE.amber in dark) keeps the amber chips >=4.5:1 in both themes.
+    expect(enc).toMatch(/color: T\.actionAmberText/);
     expect(enc).toMatch(/color: T\.actionRedText }}>INFERRED/);
   });
 });

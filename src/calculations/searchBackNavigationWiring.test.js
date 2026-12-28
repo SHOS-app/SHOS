@@ -61,8 +61,10 @@ describe("Global Search hands its query to the navigation that opened the record
     // because the screen is conditionally rendered and remounts every open —
     // if this ever became an effect, the restore would be visible a frame
     // late and the index would already have searched an empty query.
-    expect(SEARCH).toMatch(/useState\(initialQuery\)/);
-    expect(SEARCH).toMatch(/useState\(initialSortMode === "alphabetical"/);
+    // 28 Dec: query and sort now live inside the single `filters` state object
+    // owned by globalSearchFilters.js, read as useState initialisers on mount.
+    expect(SEARCH).toMatch(/useState\(\{\s*\.\.\.DEFAULT_SEARCH_FILTERS,\s*query: initialQuery,/);
+    expect(SEARCH).toMatch(/sortMode: initialSortMode === "alphabetical" \? "alphabetical" : "chronological"/);
   });
 });
 

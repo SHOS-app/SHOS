@@ -128,5 +128,13 @@
     "axe_color_contrast_screens": 0,
     "measured_failures": "0E8144 as small text 3.43-3.77:1; white on 89898C 3.48:1; white on D370C7 3.03:1; white on 5B85F5 3.43:1; 926100 on 2B251E 2.83:1",
     "status": "fixed — two-role DARK_TEXT_SAFE / WHITE_TEXT_FILL_SAFE split plus DEMO badge fill; re-measured 15 checks / 0 failures across 5 modules and 7 Settings sub-screens (theme-parity.cjs)"
+  },
+  "duplicate_fields_28dec": {
+    "date": "2026-12-28",
+    "scope": "owner clarification: duplicate fields / two entries for the same concept (not backup copies)",
+    "fixed": "Global Search Date presets vs From/To made one mutually exclusive filter; 'Mouth swab' consolidated into 'Throat swab'; dead 'injectionSite' option list retired; duplicate dose-reminders ON/OFF switch removed from Medication settings (one canonical control in Settings → Notifications)",
+    "migration": "runOptionListDedupeMigration() wired in App.jsx after unlock; idempotent, rewrites frozen stored lists and shos_tests sampleType without stamping isSeed: false",
+    "guards": "src/calculations/optionListDedupeGuard.test.js (3), src/calculations/globalSearchFilters.test.js (6)",
+    "deliberately_kept": "see docs/audits.md §28 Dec third pass for the explicitly justified splits (symptom vocabulary vs occurrences, interval vs next-due, saved vs temporary location, etc.)"
   }
 }

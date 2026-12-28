@@ -230,3 +230,11 @@ non-claims are in `docs/audits.md` and `audit-tracker.json`
   modules and 7 Settings sub-screens, including inline text and link states.
 - **Changelog:** plain-English "What's new" section in Settings → About →
   Version, mirrored in `public/changelog.json`.
+- **Duplicate fields / entries (owner clarification of "redundancy"):** Global
+  Search presets and From/To are now one mutually exclusive Date filter;
+  `"Mouth swab"` consolidated into `"Throat swab"` and the dead `injectionSite`
+  option list retired (with one-time migration for existing installs); the
+  duplicate dose-reminders ON/OFF switch removed from Medication settings,
+  leaving one control in Settings → Notifications. Deliberately distinct splits
+  (symptom vocabulary vs occurrences, saved place vs one-off location, etc.) are
+  listed with their reasons in `docs/audits.md`.

@@ -54,9 +54,11 @@ describe("BACKLOG 0b shared module banner", () => {
 
   it("converted modules render the shared banner with their own accents", () => {
     for (const [src, accent] of [
-      [MED, "accent={T.medsBlue}"],
+      // 28 Dec: banners have white title text, so they use white-text-safe
+      // fills rather than the brighter dark-stroke accents.
+      [MED, "accent={T.medsBlueFill}"],
       [CONTACTS, "accent={T.contactsBanner}"],
-      [ENCOUNTERS, "accent={T.encountersPink}"],
+      [ENCOUNTERS, "accent={T.encountersFill}"],
     ]) {
       expect(src).toMatch(/import ModuleBanner/);
       expect(src).toMatch(/<ModuleBanner\b/);

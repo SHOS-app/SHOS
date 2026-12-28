@@ -65,18 +65,18 @@ describe("Global Search does not claim 'no matches' before it has searched", () 
   it("gates the 'no matches' message behind indexReady", () => {
     // The single most important assertion: the "no matches" branch must
     // require a completed search.
-    // 26 Dec: kink-filter chips can trigger a search with an empty query, so
-    // the trigger is now (query || kinkFilter), but the load-bearing gate is
+    // 26 Dec: kink-filter chips (and 28 Dec: the full Filter & Sort sheet) can
+    // trigger a search with an empty query, so the trigger is now hasCriteria
+    // = query || activeFilterCount(filters), but the load-bearing gate is
     // still indexReady - never relax that half.
-    expect(SRC).toMatch(
-      /\(query\.trim\(\)\.length > 0 \|\| kinkFilter\) && indexReady && results\.length === 0/
-    );
+    expect(SRC).toMatch(/const hasCriteria = query\.trim\(\)\.length > 0 \|\| filterCount > 0/);
+    expect(SRC).toMatch(/hasCriteria && indexReady && results\.length === 0/);
   });
 
   it("shows a neutral 'Searching' state while the index builds", () => {
     // It must not assert anything about whether matches exist - at that point
     // the app genuinely does not know.
-    expect(SRC).toMatch(/\(query\.trim\(\)\.length > 0 \|\| kinkFilter\) && !indexReady &&/);
+    expect(SRC).toMatch(/hasCriteria && !indexReady &&/);
     expect(SRC).toMatch(/Searching/);
   });
 

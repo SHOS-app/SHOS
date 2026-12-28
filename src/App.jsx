@@ -28,7 +28,7 @@ import { bootUnlock, unlockWithPin, unlockWithBiometric, isDuressPin, hasBiometr
 // this file's own bootReady gate could ever resolve, failing every
 // single cold boot once App Lock is on. See each file's own comment.
 import { runKinkExpansionMigration } from "./registries/kinkRegistry";
-import { runSampleTypeMigration } from "./repositories/customOptionListsRepository";
+import { runSampleTypeMigration, runOptionListDedupeMigration } from "./repositories/customOptionListsRepository";
 import { runSeedIdMigration } from "./storage/seedIdMigration";
 import { runVaginalHealthMigration } from "./repositories/vaginalHealthMigration";
 import { runPregnancyTestOwnershipMigration } from "./repositories/pregnancyTestOwnershipMigration";
@@ -55,7 +55,7 @@ import { getClinicVisitDueState, handleSnoozeClinicVisit, syncClinicVisitReminde
 // ADDED — real ask: "standardise UI/appearance." Shared design tokens,
 // the actual foundation — see designTokens.js for full reasoning and
 // honest scope (this is a start, not a finished migration).
-import { NEUTRAL, ACCENTS, ACTION, ACCENT_SOLID_FILL, WHITE_TEXT_FILL_SAFE, RADIUS, TYPE, resolveDarkAccent, applyRealAccentOverrides } from "./calculations/designTokens";
+import { NEUTRAL, ACCENTS, ACTION, ACCENT_SOLID_FILL, RADIUS, TYPE, WHITE_TEXT_FILL_SAFE, resolveDarkAccent, applyRealAccentOverrides } from "./calculations/designTokens";
 // ADDED 28 Sep 2026 (Phase 2b) — the pure "what does back do" / "should the
 // search-return affordance show" decisions, split out of this file precisely so
 // they can be unit-tested. See backNavigation.js's own header.
@@ -1251,7 +1251,7 @@ export default function App() {
       // this" reasoning as the eager-migration catch above.
       // 18 Nov 2026 — runProtectionPepMigration removed with PEP itself (no
       // real PEP entries existed, so nothing to migrate).
-      for (const migration of [runKinkExpansionMigration, runSampleTypeMigration, runSeedIdMigration, runVaginalHealthMigration, runPregnancyTestOwnershipMigration]) {
+      for (const migration of [runKinkExpansionMigration, runSampleTypeMigration, runOptionListDedupeMigration, runSeedIdMigration, runVaginalHealthMigration, runPregnancyTestOwnershipMigration]) {
         try {
           await migration();
         } catch (err) {

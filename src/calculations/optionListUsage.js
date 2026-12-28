@@ -63,7 +63,6 @@ const SOURCES = {
   sampleType: [{ repo: TestingRepository, field: "sampleType", isArray: true, moduleKey: "test", getLabel: label.test }],
   vaccine: [{ repo: VaccinationRepository, field: "vaccine", isArray: false, moduleKey: "vaccination", getLabel: label.vaccination }],
   vaccinationReason: [{ repo: VaccinationRepository, field: "reason", isArray: true, moduleKey: "vaccination", getLabel: label.vaccination }],
-  injectionSite: [{ repo: VaccinationRepository, field: "injectionSite", isArray: false, moduleKey: "vaccination", getLabel: label.vaccination }],
   episodeTriggerReason: [{ repo: EpisodeRepository, field: "triggerReason", isArray: false, moduleKey: "episode", getLabel: label.episode }],
   relationshipType: [{ repo: ContactRepository, field: "relationshipType", isArray: true, moduleKey: "contact", getLabel: label.contact }],
   measurementType: [{ repo: MeasurementRepository, field: "type", isArray: false, moduleKey: "measurement", getLabel: label.measurement }],

@@ -14,8 +14,9 @@ the audit index lives in `docs/audits.md` with `audit-tracker.json`.
    folder-permission memory, canonical location types + Untyped filter,
    dark-mode green Save/Add, the highest-count tap targets, Global Search
    Filter & Sort menu, two-role dark+CVD colour safety (15 checks / 0 failures)
-   and the plain-English About changelog were shipped in the 28 Dec batches.
-3. **Remaining device-only release checks** (human/owner-gated; TalkBack left
+   the plain-English About changelog, and duplicate-field/entry consolidation
+   were shipped in the 28 Dec batches.
+2. **Remaining device-only release checks** (human/owner-gated; TalkBack left
    for end/later by owner instruction): airplane-mode pass (skipped at owner
    request), unsampled notification-timing checks (early-dose cancellation,
    individual Take body), and a human TalkBack swipe traversal at the end.

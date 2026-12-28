@@ -13,5 +13,6 @@ export const APP_CHANGELOG = {
     "Dark mode Save/Add buttons are green and legible; active dots are colour-blind safe; more buttons have comfortable tap targets.",
     "Storage safety: a failed save no longer shows a record that wasn't saved, expired Trash is cleaned up, and you get a warning before storage fills.",
     "Your chosen backup folder is remembered, so Android stops asking for access on every export.",
+    "Removed duplicate entries: one swab type, one injection-site list, one dose-reminder switch, and one date filter in Global Search.",
   ],
 };

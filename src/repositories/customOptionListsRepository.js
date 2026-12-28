@@ -62,7 +62,10 @@ const SEED_LISTS = {
   route: ["Oral", "IM - Gluteal", "IM - Deltoid", "SubQ", "Injection"],
   reasonForVisit: ["Symptoms", "Doxy refill", "Routine screening", "PrEP review", "Vaccination", "Treatment", "Pregnancy care", "Other"],
   followUpType: ["TOC", "Routine", "Other", "None"],
-  sampleType: ["Blood", "Urine", "Throat swab", "Rectal swab", "Vaginal/front hole swab", "Mouth swab", "Urethral swab"],
+  // "Mouth swab" was removed 28 Dec 2026 as a duplicate of "Throat swab" (same
+  // pharyngeal/oral specimen, two entries for one concept). Existing stored
+  // values are consolidated by runSampleTypeDedupeMigration() at boot.
+  sampleType: ["Blood", "Urine", "Throat swab", "Rectal swab", "Vaginal/front hole swab", "Urethral swab"],
   // CHANGED 26 Aug 2026 — real ask: removed "Other" — the Vaccine
   // field is already real free text with auto-save-as-suggestion
   // (see VaccineField in the Vaccinations module), so a literal
@@ -76,7 +79,6 @@ const SEED_LISTS = {
   // two different real reasons someone gets the same vaccine.
   vaccine: ["Hepatitis A", "Hepatitis B", "HPV", "Mpox", "Gonorrhoea", "Meningitis B"],
   vaccinationReason: ["Routine", "Occupational", "High-risk status", "Booster"],
-  injectionSite: ["Deltoid", "Gluteal", "Other"],
   episodeTriggerReason: ["Partner notification", "Symptom-driven", "Medication-driven", "Routine testing", "Other"],
   // ADDED 19 Aug 2026 — real gap: Medicines Registry's own Category
   // field (Anti-RetroViral (ARV)/Antibiotic/Vaccine/Pain relief/
@@ -201,7 +203,6 @@ export const OPTION_LIST_LABELS = {
   sampleType: "Sample type",
   vaccine: "Vaccine",
   vaccinationReason: "Vaccination reason",
-  injectionSite: "Injection site",
   episodeTriggerReason: "Timeline trigger reason",
   medicationCategory: "Medication category",
   relationshipType: "Relationship type",
@@ -235,7 +236,6 @@ export const OPTION_LIST_ICONS = {
   sampleType: { icon: "TestTube", color: ACCENTS.healthcare },
   vaccine: { icon: "Syringe", color: ACCENTS.healthcare },
   vaccinationReason: { icon: "CalendarCheck", color: ACCENTS.healthcare },
-  injectionSite: { icon: "MapPin", color: ACCENTS.healthcare },
   episodeTriggerReason: { icon: "PlayCircle", color: ACCENTS.healthcare },
   medicationCategory: { icon: "Tag", color: ACCENTS.medication },
   relationshipType: { icon: "Heart", color: ACCENTS.contacts },
@@ -552,4 +552,46 @@ export async function runSampleTypeMigration() {
     await CustomOptionListsRepository.add("sampleType", "Vaginal/front hole swab");
     await storage.save(SAMPLE_TYPE_MIGRATION_FLAG, true);
   }
+}
+
+// 28 Dec 2026 — one-time duplicate-entry consolidation:
+// 1. "Mouth swab" and "Throat swab" are the same specimen, so the seed list
+//    now has one. A device that ever edited any option list has the old pair
+//    frozen in its stored lists object, and Test records hold plain strings,
+//    so rewrite both here rather than leaving two entries that disagree.
+// 2. The "injectionSite" option list was dead: the Vaccinations dose editor
+//    uses a free-text injection-site field and never reads the list, so the
+//    list was a second, unused entry for the same concept.
+// Runs after boot unlock alongside the other migrations, touches storage
+// directly (no repository update() that would stamp isSeed: false on
+// untouched demo records), and is idempotent.
+export const OPTION_LIST_DEDUPE_FLAG = "shos_option_list_dedupe_v1";
+export async function runOptionListDedupeMigration() {
+  if (await storage.load(OPTION_LIST_DEDUPE_FLAG, false)) return false;
+  const dedupe = (arr) => [...new Set((Array.isArray(arr) ? arr : []).map((v) => v === "Mouth swab" ? "Throat swab" : v))];
+  let changed = false;
+
+  await ensureListsLoaded();
+  if (lists.sampleType?.includes("Mouth swab")) {
+    lists.sampleType = dedupe(lists.sampleType);
+    changed = true;
+  }
+  if ("injectionSite" in lists) {
+    delete lists.injectionSite;
+    changed = true;
+  }
+  if (changed) await persist();
+
+  const storedTests = await storage.load("shos_tests", []);
+  if (Array.isArray(storedTests) && storedTests.some((t) => Array.isArray(t?.sampleType) && t.sampleType.includes("Mouth swab"))) {
+    await storage.save("shos_tests", storedTests.map((t) =>
+      Array.isArray(t?.sampleType) && t.sampleType.includes("Mouth swab")
+        ? { ...t, sampleType: dedupe(t.sampleType) }
+        : t
+    ));
+    changed = true;
+  }
+
+  await storage.save(OPTION_LIST_DEDUPE_FLAG, true);
+  return changed;
 }

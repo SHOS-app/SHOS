@@ -40,7 +40,7 @@ import { fuzzyIncludes } from "../calculations/fuzzyMatch";
 // same drift App.jsx's nav tab/quick-add button had.
 import { NEUTRAL, ACCENTS, ACCENT_TEXT_SAFE, DARK_TEXT_SAFE, FONT_FAMILY, RADIUS, TYPE } from "../calculations/designTokens";
 import {
-  capResultsPerType, buildFilterOptions, applyGlobalSearchFilters, activeFilterCount,
+  capResultsPerType, buildFilterOptions, applyGlobalSearchFilters, activeFilterCount, patchDateFilter,
   SEARCH_TYPE_ORDER, SEARCH_TYPE_PLURAL, SEARCH_SORT_OPTIONS, SEARCH_DATE_PRESETS,
   SEARCH_AGE_BANDS, DEFAULT_SEARCH_FILTERS,
 } from "../calculations/globalSearchFilters";
@@ -437,7 +437,7 @@ export default function GlobalSearchScreen({ onClose, onNavigate, initialQuery =
   const query = filters.query;
   const sortMode = filters.sortMode;
   const setQuery = (q) => setFilters((f) => ({ ...f, query: q }));
-  const patchFilters = (patch) => setFilters((f) => ({ ...f, ...patch }));
+  const patchFilters = (patch) => setFilters((f) => patchDateFilter(f, patch));
   const toggleIn = (key, id) => setFilters((f) => ({
     ...f, [key]: f[key].includes(id) ? f[key].filter((x) => x !== id) : [...f[key], id],
   }));
@@ -606,8 +606,8 @@ export default function GlobalSearchScreen({ onClose, onNavigate, initialQuery =
 
           <FilterSection title="Date">
             {SEARCH_DATE_PRESETS.map((p) => (
-              <ChoiceChip key={p.key} label={p.label} active={filters.datePreset === p.key && !filters.dateFrom && !filters.dateTo}
-                onClick={() => patchFilters({ datePreset: p.key, dateFrom: "", dateTo: "" })} />
+              <ChoiceChip key={p.key} label={p.label} active={filters.datePreset === p.key}
+                onClick={() => patchFilters({ datePreset: p.key })} />
             ))}
           </FilterSection>
           <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
@@ -645,10 +645,10 @@ export default function GlobalSearchScreen({ onClose, onNavigate, initialQuery =
           )}
 
           <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
-            <button onClick={clearFilters} style={{ flex: 1, minHeight: 40, borderRadius: radius.full, border: `1px solid ${T.border}`, background: "transparent", color: T.textSecondary, fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: FONT_FAMILY }}>
+            <button onClick={clearFilters} style={{ flex: 1, minHeight: 40, borderRadius: radius.full, border: `1px solid ${T.border}`, background: "transparent", color: T.textSecondary, fontSize: TYPE.control.fontSize, fontWeight: 700, cursor: "pointer", fontFamily: FONT_FAMILY }}>
               Clear all
             </button>
-            <button onClick={() => setShowFilterMenu(false)} style={{ flex: 2, minHeight: 40, borderRadius: radius.full, border: "none", background: activeFill, color: DARK.text, fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: FONT_FAMILY }}>
+            <button onClick={() => setShowFilterMenu(false)} style={{ flex: 2, minHeight: 40, borderRadius: radius.full, border: "none", background: activeFill, color: DARK.text, fontSize: TYPE.control.fontSize, fontWeight: 700, cursor: "pointer", fontFamily: FONT_FAMILY }}>
               Show {results.length} result{results.length === 1 ? "" : "s"}
             </button>
           </div>

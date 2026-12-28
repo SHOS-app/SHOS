@@ -539,6 +539,66 @@ personal records appear in this file.
   literals in `SHOS_GlobalSearch_Prototype.jsx` (the dark filter-count teal
   `#8FE3D3` and white on the filled filter Apply button). Moved the teal into
   `DARK_TEXT_SAFE.home` and used `DARK.text` for white; guard green again.
+
+### 28 Dec (third pass) — duplicate fields / two entries for one concept
+
+Owner clarification: "redundancy" meant duplicate fields and two entries for
+the same concept (not backup copies). A read-only sweep across `SEED_LISTS`,
+`DEFAULT_*` schemas, forms, Settings and Global Search found four genuine
+duplicates worth removing at low risk, plus a set of consciously justified
+splits left alone:
+
+- **Global Search Date filter (`globalSearchFilters.js`, `SHOS_GlobalSearch_Prototype.jsx`):**
+  presets and From/To were two active date filters that could silently disagree
+  (choosing a preset cleared From/To, but typing From/To left the preset cutoff
+  applied while no preset chip looked selected, and `activeFilterCount` counted
+  both). `patchDateFilter()` makes them mutually exclusive views of one Date
+  concept; active filter count now counts Date once. Guarded by
+  `globalSearchFilters.test.js`.
+- **`sampleType` seed list (`customOptionListsRepository.js`):** removed
+  `"Mouth swab"` as a duplicate of `"Throat swab"` (same pharyngeal specimen;
+  `"Mouth swab"` had zero references elsewhere in `src/`). One-time
+  `runOptionListDedupeMigration()` (wired in `App.jsx` after unlock) rewrites
+  frozen stored list values and any `shos_tests` records' `sampleType` arrays
+  without stamping `isSeed: false`; idempotent and guarded by
+  `optionListDedupeGuard.test.js`.
+- **Dead `injectionSite` option list:** editable in Manage lists but never read
+  by any form (the Vaccinations dose editor uses a free-text injection-site
+  field and `optionListUsage.js` pointed at a field `DEFAULT_VACCINATION` does
+  not have). Removed from `SEED_LISTS`, labels, icons, `SOURCES`, and stored
+  lists via the same migration.
+- **Duplicate dose-reminders switch:** `doseRemindersEnabled` had two
+  user-editable ON/OFF switches (Medication settings and Settings →
+  Notifications). Kept the single canonical control in the unified
+  Notifications screen; Medication settings now says where it lives and keeps
+  only the medication-specific snooze/timing options.
+- **Adjacent real defect found while updating the canonical-location guard:**
+  `LocationEditor`'s `<select>` still bound `form.type`, so an existing record
+  with a legacy emoji-tagged type had no matching `<option>` after
+  canonicalisation and rendered blank. It now binds `currentType`
+  (`canonicalLocationType(form.type)`).
+- **Guard alignment (8 CI unit-test failures on `f218e92`):** source-level
+  guards that asserted the pre-Filter-&-Sort state shape
+  (`searchBackNavigationWiring`, `globalSearchLoadingState`), the raw 13px
+  button font size (`fontSizeTokenGuard`), the pre-two-role banner/amber tokens
+  (`moduleBannerGuard`, `colourContrastTokenGuard`), and the old emoji-tagged
+  location picker expression (`locationDirectoryGuard`) were updated to assert
+  the shipped behaviour rather than weakened.
+
+**Deliberately kept (explicit design decisions, documented in code):** Clinic
+Visit `symptomTypeIds` vs `symptomsDiscussedIds` (tag vocabulary vs dated
+occurrences); Contraception `intervalDays` vs `nextDueDate` (owner-requested
+bidirectional convenience); Clinic Visit `location` vs `locationId` (legacy
+free text vs registry address for Maps); Encounter `locationId` vs
+`temporaryLocation` (saved place vs one-off hotel/room requested by owner);
+`isFutureAppointment` vs `date` (booked-appointment flag, though Home now
+derives from the date); `MenstrualFlow` "Spotting" vs `spotting`/`spottingDate`
+(period flow level vs intermenstrual spotting); the two menu paths into
+`LocationsScreen` (one editor, two navigation entries); and the two privacy
+controls (disclosure level vs widget tier, CLAUDE.md architecture rule #5).
+Obsolete or retired duplicates (`Testing.mostRecent`,
+`Encounter.myDoxyPepStatus`, `ClinicVisits.resultIds`, `followUpNeeded`,
+`Vaccination.clinicVisitIds`) are already out of the UI.
 - **Remaining:** 12 sub-24px target outlier screens (mostly inline text links
   exempt under WCAG 2.5.8 plus a few 18–20px icon controls), unpaginated long
   lists, human TalkBack/airplane-mode/iOS checks.

@@ -1058,6 +1058,7 @@
     "snooze30m": "Snooze 30m",
     "skip": "Skip",
     "doseReminders": "Dose reminders",
+    "doseRemindersManagedInNotifications": "Dose reminders are turned on or off in Settings → Notifications.",
     "notifyWhenDue": "Notify when a daily medication is due",
     "reminderTiming": "Reminder timing",
     "archivedHistoryKept": "Archived — history kept in Log tab",

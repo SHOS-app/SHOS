@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  applyGlobalSearchFilters, buildFilterOptions, activeFilterCount,
+  applyGlobalSearchFilters, buildFilterOptions, activeFilterCount, patchDateFilter,
   DEFAULT_SEARCH_FILTERS,
 } from "./globalSearchFilters";
 
@@ -45,6 +45,19 @@ describe("shopping-style Global Search filters", () => {
     expect(run({ datePreset: "7d" }).map((r) => r.id)).toEqual(["e1"]);
     expect(run({ dateFrom: "2026-06-01", dateTo: "2026-12-02" }).map((r) => r.id)).toEqual(["c1", "c2"]);
     expect(activeFilterCount({ ...DEFAULT_SEARCH_FILTERS, kinkIds: ["k1"], types: ["contact"] })).toBe(2);
+  });
+
+  it("treats presets and From/To as one mutually exclusive Date filter", () => {
+    const preset = patchDateFilter(DEFAULT_SEARCH_FILTERS, { datePreset: "7d" });
+    expect(activeFilterCount(preset)).toBe(1);
+    // Typing a custom bound clears the preset so no hidden cutoff survives.
+    const custom = patchDateFilter(preset, { dateFrom: "2026-06-01" });
+    expect(custom.datePreset).toBe("any");
+    expect(activeFilterCount(custom)).toBe(1);
+    expect(applyGlobalSearchFilters(INDEX, custom, { fuzzyIncludes: fuzzy, nowMs: NOW }).map((r) => r.id))
+      .toEqual(["e1", "c1", "c2"]); // e1 Dec 24 survives — no hidden 7-day cutoff
+    // Choosing a preset clears both custom bounds.
+    expect(patchDateFilter(custom, { datePreset: "30d" })).toEqual({ ...DEFAULT_SEARCH_FILTERS, datePreset: "30d" });
   });
 
   it("builds menu options from real index content", () => {

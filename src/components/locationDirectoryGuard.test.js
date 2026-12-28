@@ -55,7 +55,12 @@ describe("custom location types", () => {
   });
 
   it("keeps legacy emoji-tagged values visible even when not in the new list", () => {
-    expect(EDITOR).toMatch(/\.\.\(form\.type \? \[form\.type\] : \[\]\)/);
+    // 28 Dec: legacy emoji-tagged types are canonicalised to their plain name
+    // rather than kept as a second picker entry, and the select's value uses
+    // that canonical form so an existing record still shows its type.
+    expect(EDITOR).toMatch(/const currentType = canonicalLocationType\(form\.type\)/);
+    expect(EDITOR).toMatch(/\.\.\.\(currentType \? \[currentType\] : \[\]\)/);
+    expect(EDITOR).toMatch(/<select value=\{currentType\}/);
   });
 
   it("loads typeOptions with the tuple hook (a setter is needed on add)", () => {

@@ -86,7 +86,7 @@ export default function LocationEditor({ location = null, onSave, onCancel, T })
         placeholder={t("locations.namePlaceholder", "Name (required)")}
         aria-label={t("locations.namePlaceholder", "Name (required)")} style={inputStyle} />
       <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
-        <select value={form.type || ""} onChange={(e) => set("type", e.target.value)}
+        <select value={currentType} onChange={(e) => set("type", e.target.value)}
           aria-label={t("locations.type", "Type")} style={{ ...inputStyle, flex: 1, marginBottom: 0 }}>
           <option value="">{t("locations.noType", "No type")}</option>
           {types.map((v) => <option key={v} value={v}>{v}</option>)}
