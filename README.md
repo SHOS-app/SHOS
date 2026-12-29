@@ -12,6 +12,15 @@ is the short entry point. For users, the [`docs/USER-GUIDE.md`](./docs/USER-GUID
 has the FAQ, troubleshooting table, privacy layers and settings reference;
 plain-language terms are in [`docs/GLOSSARY.md`](./docs/GLOSSARY.md).
 
+## Install / try it
+
+- **Web app (PWA):** [SHOS web app](https://SHOS-app.github.io/SHOS/) — install from the browser for an app-like experience.
+- **Android (private alpha):** download the current signed APK from the [secure release](https://github.com/SHOS-app/SHOS/releases/download/secure/SHOS-secure.apk). This is a privately signed evaluation build (`com.shos.secure`); keep a backup before moving data between builds.
+- **Share/install card:** [`public/share.html`](./public/share.html) (QR codes) and the in-app Settings → Share SHOS screen.
+- **Privacy policy:** [`public/privacy-policy.html`](./public/privacy-policy.html).
+
+For how to use the app, see [`docs/USER-GUIDE.md`](./docs/USER-GUIDE.md) (FAQ, troubleshooting, privacy layers, settings). Plain-language terms are in [`docs/GLOSSARY.md`](./docs/GLOSSARY.md).
+
 ## Running locally
 
 ```

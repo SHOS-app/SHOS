@@ -57,7 +57,7 @@ export function ShareScreen({ onClose }) {
           {t("share.intro", "Share SHOS with someone: scan a code or send the link. Health records stay on the device — no accounts, no cloud.")}
         </p>
         <div style={{ display: "grid", gap: 12 }}>
-          {card(t("share.android", "Android APK"), t("share.androidSub", "Scan, then tap to download the current beta APK. Updates install in place."), BASE + "share-qr-apk.png", APK_URL, "github.com/SHOS-app/SHOS/releases/download/latest/SHOS.apk")}
+          {card(t("share.android", "Android APK"), t("share.androidSub", "Scan, then tap to download the current beta APK. Updates install in place."), BASE + "share-qr-apk.png", APK_URL, "github.com/SHOS-app/SHOS/releases/download/secure/SHOS-secure.apk")}
           {card(t("share.web", "Web app (PWA)"), t("share.webSub", "Scan to open SHOS in the browser. Install from there — it auto-updates to the latest deploy."), BASE + "share-qr-web.png", "https://SHOS-app.github.io/SHOS/", "SHOS-app.github.io/SHOS/")}
         </div>
         <button onClick={shareLink} style={{ marginTop: 16, width: "100%", padding: "12px 16px", borderRadius: 999, border: "none", background: filledAccent, color: "#FFFFFF", fontSize: 14, fontWeight: 700, cursor: "pointer" }}>

@@ -22,7 +22,7 @@ the audit index lives in `docs/audits.md` with `audit-tracker.json`.
    decision register. **Completion marker:** all 3 passes returned, every
    finding verified against real code and deduplicated against the Closed list
    below, owner decisions recorded, zero rehashed closed topics.
-2. **Approved fix-and-prevention batch (paused until the deep audit merges).**
+2. **Fix-and-prevention batch (in progress, owner-approved).**
    Owner approved "Fix 1–7 + preventive guards": `ErrorLogScreen.jsx:114`
    version, `ShareScreen.jsx:60` caption, `privacy-policy.html` path/date,
    `public/version.json` CI-stamp template, 29 Dec changelog in both homes,

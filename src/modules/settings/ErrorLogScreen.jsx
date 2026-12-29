@@ -111,7 +111,7 @@ export function ErrorLogScreen({ darkMode, onClose }) {
   const copyReport = async () => {
     const lines = [];
     lines.push("SHOS bug report");
-    lines.push("Version: 0.2.0");
+    lines.push("Version: " + (typeof __APP_VERSION__ !== "undefined" ? __APP_VERSION__ : "dev"));
     lines.push("Build: " + (typeof __BUILD_SHA__ !== "undefined" ? __BUILD_SHA__ : "dev"));
     lines.push("Platform: " + (typeof navigator !== "undefined" ? navigator.userAgent : "unknown"));
     lines.push("Date: " + new Date().toISOString());

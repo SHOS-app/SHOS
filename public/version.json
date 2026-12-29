@@ -1,6 +1,6 @@
 {
-    "channel":  "stable",
-    "version":  "0.3.0",
-    "releasedAt":  "2026-12-09T00:00:00Z",
-    "buildSha":  "9d8c05852817c1006b2f91407fb1e7e54cf2b5e5"
+  "channel": "stable",
+  "version": "0.3.0",
+  "buildSha": "7c55f45794d3f437697891817dee284bae43ffc5",
+  "releasedAt": "2026-12-29T00:00:00Z"
 }

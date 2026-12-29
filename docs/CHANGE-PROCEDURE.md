@@ -309,3 +309,16 @@ crossing that line; it has been re-affirmed several times, not overlooked.
 
 Exposure-window flagging and retest-date suggestions are **informational only**.
 Never automated actions, never clinical advice.
+
+## 5. Published surfaces and two-way doc rule
+
+The docs gate is one-way (src -> docs). These surfaces drift unless updated in the same change:
+
+- **Version / bug report / About**: derive from `package.json` / `__APP_VERSION__` / `__BUILD_SHA__`; never hardcode `0.x.y`.
+- **Download links**: use the secure APK URL (`releases/download/secure/SHOS-secure.apk`); never revive frozen `latest/SHOS.apk`.
+- **Changelog**: update `src/calculations/changelog.js` and `public/changelog.json` together (guarded).
+- **version.json**: CI stamps it; committed template must keep `version` aligned with `package.json`.
+- **Privacy policy / landing / share / README**: when Settings paths, network calls, backup behaviour, or install links change, update these pages in the same commit.
+- **Settings path text**: when a screen moves (e.g. Developer tools behind Advanced / diagnostics), update Guide, USER-GUIDE, privacy policy, SECURITY, and any in-app copy.
+
+`src/calculations/publishedWordsGuard.test.js` enforces the machine-checkable subset. If you touch a published surface, run it.

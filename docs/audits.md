@@ -919,6 +919,14 @@ v2.1 / MAS-L2 profile, WCAG 2.2 AA, CNIL/GDPR household-exemption guidance.
   allowlist, no cert pinning, no AI, no virtualization, two privacy controls
   separate, Anonymise retained, page-size tiers retained.
 
+### 29 Dec (twelfth pass) — published-surface drift fixed + preventive guard
+
+Owner approved "fix 1–7 + preventive guards" after the multi-role assessment.
+
+- **Fixed:** `ErrorLogScreen` bug report uses `__APP_VERSION__` (was hardcoded 0.2.0); `ShareScreen` caption points at secure APK (was frozen `latest/SHOS.apk`); privacy policy updated (29 Dec, correct Advanced / diagnostics reset path); `public/version.json` aligned with package version + current SHA (CI still stamps); `public/changelog.json` / `changelog.js` updated to 29 Dec; `package-lock.json` root version aligned to 0.3.0; README gained install/landing/privacy/guide links; added `LICENSE` (all-rights-reserved private alpha), `SECURITY.md`, issue template, PR template.
+- **Preventive:** `publishedWordsGuard.test.js` enforces version metadata, no hardcoded old version in bug report, no frozen latest APK links, privacy-policy reset path/date sanity, README/licence/security/template presence. `docs/CHANGE-PROCEDURE.md` now documents the two-way published-surface rule.
+- **Still owner-gated / not fixed here:** licence choice beyond conservative default (D1), Android Auto Backup policy (D2), PIN strength (D3), counsel/Play declarations (D4), root mockup clutter / old root `smoke-test.cjs` namesake (D5), full 3-model audit report capture.
+
 **Owner-gated / deferred:** Play Console setup (Data Safety, health
   declaration, IARC, privacy URL, counsel review, closed test), device pass on
   the current build, human TalkBack, airplane mode, and a real iOS Safari
