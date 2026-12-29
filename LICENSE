@@ -1,9 +1,11 @@
 Copyright (c) 2026 SHOS contributors. All rights reserved.
 
-This repository is published for private alpha evaluation and review.
+This repository is source-available for private alpha evaluation and review:
+you may read the code on GitHub, but there is no redistribution right.
 No licence is granted to copy, modify, distribute, sublicense, or use
 this software except as required to view it on GitHub or as explicitly
-agreed in writing by the copyright holder.
+agreed in writing by the copyright holder. This is a reversible pre-alpha
+posture; a different licence may be chosen before any public release.
 
 Health and personal data must never be posted in issues, pull requests,
 discussions, or commits.

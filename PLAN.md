@@ -157,7 +157,7 @@ changes record schemas.
   - **D2=A Auto Backup:** keep `allowBackup=true` as decided; keep honest disclosure. Revisit only with a device restore test plan.
   - **D3=A PIN strength:** keep 4–6 digit handover lock (disclosed). D3=C (hardware-throttled/stronger unlock) parked as a dedicated batch only if threat model becomes “device seized and imaged”.
   - **D5=A Root clutter:** move 24 mockups to `docs/mockups/` and retire/rename root `smoke-test.cjs` namesake when the cleanup batch runs (guarded).
-  - **D1 still open:** licence/disclosure standard (current LICENSE is conservative all-rights-reserved private alpha). Read-only brief prepared: `SHOS-artifacts/play-prep/d1-d4-decision-brief-29dec.md`.
+  - **D1 decided 29 Dec = A (with E's clearer wording), do not re-litigate:** keep conservative evaluation-only licence; `LICENSE` now says "source-available for private alpha evaluation, no redistribution right", reversible pre-alpha posture; `CLAUDE.md` records the rule. Brief: `SHOS-artifacts/play-prep/d1-d4-decision-brief-29dec.md`.
   - **D4 still open:** counsel/Play declarations/Data Safety/IARC/privacy URL/BMAC terms/signing-key enrolment. Same brief holds verified evidence (privacy URL 200, AAB upload-key fingerprint match, workflow wiring, Data Safety draft vs shipped outbound paths, counsel shortlist) and the 7 owner-only gates with completion markers.
 
 **Batch A status (shipped 28 Dec):** Batch 0, 0b and A are implemented —

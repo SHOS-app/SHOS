@@ -539,6 +539,11 @@ one free call, so the instinct to push on is the expensive one.
   seed/demo data only. History was rewritten once (27 Aug) to purge personal
   data that had leaked into comments; don't reintroduce real names, specific
   addresses, or identifying details into code comments or seed data.
+- **Licence (owner decision 29 Dec 2026):** `LICENSE` is conservative —
+  source-available for private alpha evaluation, no redistribution right.
+  Chosen because it is the only reversible option pre-alpha; MIT/Apache/AGPL
+  grants are permanent. Do not re-propose an open-source licence until the
+  owner decides to change it. See `SHOS-artifacts/play-prep/d1-d4-decision-brief-29dec.md`.
 - **"This isn't an EHR"** is the standing self-check before proposing new
   structure — auto-logging, cross-module history, and a schema editor have all
   been explicitly rejected on this ground before. Apply it to new feature
