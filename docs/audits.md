@@ -960,6 +960,18 @@ Prepared private `SHOS-artifacts/play-prep/d1-d4-decision-brief-29dec.md`
   D2/D3/D5=A unchanged. No Console account, fee, enrolment, upload,
   declarations or publication performed.
 
+### 29 Dec (fifteenth pass) — D4 first-gate owner decisions
+
+- **1a = send yourself now:** owner will send the Play Support account-type
+  question from their own Google account via the general enquiry form, before
+  any fee. Exact copy/paste text and route are in
+  `SHOS-artifacts/play-prep/d4-first-gate-pack-29dec.md`.
+- **1b = defer counsel:** no solicitor contact until after the adb device pass;
+  sanitized 3-question shortlist stays ready.
+- `release-checklist.md` before-account items annotated; `PLAN.md` records the
+  decisions. No fee, account, enrolment, upload, declarations, counsel email or
+  publication performed.
+
 **Owner-gated / deferred:** Play Console setup (Data Safety, health
   declaration, IARC, privacy URL, counsel review, closed test), device pass on
   the current build, human TalkBack, airplane mode, and a real iOS Safari
