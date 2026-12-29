@@ -158,7 +158,7 @@ changes record schemas.
   - **D3=A PIN strength:** keep 4–6 digit handover lock (disclosed). D3=C (hardware-throttled/stronger unlock) parked as a dedicated batch only if threat model becomes “device seized and imaged”.
   - **D5=A Root clutter:** move 24 mockups to `docs/mockups/` and retire/rename root `smoke-test.cjs` namesake when the cleanup batch runs (guarded).
   - **D1 decided 29 Dec = A (with E's clearer wording), do not re-litigate:** keep conservative evaluation-only licence; `LICENSE` now says "source-available for private alpha evaluation, no redistribution right", reversible pre-alpha posture; `CLAUDE.md` records the rule. Brief: `SHOS-artifacts/play-prep/d1-d4-decision-brief-29dec.md`.
-  - **D4 still open:** counsel/Play declarations/Data Safety/IARC/privacy URL/BMAC terms/signing-key enrolment. Same brief holds verified evidence (privacy URL 200, AAB upload-key fingerprint match, workflow wiring, Data Safety draft vs shipped outbound paths, counsel shortlist) and the 7 owner-only gates with completion markers.
+  - **D4 still open (first gate armed):** `SHOS-artifacts/play-prep/d4-first-gate-pack-29dec.md` holds the ready-to-send Play Support account-type question, counsel destination + 3-question shortlist, and sanitized app context. Nothing sent; owner approval required. Same brief holds verified evidence (privacy URL 200, AAB upload-key fingerprint match, workflow wiring, Data Safety draft vs shipped outbound paths) and the 7 owner-only gates with completion markers. `release-checklist.md` privacy-URL item ticked.
 
 **Batch A status (shipped 28 Dec):** Batch 0, 0b and A are implemented —
 isolated diagnostics, 7 quiet-hours unit tests, reference-keyed

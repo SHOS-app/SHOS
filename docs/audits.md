@@ -949,6 +949,17 @@ Prepared private `SHOS-artifacts/play-prep/d1-d4-decision-brief-29dec.md`
   tester emails; whether to align `public/landing.html` with the habits-diary
   listing draft; BMAC donation-link terms.
 
+### 29 Dec (fourteenth pass) — D4 first-gate pack armed
+
+- Private sanitized `SHOS-artifacts/play-prep/d4-first-gate-pack-29dec.md`:
+  ready-to-send Play Support account-type question, counsel destination +
+  3-question shortlist, public-safe app context, do-not-send list, and gate
+  completion marker. **Nothing sent; owner approval required.**
+- `release-checklist.md` privacy-URL item ticked (HTTP 200 verified).
+- `PLAN.md` points to the pack. D1=A recorded in `LICENSE`/`CLAUDE.md`;
+  D2/D3/D5=A unchanged. No Console account, fee, enrolment, upload,
+  declarations or publication performed.
+
 **Owner-gated / deferred:** Play Console setup (Data Safety, health
   declaration, IARC, privacy URL, counsel review, closed test), device pass on
   the current build, human TalkBack, airplane mode, and a real iOS Safari
