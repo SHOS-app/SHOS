@@ -97,6 +97,18 @@ describe("the two gaps this audit found are closed", () => {
     expect(row).not.toMatch(/ANONYMISED\s*:\s*["']/); // not a hand-typed string
   });
 
+  it("Home's 'Last encounter' row masks the title under Anonymise (29 Dec device pass)", () => {
+    // A device pass found the handover shield masked the contact name but
+    // still showed an encounter title, which can carry a person's name.
+    // Same guarded-ternary rule: the real property must remain the unmasked
+    // branch, navigation must not change.
+    const src = read("SHOS_Home_Prototype.jsx");
+    const row = src.split("\n").find((l) => l.includes('label={tr("home.lastEncounter"'));
+    expect(row, "the Last encounter row was not found — renamed?").toBeTruthy();
+    expect(row).toMatch(/anonymise\s*\?\s*ANONYMISED\s*:\s*\(lastEncounter\.title/);
+    expect(row).toMatch(/onNavigateToRecord\("activity", lastEncounter\.id\)/);
+  });
+
   it("Home calls the hook at the top of the component, not inside the render", () => {
     // A hook called lower down, or inside a JSX expression, violates the rules
     // of hooks. This repo has hit that exact mistake on a `.map()` callback

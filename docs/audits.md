@@ -1005,6 +1005,18 @@ private `SHOS-artifacts/device-pass-29dec/`.
   masking gap on one Home recent-activity row. Sanitised outcome:
   `SHOS-artifacts/device-pass-29dec/OUTCOME.md`.
 
+### 29 Dec (seventeenth pass) — Anonymise masking gap closed
+
+Owner approved the device-pass finding: with Anonymise ON, Home's "Last
+encounter" row could show an encounter title containing a person's name
+while "Newest contact" was masked. The row now uses the shared `ANONYMISED`
+placeholder under the flag, with navigation unchanged;
+`anonymiseCoverageGuard.test.js` pins the guarded ternary and the navigation
+(24 tests). Local build/lint/encoding/negative-status/instructions,
+anonymise guards (36), a11y ratchet (0 new) and beta-sim (22/0 axe) green.
+The L-148 junk-field symptom remains a private personal-data upgrade item —
+no public code change.
+
 **Owner-gated / deferred:** Play Console setup (Data Safety, health
   declaration, IARC, privacy URL, counsel review, closed test), device pass on
   the current build, human TalkBack, airplane mode, and a real iOS Safari

@@ -208,7 +208,7 @@
     "privacy_state": "screenshots allowed by default (disclosed), App Lock off / no PIN, disclosure level Detailed, Anonymise ON masked Home newest contact then restored to OFF",
     "widgets": "11 providers registered, 0 placements at baseline; re-add/tier/tap checks owed to owner (adb cannot place widgets)",
     "constraints": "no unlock, no rotation change, owner's other open app untouched, MAA Redux kept open, airplane mode skipped, human TalkBack owed, private evidence only",
-    "private_findings": "baseline error log showed L-148 circular/DOM-event junk-field symptom (no new errors on new build; private cleanup track only); possible Anonymise masking gap on one Home recent-activity row pending owner decision",
+    "private_findings": "baseline error log showed L-148 circular/DOM-event junk-field symptom (no new errors on new build; private cleanup track only); Home 'Last encounter' title masking gap found and fixed on owner approval with anonymiseCoverageGuard pin (24 tests)",
     "private_evidence": "SHOS-artifacts/device-pass-29dec/"
   }
 }

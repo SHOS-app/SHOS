@@ -1547,8 +1547,12 @@ function HomeScreen({ onQuickAdd, onOpenSettings, onOpenSearch, onNavigateToReco
             copy here would rebuild exactly that. */}
         <SummaryRow label={tr("home.newestContact", "Newest contact")} moduleColor={contactsColor} value={lastContact ? `${anonymise ? ANONYMISED : lastContact.name} · ${formatRelativeDate(lastContact.createdAt)}` : "None yet"} onClick={lastContact ? () => onNavigateToRecord("contacts", lastContact.id) : undefined} />
         {/* CHANGED 18 Nov 2026 (owner, A2) — Last encounter moved below
-            Newest contact. No logic change: same record, same navigation. */}
-        <SummaryRow label={tr("home.lastEncounter", "Last encounter")} moduleColor={encountersColor} value={lastEncounter ? `${lastEncounter.title || lastEncounter.encounterType || "Encounter"} · ${formatRelativeDate(lastEncounter.date)}` : "None yet"} onClick={lastEncounter ? () => onNavigateToRecord("activity", lastEncounter.id) : undefined} />
+            Newest contact. No logic change: same record, same navigation.
+            CHANGED 29 Dec 2026 (device pass finding, owner-approved) — an
+            encounter title can contain a person's name, so the handover
+            shield now masks it too, using the same shared ANONYMISED
+            placeholder (no third local copy). Navigation is unchanged. */}
+        <SummaryRow label={tr("home.lastEncounter", "Last encounter")} moduleColor={encountersColor} value={lastEncounter ? `${anonymise ? ANONYMISED : (lastEncounter.title || lastEncounter.encounterType || "Encounter")} · ${formatRelativeDate(lastEncounter.date)}` : "None yet"} onClick={lastEncounter ? () => onNavigateToRecord("activity", lastEncounter.id) : undefined} />
         {/* ADDED 18 Nov 2026 (owner, A2) — last DoxyPEP dose, above the
             general "Last medication dose" row. Uses doxyStatus.lastDoseAt,
             which getDoxyPepStatus() already returns on every branch (the
