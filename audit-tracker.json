@@ -177,5 +177,13 @@
     "second_model_challenge": "free-tier Gemini challenge recorded in ~/.shos-session-bus/exchanges.jsonl; 2 valid findings applied in 5e74144 (live pager status + honest homeRenderMs wording), 3 claims disproved against real code",
     "healthcare_list_consistency": "all 5 Healthcare lists unified on common.selectedCount with role=status aria-live=polite and translated aria-label on search; testing.selectedCount duplicate retired; no speculative paging (demo seed 167-259 nodes/sub-tab); healthcareListConsistencyGuard.test.js (4)",
     "fhir_integrity_proof": "all 4 historically logged defects already shipped in e6dd1e3 and pinned by 12 tests (single-write archived create, count-unit check, wk/mo interval, useOverlayBackHandler); re-verified, no new code"
+  },
+  "wide_screen_polish_29dec": {
+    "date": "2026-12-29",
+    "owner_choice": "contained wide-screen polish (reuse desktop grid branches; no two-pane redesign)",
+    "threshold": "DESKTOP_WIDTH_THRESHOLD 900 -> 820 in responsive.js; phones <=820px unchanged",
+    "contrast_fix": "Contacts Incomplete badge + Missing mandatory details switched from T.actionRed (#d93838, 3.94:1 on #f0edec) to T.actionRedText (#C02020)",
+    "harness": "scripts/tablet-parity.cjs: 820x1180 + 1024x768 x 5 main screens = 10/10 checks, 0 axe, 0 overflow, 0 page errors; tabletViewportGuard.test.js (3); private screenshots in SHOS-artifacts/play-prep/tablet-screenshots/",
+    "store_polish_private": "5 refreshed demo-only phone screenshots, feature-graphic-1024x500.png, BMAC link caveat in positioning-and-store-listing.md; nothing published"
   }
 }

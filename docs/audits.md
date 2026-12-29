@@ -858,6 +858,26 @@ store polish, then tablet layout).
   `wk`/`mo` frequency divided into the custom interval, and
   `useOverlayBackHandler` while busy. Re-verified rather than re-fixed.
 
+### 29 Dec (tenth pass) — contained wide-screen polish (owner's B-tier item 4)
+
+Owner chose "contained wide-screen polish" over a two-pane tablet redesign:
+`DESKTOP_WIDTH_THRESHOLD` in `responsive.js` lowered 900 → 820 so 820×1180
+portrait and 1024×768 landscape tablets reuse the existing desktop multi-column
+grid branches; every phone width (≤ 820px) stays on the identical mobile path.
+- **Real contrast defect found by the new audit:** Contacts' "Incomplete"
+  badge and "Missing mandatory details" text used `T.actionRed` (`#d93838`
+  on `#f0edec` = 3.94:1, below WCAG AA 4.5:1) at tablet widths. Switched
+  both to the existing `T.actionRedText` (`#C02020` light, brightened dark).
+- **New harness:** `scripts/tablet-parity.cjs` audits 5 main screens ×
+  2 tablet viewports (10 checks) for horizontal overflow, off-screen
+  controls, h1 presence, axe via `page.evaluate(AXE_SOURCE)`, and sub-24px
+  targets excluding WCAG 2.5.8 inline links; writes demo-only screenshots
+  to private `SHOS-artifacts/play-prep/tablet-screenshots/`. **10/10, 0 axe,
+  0 overflow, 0 page errors.** `tabletViewportGuard.test.js` (3) pins it.
+- **Store polish (private `SHOS-artifacts/play-prep/` only):** 5 refreshed
+  demo-only phone screenshots, deterministic 1024×500 feature graphic,
+  BMAC listing-link caveat noted; nothing published.
+
 **Owner-gated / deferred:** Play Console setup (Data Safety, health
   declaration, IARC, privacy URL, counsel review, closed test), device pass on
   the current build, human TalkBack, airplane mode, and a real iOS Safari
