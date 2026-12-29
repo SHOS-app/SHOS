@@ -4,41 +4,55 @@ This is the canonical queue for what comes next. Detailed item descriptions live
 in `BACKLOG.md`; the dated record of shipped work lives in `docs/HISTORY.md`;
 the audit index lives in `docs/audits.md` with `audit-tracker.json`.
 
-## Current queue
+## Current queue (29 Dec 2026 — updated after owner approval)
 
-1. **Remaining measured follow-up from `docs/audits.md`:** native notification
-   timing on a real phone (device-only). The reported Home "~15 s idle render"
-   was traced on 29 Dec to a case-sensitive `waitForFunction` marker against
-   CSS-uppercased `innerText`: Home actually commits in **23 ms** (bound added).
-   Long lists are paged (Encounters nav 5,621 → ~316 ms, 1,000 → 40 cards;
-   Testing 200 rows → 40 with configurable 20/40/80/160 defaults); Global
-   Search caps at 30 results/type. Quiet hours have pure unit coverage and
-   crypto migration now has a failure-injection + retry smoke flow.
-   Small tap targets were cut from 12 outlier screens to 5 / 12 targets
-   (all remaining are inline links exempt under WCAG 2.5.8), and the real-
-   device save-failure/circular-event blank-screen defect was fixed with
-   honest recovery actions.
-   Storage safety (no phantom writes, expired-Trash purge, near-quota warning),
-   folder-permission memory, canonical location types + Untyped filter,
-   dark-mode green Save/Add, the highest-count tap targets, Global Search
-   Filter & Sort menu, two-role dark+CVD colour safety (15 checks / 0 failures),
-   the plain-English About changelog, and duplicate-field/entry consolidation
-   were shipped in the 28 Dec batches.
-   On 29 Dec the owner set the B-tier order `2&3>5>4`: FHIR integrity +
-   Healthcare list consistency, then store polish, then contained wide-screen
-   polish (820px desktop threshold, 10/10 tablet parity checks, Contacts
-   contrast fix). Widget redesign was already shipped on 20 Oct.
-2. **Remaining device-only release checks** (human/owner-gated; TalkBack left
-   for end/later by owner instruction): airplane-mode pass (skipped at owner
-   request), unsampled notification-timing checks (early-dose cancellation,
-   individual Take body), and a human TalkBack swipe traversal at the end.
-   The 27–28 Dec pass completed install, upgrade/restore round-trip, process
-   death and sampled spot-checks on `9c19b36` (sanitised outcome in
-   `docs/DEVICE-PASS-27DEC.md` and `audit-tracker.json` → `device_pass_27dec`).
-   Live checklists: `docs/DEVICE-TESTING.md` and `docs/DEVICE-PASS-27DEC.md`
-   (`DEVICE-TEST-CHECKLIST.md` is a historical 30 Sep snapshot). Owner Play
-   release actions after the 9 Dec signing cut are in
-   `docs/RELEASE-DECISIONS.md` §7.
+1. **SUPER-DEEP MULTI-MODEL AUDIT (in progress, read-only).** Owner asked for a
+   full audit using paid 0-day-retention reasoning models (not free Gemini)
+   across all roles/domains, with explicit deliverables and recognition-of-
+   completion markers. Three parallel passes:
+   - **A** `opencode-go/hy4` `high` — safety/security/data integrity/native/CI.
+   - **B** `opencode-go/glm-5.4` — safeguarding/clinical/privacy/legal/a11y/
+     design/discovery.
+   - **C** `opencode-go/hy4` `high` — QA/guard honesty/architecture/docs state/
+     GitHub release hygiene.
+   **Deliverables:** private consolidated report in
+   `SHOS-artifacts/audits/deep-audit-29dec/` (severity-ranked findings with
+   `file:line`, FIX/DISCLOSE/ACCEPT, preventive rules, completion markers);
+   public-safe summary in `docs/audits.md` + `audit-tracker.json`; owner
+   decision register. **Completion marker:** all 3 passes returned, every
+   finding verified against real code and deduplicated against the Closed list
+   below, owner decisions recorded, zero rehashed closed topics.
+2. **Approved fix-and-prevention batch (paused until the deep audit merges).**
+   Owner approved "Fix 1–7 + preventive guards": `ErrorLogScreen.jsx:114`
+   version, `ShareScreen.jsx:60` caption, `privacy-policy.html` path/date,
+   `public/version.json` CI-stamp template, 29 Dec changelog in both homes,
+   `package-lock.json` version, README links + `LICENSE`/`SECURITY.md`/issue
+   template, plus two-way docs-on-modification rule, published-words contract
+   guard and debt snapshot counter. **Completion marker:** all 7 fixed,
+   preventive guards green locally + CI, debt counter recorded, no stale
+   version/link/path classes remain.
+3. **Owner-gated (unchanged):** adb device pass (owner does adb next), Play
+   Console setup, real iOS Safari hardware check, private personal-data upgrade
+   track (L-148), decisions D2–D4. Developer diagnostics, B-tier, long-list
+   work, docs drift and guide/FAQ are CLOSED below — do not rehash.
+
+## Closed — do not rehash (approved & shipped)
+
+| Area | Shipped | Key commits / evidence |
+|---|---|---|
+| Duplicate fields & two entries for one concept | Consolidated with idempotent migrations | `5936a51` |
+| Save-failure recovery, tap targets, contact CRUD | Honest recovery actions, 24 Widgets select-name fixes | `caee6db`, `73d7aa5` |
+| Long-list work: cache, paged Encounters, quiet hours | 5,621 → ~316 ms; 1,000 → 40 cards | `9382757`, `cb2d8ab` |
+| Readiness blind spots, Anonymise 3 rooms, CSP, pipeline | Strict a11y gate 42 checks, immutable APK + SHA | `bb489bf`, `9bf54f7` |
+| Docs banners + drift fixes, Manage Lists data-loss guard, Stats honesty | 8 banners, SOURCES mappings, zero-move guard | `cf31428`, `452fb2b` |
+| Gradle cache for Maven 429 | Both Android workflows cached | `8d467fb` |
+| Advanced / diagnostics door + fire drill | Planted broken reference + error-log note | `0e920a9` |
+| Home "~15 s" disproved, Testing paged, crypto failure-injection | 15,021 → 23 ms; 41 longevity checks; `[8/34]` | `08886ec`, `407c918` |
+| Second-model challenge + live pager status | `role=status` on both pagers; honest wording | `5e74144` |
+| B-tier `2&3>5>4`: FHIR proof, Healthcare consistency, store polish, tablet polish | MASVS/WCAG benchmarked; 10/10 tablet parity | `32653fe`, `94bd3c5` |
+| Adversarial fixes (`hy4 high`) | `WidgetPrefs.java:104` keyset recovery, `(continued)` label, copy drift, APK hardening | `08b64ab`, L-149 |
+| Guide/FAQ discoverability drifts | Support naming, tour comment, FAQ endpoint, README links | `26e5792` |
+| Device-only release checks still owed | adb pass, human TalkBack, airplane mode, notification timing | `docs/DEVICE-TESTING.md`, `audit-tracker.json` → `device_pass_27dec` |
 
 ## Remainder plan (28 Dec 2026 — revised after read-only challenge)
 
