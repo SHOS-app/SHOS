@@ -24,6 +24,13 @@ Settings -> Support -> Advanced / diagnostics -> Developer tools contains
 the on-device error log. If you share a report, review and remove any
 identifying details first.
 
+## User-friendly help
+
+`public/help.html` (live at `https://SHOS-app.github.io/SHOS/help.html`)
+has the guide, privacy explanation, FAQ, and a "Build a report" form that
+copies a report to the clipboard without sending anything automatically.
+It restates the no-personal-data rule for issues and feedback.
+
 ## Scope notes
 
 - SHOS has no backend, no accounts, and no cloud sync by design.

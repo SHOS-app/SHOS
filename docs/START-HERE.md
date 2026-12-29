@@ -11,6 +11,7 @@ the public landing page or `README.md`.
 - Safe change procedure, including management reviews and private-data rules:
   [`CHANGE-PROCEDURE.md`](CHANGE-PROCEDURE.md).
 - User and developer guide: [`USER-GUIDE.md`](USER-GUIDE.md).
+- Public help page (guide, privacy explanation, safe error reporting, FAQ): [`../public/help.html`](../public/help.html).
 - Plain-language terms: [`GLOSSARY.md`](GLOSSARY.md).
 - Dated shipped history (verbatim): [`HISTORY.md`](HISTORY.md).
 - Canonical audit findings: [`audits.md`](audits.md) + [`audit-tracker.json`](../audit-tracker.json).

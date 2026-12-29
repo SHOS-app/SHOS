@@ -4,6 +4,8 @@ SHOS (Sexual Health Operating System) is a **personal sexual-health and lifestyl
 
 Version: `0.3.0` (see `package.json`). Ships as an Android APK (Capacitor) and a web/PWA build.
 
+New or referred users: the [public help page](https://SHOS-app.github.io/SHOS/help.html) has a friendly guide, privacy explanation, safe error-reporting form and FAQ; this document is the deeper reference.
+
 > Medical disclaimer: SHOS is an organisational aid only. Exposure-window flags, retest suggestions, cycle predictions, and reminders are informational and are never automated actions. Always follow advice from a clinician or sexual-health service.
 
 ## 1. Quick start

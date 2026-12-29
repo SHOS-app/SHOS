@@ -19,7 +19,7 @@ plain-language terms are in [`docs/GLOSSARY.md`](./docs/GLOSSARY.md).
 - **Share/install card:** [`public/share.html`](./public/share.html) (QR codes) and the in-app Settings → Share SHOS screen.
 - **Privacy policy:** [`public/privacy-policy.html`](./public/privacy-policy.html).
 
-For how to use the app, see [`docs/USER-GUIDE.md`](./docs/USER-GUIDE.md) (FAQ, troubleshooting, privacy layers, settings). Plain-language terms are in [`docs/GLOSSARY.md`](./docs/GLOSSARY.md).
+For how to use the app, see [`docs/USER-GUIDE.md`](./docs/USER-GUIDE.md) (FAQ, troubleshooting, privacy layers, settings). Plain-language terms are in [`docs/GLOSSARY.md`](./docs/GLOSSARY.md). A user-friendly public page with the guide, privacy explanation, safe error reporting and FAQ is at [`public/help.html`](./public/help.html) (live: `https://SHOS-app.github.io/SHOS/help.html`).
 
 ## Running locally
 

@@ -59,6 +59,22 @@ describe("published words and release surfaces stay in step", () => {
     expect(pp).toMatch(/Last updated:\s*\d{1,2} December 2026|\d{4}-\d{2}-\d{2}|2026/);
   });
 
+  it("public help page covers guide, privacy, safe error reporting and FAQ", () => {
+    expect(exists("public/help.html"), "public/help.html missing").toBe(true);
+    const help = read("public/help.html");
+    for (const marker of ['id="start"', 'id="guide"', 'id="privacy"', 'id="report"', 'id="faq"', 'id="trouble"']) {
+      expect(help, `help page missing ${marker}`).toContain(marker);
+    }
+    expect(help).toContain("nothing is sent automatically");
+    expect(help).toContain("Never include personal health data");
+    expect(help).toContain("Advanced / diagnostics");
+    expect(help).toContain("./privacy-policy.html");
+    // Discoverability: install, share and README must link to it.
+    expect(read("public/landing.html")).toContain("./help.html");
+    expect(read("public/share.html")).toContain("./help.html");
+    expect(read("README.md")).toContain("public/help.html");
+  });
+
   it("GitHub front door exists (README links, licence, security, issue templates)", () => {
     const readme = read("README.md");
     for (const needle of ["docs/USER-GUIDE.md", "docs/GLOSSARY.md", "public/privacy-policy.html", SECURE_APK]) {

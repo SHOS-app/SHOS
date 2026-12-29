@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>SHOS — Help, guide &amp; FAQ</title>
+    <meta name="description" content="SHOS help: how to install and use the app, what privacy means here, how to report a problem safely, and answers to common questions." />
+    <meta name="theme-color" content="#0B7F79" />
+    <link rel="icon" type="image/png" href="./pwa-192.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+        background: #121214; color: #F2F2F4; line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+      a { color: #8FE3D3; }
+      a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+        outline: 3px solid #8FE3D3; outline-offset: 2px;
+      }
+      .wrap { max-width: 760px; margin: 0 auto; padding: 28px 20px 90px; }
+      header.brand { text-align: center; padding: 22px 0 8px; }
+      header.brand .name { font-size: 42px; font-weight: 800; color: #5FD9A4; letter-spacing: -0.5px; line-height: 1.1; }
+      header.brand .tagline { font-size: 14px; color: #B8B8BE; margin-top: 6px; }
+      header.brand .lead { font-size: 15px; margin-top: 16px; color: #F2F2F4; }
+      .pill { display: inline-block; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px; background: rgba(95, 217, 164, 0.14); color: #5FD9A4; border: 1px solid #5FD9A4; margin-top: 12px; }
+      nav.jump { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 22px 0 8px; }
+      nav.jump a { font-size: 13px; font-weight: 600; text-decoration: none; padding: 8px 14px; min-height: 44px; display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid #3A3A3F; color: #F2F2F4; }
+      nav.jump a:hover { border-color: #5FD9A4; }
+      section { margin-top: 34px; scroll-margin-top: 18px; }
+      h2 { font-size: 22px; margin: 0 0 12px; color: #F2F2F4; }
+      h3 { font-size: 16px; margin: 20px 0 6px; color: #F2F2F4; }
+      p { font-size: 14px; color: #D9D9DE; }
+      .card { background: #1C1C1F; border: 1px solid #3A3A3F; border-radius: 16px; padding: 18px; margin-top: 14px; }
+      .card p:last-child, .card ul:last-child { margin-bottom: 0; }
+      ul, ol { font-size: 14px; color: #D9D9DE; padding-left: 22px; }
+      li { margin: 6px 0; }
+      .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+      .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 11px 18px; border-radius: 999px; font-size: 14px; font-weight: 700; text-decoration: none; border: 1.5px solid #5FD9A4; }
+      .btn.primary { background: #0E8144; color: #FFFFFF; border-color: #0E8144; }
+      .btn.secondary { background: transparent; color: #8FE3D3; }
+      .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+      .note { font-size: 13px; color: #B8B8BE; background: #26262A; border-left: 3px solid #5FD9A4; border-radius: 6px; padding: 12px 14px; margin: 14px 0; }
+      .warn { border-left-color: #F0B429; }
+      table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+      th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #3A3A3F; vertical-align: top; color: #D9D9DE; }
+      th { color: #F2F2F4; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+      details { border-bottom: 1px solid #3A3A3F; padding: 6px 0; }
+      details summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 700; font-size: 14px; }
+      details p { margin: 4px 0 14px; }
+      label { display: block; font-size: 13px; font-weight: 700; margin: 14px 0 6px; }
+      label .hint { font-weight: 400; color: #B8B8BE; font-size: 12px; }
+      input[type="text"], textarea {
+        width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #3A3A3F;
+        background: #26262A; color: #F2F2F4; font-family: inherit; font-size: 14px;
+      }
+      textarea { min-height: 88px; resize: vertical; }
+      .field-error { color: #FF9B9B; font-size: 12px; margin-top: 4px; min-height: 16px; }
+      button.action { min-height: 44px; padding: 11px 20px; border-radius: 999px; border: none; background: #0E8144; color: #FFFFFF; font-weight: 700; font-size: 14px; cursor: pointer; }
+      button.action.secondary { background: transparent; color: #8FE3D3; border: 1.5px solid #5FD9A4; }
+      footer { margin-top: 40px; padding-top: 18px; border-top: 1px solid #3A3A3F; font-size: 12px; color: #B8B8BE; }
+      footer a { margin-right: 12px; }
+      .status { font-size: 13px; color: #5FD9A4; margin-top: 10px; min-height: 20px; }
+      @media (max-width: 420px) {
+        header.brand .name { font-size: 36px; }
+        .card { padding: 14px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="brand">
+        <div class="name">SHOS</div>
+        <div class="tagline">Sexual Health Operating System — Help &amp; FAQ</div>
+        <div class="lead">A private, on-device diary for sexual-health habits and medication reminders. No account, no cloud sync, no ads.</div>
+        <div class="pill">Privately signed public alpha · evaluation only</div>
+      </header>
+
+      <nav class="jump" aria-label="On this page">
+        <a href="#start">Get started</a>
+        <a href="#guide">Guide</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#report">Report a problem</a>
+        <a href="#faq">FAQ</a>
+        <a href="#trouble">Troubleshooting</a>
+      </nav>
+
+      <section id="start">
+        <h2>Get started</h2>
+        <div class="card">
+          <h3>Choose your platform</h3>
+          <ul>
+            <li><strong>Android:</strong> download the current signed APK from the <code>secure</code> release. This is a privately signed evaluation build (<code>com.shos.secure</code>), installed alongside any older SHOS app.</li>
+            <li><strong>Web / PWA:</strong> open the web app and use your browser's "Install app" / "Add to Home Screen" option.</li>
+            <li><strong>iPhone / iPad:</strong> open the install page in Safari, tap Share, then "Add to Home Screen".</li>
+          </ul>
+          <div class="actions">
+            <a class="btn primary" href="https://github.com/SHOS-app/SHOS/releases/download/secure/SHOS-secure.apk">Get the Android APK</a>
+            <a class="btn secondary" href="./">Open the web app</a>
+            <a class="btn secondary" href="./landing.html">Install / choose platform</a>
+          </div>
+          <p class="note">Moving data between builds: export a backup from the old app, install the new one, then Settings → Backup &amp; Export → Restore from backup → Replace all data. Keep a backup first.</p>
+        </div>
+      </section>
+
+      <section id="guide">
+        <h2>Guide &amp; first steps</h2>
+        <div class="grid">
+          <div class="card">
+            <h3>In the app</h3>
+            <ul>
+              <li>Settings → Content &amp; Lists → <strong>Guide</strong>: where things live and what the less-obvious features do.</li>
+              <li>From the Guide, tap <strong>Take the tour</strong> for a short spotlight walkthrough of the tabs and Settings.</li>
+              <li>Settings → Content &amp; Lists → <strong>Glossary</strong>: plain-language terms.</li>
+              <li>Tap-to-reveal info icons and jargon notes explain words at the point of use.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>In writing</h3>
+            <ul>
+              <li><a href="https://github.com/SHOS-app/SHOS/blob/main/docs/USER-GUIDE.md">User Guide</a> — settings reference, privacy layers, FAQ, troubleshooting.</li>
+              <li><a href="https://github.com/SHOS-app/SHOS/blob/main/docs/GLOSSARY.md">Glossary</a> — plain-language terms.</li>
+              <li><a href="https://github.com/SHOS-app/SHOS#readme">README</a> — what the project is and how to run it locally.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="note">Five tabs along the bottom: Contacts, Encounter, Home (centre), Medication, Healthcare. Home is your dashboard, with quick-add buttons and shortcuts to Clinic Card, Episodes and Calendar.</p>
+      </section>
+
+      <section id="privacy">
+        <h2>Privacy &amp; safety, plainly</h2>
+        <div class="card">
+          <ul>
+            <li><strong>Encryption at rest</strong> is always on, even before App Lock. App Lock adds a PIN/biometric gate in front of that key.</li>
+            <li><strong>Disclosure level</strong> controls how much notification text shows on the lock screen; <strong>widget tier</strong> controls what a home-screen widget stores and shows. They are deliberately separate.</li>
+            <li><strong>Anonymise mode</strong> is a handover curtain for someone glancing at your screen — not a cryptographic boundary. Duress PIN opens a decoy version of the app.</li>
+            <li><strong>Network calls</strong> are optional and disclosed in Settings → Data &amp; network: release checks (GitHub), address lookup (Nominatim / postcodes.io) and an optional HTTPS error-report endpoint you set yourself.</li>
+          </ul>
+          <p class="note warn"><strong>What "on-device" does not cover:</strong> Android system backup (E2EE with your lockscreen secret on Android 9+), files you export yourself, and OS surfaces such as notifications, widgets and screenshots when enabled. The web/PWA uses a localStorage fallback and is not identical to the Android app. Full detail: <a href="./privacy-policy.html">privacy policy</a>.</p>
+          <p class="note">SHOS is <strong>not a medical device</strong>. It does not diagnose, treat, cure or prevent any condition; exposure-window flags and retest-date suggestions are informational only. Follow your own clinician.</p>
+        </div>
+      </section>
+
+      <section id="report">
+        <h2>Report a problem (safely)</h2>
+        <div class="card">
+          <h3>Where the error log lives</h3>
+          <ol>
+            <li>Settings → Support → <strong>Advanced / diagnostics</strong> → <strong>Developer tools</strong> → <strong>Error log</strong>.</li>
+            <li>Tap <strong>Copy report</strong> (or Export). It includes version, build SHA, platform, date and log entries.</li>
+            <li><strong>Review and remove identifying details</strong> before pasting it anywhere. The log stays on your device unless you choose to send it.</li>
+          </ol>
+          <p class="note warn">Never include personal health data, names, dates, locations, device identifiers, backups, screenshots of real records, or credentials in a public GitHub issue. Use demo data to reproduce. For security vulnerabilities, use the private route in <a href="https://github.com/SHOS-app/SHOS/blob/main/SECURITY.md">SECURITY.md</a>, not a public issue.</p>
+
+          <h3>Build a report here — nothing is sent automatically</h3>
+          <p>Fill in the fields below and copy the result into the <a href="https://github.com/SHOS-app/SHOS/issues/new/choose">bug report issue</a> or an email. This page has no backend: the text stays in your browser until you copy it.</p>
+          <form id="reportForm" novalidate>
+            <label for="what">What happened <span class="hint">(required)</span></label>
+            <textarea id="what" name="what" required placeholder="Describe the problem in plain words."></textarea>
+            <div class="field-error" id="err-what" aria-live="polite"></div>
+
+            <label for="expected">What you expected <span class="hint">(required)</span></label>
+            <textarea id="expected" name="expected" required placeholder="What did you expect to happen instead?"></textarea>
+            <div class="field-error" id="err-expected" aria-live="polite"></div>
+
+            <label for="steps">Steps to reproduce <span class="hint">(demo data only)</span></label>
+            <textarea id="steps" name="steps" placeholder="1. Open… 2. Tap… 3. See…"></textarea>
+
+            <label for="version">App version / build SHA <span class="hint">(Settings → About, or the APK filename)</span></label>
+            <input type="text" id="version" name="version" placeholder="e.g. 0.3.0 / 38429b9" />
+
+            <label for="device">Device / OS / browser</label>
+            <input type="text" id="device" name="device" placeholder="e.g. Android 15, Chrome, or desktop web" />
+
+            <label for="log">Error log <span class="hint">(optional — review and remove identifying details first)</span></label>
+            <textarea id="log" name="log" placeholder="Paste the sanitised Copy report text here."></textarea>
+
+            <div class="actions" style="margin-top:18px">
+              <button type="submit" class="action">Copy report to clipboard</button>
+              <a class="btn secondary" href="https://github.com/SHOS-app/SHOS/issues/new/choose">Open a bug report issue</a>
+              <a class="btn secondary" href="mailto:adminshos@gmail.com?subject=SHOS%20feedback">Email feedback</a>
+            </div>
+            <div class="status" id="status" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </section>
+
+      <section id="faq">
+        <h2>FAQ</h2>
+        <div class="card">
+          <details open><summary>Does it sync between devices?</summary><p>No app sync — single owner, single device by design. Use backup/restore to move data. Android system backup may still include some app files; see Privacy above.</p></details>
+          <details><summary>Is my data encrypted?</summary><p>Yes, at rest, always. App Lock adds a gate in front of the key; it is not what makes records encrypted.</p></details>
+          <details><summary>What if I forget my PIN?</summary><p>App Lock uses a verifier, not stored plaintext. Recovery depends on your configured recovery string or biometrics; without it, records are inaccessible. Export backups regularly.</p></details>
+          <details><summary>Can I recover deleted records?</summary><p>Usually yes via Trash (archive-first). Permanent delete is explicit and confirmed.</p></details>
+          <details><summary>What is demo data?</summary><p>Seed records are flagged demo and read-only; your own records are separate. "Clear demo data" removes only the examples.</p></details>
+          <details><summary>Why can't I find menstrual tracking?</summary><p>It is off by default and lives inside Healthcare's sub-nav. Enable it in Settings → General → Preferences.</p></details>
+          <details><summary>Why does a widget look empty or redacted?</summary><p>The Redacted tier drops non-allowlisted fields and renders them gone, not blank. Check Settings → Widgets for that widget's tier.</p></details>
+          <details><summary>Why are notifications vague?</summary><p>Disclosure level may be set to Glanceable or Masked. Change it in Settings → Privacy &amp; Security.</p></details>
+          <details><summary>What network calls does it make?</summary><p>Release checks, address lookup when you use it, and an optional HTTPS error-report endpoint you set. All are disclosed in Settings → Data &amp; network; nothing is sent automatically.</p></details>
+          <details><summary>Can I lose data?</summary><p>Yes if the device is lost or browser storage is evicted and you have no backup. There is no backend recovery. Export regularly; consider automatic backups.</p></details>
+          <details><summary>Does it give clinical advice?</summary><p>No. Predictions and reminders are estimates and informational only; follow your clinician or sexual-health service.</p></details>
+        </div>
+      </section>
+
+      <section id="trouble">
+        <h2>Quick troubleshooting</h2>
+        <div class="card">
+          <table>
+            <thead><tr><th>Symptom</th><th>Try this</th></tr></thead>
+            <tbody>
+              <tr><td>Widget shows blank fields</td><td>Check its tier in Settings → Widgets; re-open the app to re-push widget data.</td></tr>
+              <tr><td>Widget text truncated</td><td>Long-press and resize the widget; narrow placements shrink text.</td></tr>
+              <tr><td>Notifications missing or vague</td><td>Set disclosure to Detailed; grant the notification permission; exempt SHOS from battery optimisation.</td></tr>
+              <tr><td>Reminders not firing on Android</td><td>Allow exact alarms and exempt SHOS from OEM battery saver.</td></tr>
+              <tr><td>Restore fails</td><td>Re-enter the password; use a backup from a matching app version.</td></tr>
+              <tr><td>App Lock won't disable</td><td>Enter the current PIN in the prompt — the PIN is key material, not just a flag.</td></tr>
+              <tr><td>Something still looks wrong</td><td>See the full <a href="https://github.com/SHOS-app/SHOS/blob/main/docs/USER-GUIDE.md">troubleshooting table</a>, then use Report a problem above.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer>
+        <a href="./privacy-policy.html">Privacy policy</a>
+        <a href="https://github.com/SHOS-app/SHOS">GitHub repository</a>
+        <a href="https://github.com/SHOS-app/SHOS/blob/main/SECURITY.md">Security</a>
+        <a href="./landing.html">Install page</a>
+        <a href="./share.html">Share card</a>
+        <p>Health and personal data must never be posted in issues, pull requests, discussions or commits. This app is source-available for private alpha evaluation; see the repository LICENSE.</p>
+      </footer>
+    </div>
+    <script>
+      (function () {
+        var form = document.getElementById("reportForm");
+        var status = document.getElementById("status");
+        form.addEventListener("submit", async function (e) {
+          e.preventDefault();
+          var what = document.getElementById("what");
+          var expected = document.getElementById("expected");
+          var ok = true;
+          ["what", "expected"].forEach(function (id) {
+            var field = document.getElementById(id);
+            var err = document.getElementById("err-" + id);
+            if (!field.value.trim()) { err.textContent = "Please fill this in before copying."; ok = false; }
+            else err.textContent = "";
+          });
+          if (!ok) { status.textContent = ""; what.focus(); return; }
+          var lines = [
+            "SHOS bug report",
+            "Version / build SHA: " + (document.getElementById("version").value.trim() || "(not provided)"),
+            "Device / OS / browser: " + (document.getElementById("device").value.trim() || "(not provided)"),
+            "",
+            "What happened:", what.value.trim(),
+            "",
+            "What you expected:", expected.value.trim(),
+            "",
+            "Steps to reproduce (demo data only):",
+            document.getElementById("steps").value.trim() || "(not provided)",
+            "",
+            "Error log (reviewed, identifying details removed):",
+            document.getElementById("log").value.trim() || "(not provided)"
+          ];
+          var report = lines.join("\n");
+          try {
+            await navigator.clipboard.writeText(report);
+            status.textContent = "Report copied. Paste it into the bug report issue or an email — nothing was sent for you.";
+          } catch (err) {
+            status.textContent = "Clipboard was blocked by the browser. Select the text below and copy it manually.";
+            var pre = document.createElement("textarea");
+            pre.value = report; pre.readOnly = true;
+            pre.setAttribute("aria-label", "Report text to copy manually");
+            pre.style.marginTop = "10px";
+            form.appendChild(pre);
+            pre.select();
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
