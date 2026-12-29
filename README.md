@@ -8,7 +8,9 @@ backend, no cloud sync, no accounts. Ships as an Android APK
 See [`CLAUDE.md`](./CLAUDE.md) for architecture rules, current known
 issues, and where things live — kept current, unlike this file's old
 version was. For AI sessions and contributors, [`docs/START-HERE.md`](./docs/START-HERE.md)
-is the short entry point.
+is the short entry point. For users, the [`docs/USER-GUIDE.md`](./docs/USER-GUIDE.md)
+has the FAQ, troubleshooting table, privacy layers and settings reference;
+plain-language terms are in [`docs/GLOSSARY.md`](./docs/GLOSSARY.md).
 
 ## Running locally
 

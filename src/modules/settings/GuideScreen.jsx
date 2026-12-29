@@ -31,7 +31,7 @@ const GUIDE_SECTIONS = [
       "Appearance — per-module colours.",
       "Content & Lists — Manage lists, Resources, and this Guide.",
       "Insights — Stats, Calendar, and Trash.",
-      "Support — Developer tools and About.",
+      "Support — Advanced / diagnostics (Developer tools), Share SHOS, and About.",
     ],
   },
   {

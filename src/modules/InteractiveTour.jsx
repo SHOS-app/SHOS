@@ -9,13 +9,13 @@
 // overlay." This is that: a real spotlight-overlay product tour, not
 // just more text.
 //
-// Deliberately scoped to elements that are always present on Home with
-// no navigation required (bottom nav tabs, the search/settings icons) —
-// driving the tour through a real screen-to-screen navigation (open
-// Settings, switch tabs, etc. mid-tour) would need this component to
-// own or puppet App.jsx's own tab/screen state, a much bigger surface
-// for a first version. Deeper detail already exists one tap away — the
-// tour's own closing step points at the static Guide screen for that.
+// The tour now switches tabs and opens Settings sub-screens mid-flow via
+// App.jsx's onNavigate / onOpenSettings callbacks; its spotlight targets
+// are real `data-tour` anchors that stay mounted on the relevant screen,
+// and `tourContentGuard.test.js` asserts every step's anchor and navigation
+// target. Closing with X / Escape / hardware Back keeps the current screen
+// open ("skipped"); only the final "Done" resets navigation to Home. Deeper
+// detail stays one tap away in the static Guide screen.
 //
 // Steps target real DOM elements via a `data-tour="<id>"` attribute
 // (added at each real anchor point in App.jsx/SHOS_Home_Prototype.jsx),

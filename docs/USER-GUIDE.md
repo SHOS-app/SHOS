@@ -229,7 +229,7 @@ See section 2. Settings screens live in `src/modules/settings/` (About, Automati
 
 **Does it give clinical advice?** No. Follow your clinician or sexual-health service.
 
-**What network calls does it make?** Only optional ones documented in Data & network (address lookup, update checks).
+**What network calls does it make?** Update checks (GitHub), address lookup (Nominatim, only when you use it), and an optional HTTPS error-report endpoint you choose to set under Data & network. Nothing else is sent by the app.
 
 **Can I lose data?** Yes if the device is lost or browser storage is evicted and you have no backup. There is no backend recovery. Export regularly; consider auto-export.
 
