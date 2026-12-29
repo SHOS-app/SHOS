@@ -4,7 +4,7 @@ This is the canonical queue for what comes next. Detailed item descriptions live
 in `BACKLOG.md`; the dated record of shipped work lives in `docs/HISTORY.md`;
 the audit index lives in `docs/audits.md` with `audit-tracker.json`.
 
-## Current queue (29 Dec 2026 — updated after owner approval)
+## Current queue (29 Dec 2026 — deep-audit pending model limit)
 
 1. **SUPER-DEEP MULTI-MODEL AUDIT (in progress, read-only).** Owner asked for a
    full audit using paid 0-day-retention reasoning models (not free Gemini)
@@ -36,6 +36,10 @@ the audit index lives in `docs/audits.md` with `audit-tracker.json`.
    track (L-148), open decisions D1/D4 (D2=A, D3=A, D5=A recorded below).
    Developer diagnostics, B-tier, long-list work, docs drift and guide/FAQ are
    CLOSED below — do not rehash.
+
+
+### Deep-audit completion marker status
+- Three paid-model reruns attempted with concise prompts (A2/CI&CSP, B2/privacy, C2/release hygiene). All three produced 0-byte output — free-tier model limits hit. Marker not yet achieved. Revisit when a paid model with longer retention is available.
 
 ## Closed — do not rehash (approved & shipped)
 
