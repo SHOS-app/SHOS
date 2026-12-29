@@ -474,6 +474,7 @@
     "privacy": "Privacy",
     "backup": "Backup & Export",
     "developerTools": "Developer tools",
+    "advancedDesc": "Storage, sample data, integrity checks and the error log — tools the app uses when something needs investigating.",
     "manageLists": "Manage lists",
     "resources": "Resources",
     "preferences": "Preferences",

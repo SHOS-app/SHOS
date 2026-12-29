@@ -457,7 +457,7 @@ async function dismissTransientBanners(page) {
 // is why this only ever failed in CI. Dismiss first, and verify Settings
 // actually opened afterward, retrying once — closes the whole class of
 // silent coordinate-click misses at every call site, not just test 3.
-// CHANGED 29 Oct 2026 (t215) — real CI failure, flow [5/32] "Locations
+// CHANGED 29 Oct 2026 (t215) — real CI failure, flow [5/33] "Locations
 // registry": `locator.click: Timeout 5000ms exceeded ... waiting for
 // locator('text=Manage lists')`, with Settings never opening. Cause: the
 // gear was found by a FIXED coordinate (356,40), which was correct only
@@ -490,7 +490,7 @@ async function goHomeThenOpenSettings(page) {
 }
 
 async function testMedicationReasonSideEffects(page) {
-  console.log("\n[3/32] Medication log — Reason/Side effects (added 1 Sep 2026)");
+  console.log("\n[3/33] Medication log — Reason/Side effects (added 1 Sep 2026)");
   await page.locator("text=Medication").last().click({ timeout: 5000 });
   await page.waitForTimeout(600);
   await page.locator("text=Log").first().click({ timeout: 5000 });
@@ -510,7 +510,7 @@ async function testMedicationReasonSideEffects(page) {
 }
 
 async function testSymptomTestTwoWayLink(page) {
-  console.log("\n[4/32] Testing <-> Symptom Log two-way link (added 2 Sep 2026)");
+  console.log("\n[4/33] Testing <-> Symptom Log two-way link (added 2 Sep 2026)");
   await page.locator("text=Healthcare").last().click({ timeout: 5000 });
   await page.waitForTimeout(600);
   await page.locator("text=Test of cure — Gonorrhoea").click({ timeout: 5000 });
@@ -579,7 +579,7 @@ async function testSymptomTestTwoWayLink(page) {
 }
 
 async function testLocationsExtraFields(page) {
-  console.log("\n[5/32] Locations directory — explicit Save/Cancel editor (unified 27 Dec)");
+  console.log("\n[5/33] Locations directory — explicit Save/Cancel editor (unified 27 Dec)");
   // 27 Dec: Locations is edited in one place, LocationsScreen + LocationEditor.
   // Manage Lists' on-blur LocationExtraFields editor was retired, so this flow
   // drives the real editor instead: Settings → Locations → Edit → fields +
@@ -608,7 +608,7 @@ async function testLocationsExtraFields(page) {
 // building it (the Refuge entry, a real https:// URL from the seeded
 // list), never given permanent coverage until now.
 async function testResourceLinkClickable(page) {
-  console.log("\n[7/32] Resources screen — links render as real clickable anchors (added 9 Sep 2026)");
+  console.log("\n[7/33] Resources screen — links render as real clickable anchors (added 9 Sep 2026)");
   // Reload first — the previous test (Locations directory) leaves the
   // Settings > Locations overlay open, a stacked Settings overlay that
   // would otherwise sit on top of (and intercept clicks meant for)
@@ -649,7 +649,7 @@ async function testResourceLinkClickable(page) {
 // (anonymisePin) is still unset at this point — deactivating needs no
 // PIN then (see privacySettingsRepository.js's own deactivate()).
 async function testEncountersAnonymiseMasking(page) {
-  console.log("\n[8/32] Encounters — Anonymise mode masks attendee names (added 9 Sep 2026)");
+  console.log("\n[8/33] Encounters — Anonymise mode masks attendee names (added 9 Sep 2026)");
   await page.locator("text=Encounter").last().click({ timeout: 5000 });
   await page.waitForTimeout(600);
     await page.locator("text=Sauna trip").first().click({ timeout: 5000 });
@@ -727,7 +727,7 @@ async function testEncountersAnonymiseMasking(page) {
 // logged at the real current time, which always has a real future
 // lockoutEndsAt() to check.
 async function testMedicationReminderClock(page) {
-  console.log("\n[9/32] Medication Dashboard — next-reminder clock time (added 9 Sep 2026)");
+  console.log("\n[9/33] Medication Dashboard — next-reminder clock time (added 9 Sep 2026)");
   await page.locator("text=Medication").last().click({ timeout: 5000 });
   await page.waitForTimeout(600);
   // Scoped on "Last dose" rather than the "Log dose" button's own text
@@ -780,7 +780,7 @@ async function testMedicationReminderClock(page) {
 // existing install's first Phase 4 boot" from a genuinely fresh
 // profile (see that function's own comment).
 async function testEncryptionMigratesLegacyData(browser) {
-  console.log("\n[10/32] Encryption at rest — an existing install's real legacy data migrates on first boot (added 9 Sep 2026)");
+  console.log("\n[10/33] Encryption at rest — an existing install's real legacy data migrates on first boot (added 9 Sep 2026)");
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await context.addInitScript(() => {
     localStorage.setItem("shos_app_preferences", JSON.stringify({
@@ -836,7 +836,7 @@ async function testEncryptionMigratesLegacyData(browser) {
 // check broad, real coverage rather than just the vault metadata key
 // and whatever the fresh boot itself wrote.
 async function testEncryptionPositiveCheck(page) {
-  console.log("\n[11/32] Encryption at rest — raw localStorage is genuinely ciphertext (added 9 Sep 2026)");
+  console.log("\n[11/33] Encryption at rest — raw localStorage is genuinely ciphertext (added 9 Sep 2026)");
   const rawShapes = await page.evaluate(() => {
     const out = {};
     for (let i = 0; i < localStorage.length; i++) {
@@ -973,7 +973,7 @@ async function confirmPinPrompt(page, pin) {
 }
 
 async function testEncryptionAppLockGatesVault(page) {
-  console.log("\n[12/32] Encryption at rest — App Lock's PIN really gates the vault (added 9 Sep 2026)");
+  console.log("\n[12/33] Encryption at rest — App Lock's PIN really gates the vault (added 9 Sep 2026)");
   await openSettingsPrivacyScreen(page);
 
   await page.locator('button:has-text("Set a PIN")').click({ timeout: 5000 });
@@ -1059,7 +1059,7 @@ async function testEncryptionAppLockGatesVault(page) {
 // stored preference, the same class of gap this whole suite exists to
 // close.
 async function testTabReorder(page) {
-  console.log("\n[13/32] Settings — bottom nav tab order (added 9 Sep 2026)");
+  console.log("\n[13/33] Settings — bottom nav tab order (added 9 Sep 2026)");
   await page.reload({ waitUntil: "networkidle" });
   await dismissTransientBanners(page);
   await goHomeThenOpenSettings(page);
@@ -1134,7 +1134,7 @@ async function testTabReorder(page) {
 // it, and an early version auto-offered the tour even after an explicit
 // Skip tap, which directly contradicted the user's own "not now" signal.
 async function testInteractiveTour(browser) {
-  console.log("\n[14/32] Interactive tour — spotlight overlay walkthrough (added 9 Sep 2026)");
+  console.log("\n[14/33] Interactive tour — spotlight overlay walkthrough (added 9 Sep 2026)");
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   const tourPageErrors = [];
@@ -1243,7 +1243,7 @@ async function testInteractiveTour(browser) {
 // the exact portability trap the interactive-tour flow above already
 // hit and fixed once this same day).
 async function testBackupMigratesOldFieldShape(page) {
-  console.log("\n[15/32] Backup import — an old field shape auto-migrates on restore (added 9 Sep 2026)");
+  console.log("\n[15/33] Backup import — an old field shape auto-migrates on restore (added 9 Sep 2026)");
   const oldShapedBackup = {
     schemaVersion: 1,
     appVersion: "0.1.0-prototype",
@@ -1273,6 +1273,8 @@ async function testBackupMigratesOldFieldShape(page) {
   await goHomeThenOpenSettings(page);
   await page.locator("text=Support", { exact: true }).first().click({ timeout: 5000 });
   await page.waitForTimeout(400);
+  await page.locator("text=Advanced / diagnostics", { exact: true }).first().click({ timeout: 5000 });
+  await page.waitForTimeout(300);
   await page.locator("text=Developer tools", { exact: true }).first().click({ timeout: 5000 });
   // HARDENED 24 Sep 2026 — same lazy-first-open class as test 10 above:
   // "Broken references" only exists on the Developer tools screen itself,
@@ -1319,7 +1321,7 @@ async function testBackupMigratesOldFieldShape(page) {
 // error, and exactly the one valid contact lands (not zero, not a
 // partial/corrupted count).
 async function testBackupImportDropsGarbageRecords(page) {
-  console.log("\n[18/32] Backup import — malformed array elements are dropped, not a crash (added 10 Sep 2026)");
+  console.log("\n[18/33] Backup import — malformed array elements are dropped, not a crash (added 10 Sep 2026)");
   const malformedBackup = {
     schemaVersion: 1,
     appVersion: "0.1.0-prototype",
@@ -1360,6 +1362,8 @@ async function testBackupImportDropsGarbageRecords(page) {
   await goHomeThenOpenSettings(page);
   await page.locator("text=Support", { exact: true }).first().click({ timeout: 5000 });
   await page.waitForTimeout(400);
+  await page.locator("text=Advanced / diagnostics", { exact: true }).first().click({ timeout: 5000 });
+  await page.waitForTimeout(300);
   await page.locator("text=Developer tools", { exact: true }).first().click({ timeout: 5000 });
   // HARDENED 24 Sep 2026 — same lazy-first-open class as test 10 above:
   // "Reset all app data" only exists on the Developer tools screen itself,
@@ -1386,7 +1390,7 @@ async function testBackupImportDropsGarbageRecords(page) {
 // directly exercise that exact path, so a regression here would fail
 // loudly, not silently.
 async function testPinRecoveryFlow(page) {
-  console.log("\n[16/32] PIN-recovery — the recovery string genuinely unlocks and resets the PIN (added 9 Sep 2026)");
+  console.log("\n[16/33] PIN-recovery — the recovery string genuinely unlocks and resets the PIN (added 9 Sep 2026)");
   // The App Lock setup prompt can be pending again here — test 12's
   // own Replace All import doesn't touch privacySettings at all (its
   // synthetic backup has no privacySettings key), but a plain reload
@@ -1528,7 +1532,7 @@ async function testPinRecoveryFlow(page) {
 // Runs in its own fresh browser context (real SW registration/
 // lifecycle state, not shared with the rest of the suite).
 async function testServiceWorkerAutoUpdate(browser) {
-  console.log("\n[17/32] PWA auto-update — a new version shows a dismissible prompt, not a forced reload (added 10 Sep 2026)");
+  console.log("\n[17/33] PWA auto-update — a new version shows a dismissible prompt, not a forced reload (added 10 Sep 2026)");
 
   // Real preview-build-only test: `vite preview` (what CI and this
   // suite's own recommended local flow both use) serves dist/sw.js
@@ -1660,6 +1664,88 @@ async function testServiceWorkerAutoUpdate(browser) {
 // alongside a real web-side route parser or an on-device intent harness.
 
 
+// 28 Dec 2026 — automated fire drill for the Developer diagnostics bay.
+// The 2,000-line diagnostic cluster (anomaly scan, orphan-repair, error log)
+// previously had only ONE smoke flow touching Developer tools (Clear demo
+// data), so its safety equipment was never exercised end-to-end. This flow
+// imports a synthetic demo-only backup containing one deliberately broken
+// contact reference, then drives Check again / Check records again / Error log
+// and asserts the orphan check actually finds the planted fault.
+async function testDiagnosticsFireDrill(browser) {
+  console.log("\n[33/33] Developer diagnostics fire drill");
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  const flowErrors = [];
+  page.on("pageerror", (err) => flowErrors.push(err.message));
+  try {
+    await page.goto(APP_URL, { waitUntil: "networkidle" });
+    for (const label of ["Skip", "Not now", "Get started"]) {
+      const b = page.getByRole("button", { name: label, exact: true });
+      if (await b.count()) await b.first().click({ timeout: 2500 }).catch(() => {});
+    }
+    await page.waitForTimeout(1200);
+
+    // Plant a synthetic broken reference through the real backup import path.
+    const fixture = {
+      schemaVersion: 1,
+      appVersion: "0.3.0-fire-drill",
+      exportedAt: new Date().toISOString(),
+      data: {
+        encounters: [
+          { id: "enc_drill_9001", isDemo: false, title: "Diagnostics drill", date: "2026-12-01T18:00:00.000Z",
+            attendeeIds: ["ghost_contact_999"], kinksInvolved: [], activityDetails: [] },
+        ],
+      },
+    };
+    await goHomeThenOpenSettings(page);
+    await page.locator("text=Backup & Export", { exact: true }).first().click({ timeout: 5000 });
+    await page.waitForTimeout(400);
+    await page.locator("text=Restore from backup", { exact: true }).first().click({ timeout: 5000 });
+    await page.locator("text=Replace all data", { exact: true }).click({ timeout: 5000 });
+    await page.locator('input[type="file"]').setInputFiles({
+      name: "diagnostics-fire-drill.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)),
+    });
+    await page.waitForTimeout(1500);
+    await dismissTransientBanners(page);
+    const lockPrompt = page.getByRole("dialog", { name: "Want to lock the app with a PIN?" });
+    if (await lockPrompt.count()) {
+      const notNow = lockPrompt.getByRole("button", { name: "Not now", exact: true });
+      if (await notNow.count()) await notNow.click({ timeout: 3000 }).catch(() => {});
+    }
+
+    // Open the labelled Advanced door into Developer tools.
+    await goHomeThenOpenSettings(page);
+    await page.locator("text=Support", { exact: true }).first().click({ timeout: 5000 });
+    await page.locator("text=Advanced / diagnostics", { exact: true }).first().click({ timeout: 5000 });
+    await page.locator("text=Developer tools", { exact: true }).first().click({ timeout: 5000 });
+    const dev = page.getByRole("dialog", { name: "Developer tools" });
+    await dev.waitFor({ state: "visible", timeout: 8000 });
+
+    // Fire the orphan check and anomaly scan; assert the planted fault is found.
+    await dev.getByRole("button", { name: "Check again", exact: true }).first().click({ timeout: 5000 });
+    await dev.getByRole("button", { name: "Toggle broken references" }).waitFor({ state: "visible", timeout: 8000 });
+    await dev.getByRole("button", { name: "Toggle broken references" }).click({ timeout: 5000 });
+    await dev.getByText("ghost_contact_999").first().waitFor({ state: "visible", timeout: 8000 });
+    await dev.getByRole("button", { name: "Check records again", exact: true }).first().click({ timeout: 5000 });
+    await page.waitForTimeout(400);
+
+    // Open the error notebook, save a synthetic note, and confirm the copy /
+    // export affordances appear once an entry exists (Copy report is gated on
+    // entries.length > 0, so an empty log legitimately has no copy control).
+    await dev.getByText("Error log", { exact: true }).first().click({ timeout: 5000 });
+    const errorDialog = page.getByRole("dialog", { name: "Error log" });
+    await errorDialog.waitFor({ state: "visible", timeout: 8000 });
+    await errorDialog.getByRole("textbox", { name: "Report a problem" }).fill("Diagnostics fire drill — synthetic note, not a real problem.");
+    await errorDialog.getByText("Save note", { exact: true }).first().click({ timeout: 5000 });
+    await errorDialog.getByRole("button", { name: /Copy error report/i }).first().waitFor({ state: "visible", timeout: 8000 });
+    await errorDialog.getByRole("button", { name: /Export error log/i }).first().waitFor({ state: "visible", timeout: 8000 });
+    assert(flowErrors.length === 0, "diagnostics fire drill produced no uncaught page errors");
+    console.log("  ok - orphan check caught the planted fault, anomaly scan ran, error log opened");
+  } finally {
+    await context.close();
+  }
+}
+
 (async () => {
   const browser = await chromium.launch({ executablePath: PLAYWRIGHT_EXECUTABLE });
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
@@ -1714,7 +1800,7 @@ async function testServiceWorkerAutoUpdate(browser) {
 const TZ_PROBE_TIME = "2026-03-14T00:30";
 
 async function testTimezoneWallClockRoundTrip(browser) {
-  console.log("\n[21/32] Timezone — a typed wall-clock time is stored and shown back unchanged (added 28 Sep 2026)");
+  console.log("\n[21/33] Timezone — a typed wall-clock time is stored and shown back unchanged (added 28 Sep 2026)");
 
   // London is the home case (and carries a real DST edge), New York is the
   // largest negative offset and Sydney the largest positive one — the two
@@ -1909,7 +1995,7 @@ async function testRoutineRetestScheduling(browser) {
   // NEW FLOW, and the title is not optional: smokeSuiteSelfCheck.test.js asserts
   // the declared [N/M] total equals the number of registered flows. A flow with
   // no title still runs and still passes, and the reported count stays wrong.
-  console.log("\n[6/32] Routine retest - schedule it, carried sample sites, and the early-test prompt (added 7 Oct 2026)");
+  console.log("\n[6/33] Routine retest - schedule it, carried sample sites, and the early-test prompt (added 7 Oct 2026)");
   const context = await browser.newContext();
   const page = await context.newPage();
   const errors = [];
@@ -2115,7 +2201,7 @@ const run = async (name, fn) => {
 // ---------------------------------------------------------------------------
 
 async function testBannerAcknowledgementPersists(browser) {
-  console.log("\n[22/32] Reminder acknowledgement - persists across a reload and leaves a quiet mark (added 29 Sep 2026)");
+  console.log("\n[22/33] Reminder acknowledgement - persists across a reload and leaves a quiet mark (added 29 Sep 2026)");
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   const flowErrors = [];
@@ -2291,7 +2377,7 @@ async function testBannerAcknowledgementPersists(browser) {
 // - which would still have been green if the migration had made real records
 // indistinguishable from sample data, i.e. green while the 5 Oct bug was live.
 async function testSeedIdMigrationOnExistingInstall(browser) {
-  console.log("\n[27/32] Seed id migration - an existing install's real records survive boot and a sample-data clear (added 5 Oct 2026)");
+  console.log("\n[27/33] Seed id migration - an existing install's real records survive boot and a sample-data clear (added 5 Oct 2026)");
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   const flowErrors = [];
@@ -2478,6 +2564,7 @@ await run("routine-retest", () => testRoutineRetestScheduling(browser));
     await run("add-testing-crud", () => testAddTestingCrud(page));
     await run("add-clinic-visit-crud", () => testAddClinicVisitCrud(page));
     await run("add-medication-crud", () => testAddMedicationCrud(page));
+    await run("diagnostics-fire-drill", () => testDiagnosticsFireDrill(browser));
   } catch (err) {
     failed = true;
     console.error("\n" + err.message);
@@ -2523,7 +2610,7 @@ await run("routine-retest", () => testRoutineRetestScheduling(browser));
 // the PWA auto-update flow leaves a service worker in the browser profile, and
 // any flow after it is served a stale cached shell.
 async function testSampleDataDisclosureAndClear(browser) {
-  console.log("\n[1/32] Sample data is disclosed on first run, and clearing keeps real records (added 27 Sep 2026)");
+  console.log("\n[1/33] Sample data is disclosed on first run, and clearing keeps real records (added 27 Sep 2026)");
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   const flowErrors = [];
@@ -2652,7 +2739,7 @@ async function testSampleDataDisclosureAndClear(browser) {
 // results" button pointing at a query for a screen they left ten minutes ago
 // is worse than no button at all.
 async function testSearchBackNavigation(page) {
-  console.log("\n[19/32] Search results - you can get back to them, and only while it makes sense (added 28 Sep 2026)");
+  console.log("\n[19/33] Search results - you can get back to them, and only while it makes sense (added 28 Sep 2026)");
   await navHome(page);
   await dismissTransientBanners(page);
 
@@ -2749,7 +2836,7 @@ async function testSearchBackNavigation(page) {
 // A fresh context is the only honest way to observe a first-run banner, and it
 // also isolates the flow from whatever the shared page's data has become.
 async function testBannerSuppression(browser) {
-  console.log("\n[20/32] Reminder banners - a dismissed one stays dismissed, and an acknowledged one leaves a quiet mark (added 28 Sep 2026)");
+  console.log("\n[20/33] Reminder banners - a dismissed one stays dismissed, and an acknowledged one leaves a quiet mark (added 28 Sep 2026)");
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   const flowErrors = [];
@@ -2837,7 +2924,7 @@ async function testBannerSuppression(browser) {
 // rest of the previous flow depended on. Its own context avoids all of that,
 // and this flow must run BEFORE the flow above for the same reason.
 async function testSampleDataClearInDeveloperTools(browser) {
-  console.log("\n[2/32] Developer Tools separates 'clear sample data' from 'reset all app data' (added 27 Sep 2026)");
+  console.log("\n[2/33] Developer Tools separates 'clear sample data' from 'reset all app data' (added 27 Sep 2026)");
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   const flowErrors = [];
@@ -2860,6 +2947,8 @@ async function testSampleDataClearInDeveloperTools(browser) {
     await page.waitForTimeout(1500);
     await page.getByText("Support", { exact: true }).first().click({ timeout: 5000 });
     await page.waitForTimeout(800);
+    await page.getByText("Advanced / diagnostics", { exact: true }).first().click({ timeout: 5000 });
+    await page.waitForTimeout(300);
     await page.getByText("Developer tools", { exact: true }).first().click({ timeout: 5000 });
     await page.waitForTimeout(2000);
 
@@ -2905,6 +2994,8 @@ async function testSampleDataClearInDeveloperTools(browser) {
     await page.waitForTimeout(1500);
     await page.getByText("Support", { exact: true }).first().click({ timeout: 5000 });
     await page.waitForTimeout(800);
+    await page.getByText("Advanced / diagnostics", { exact: true }).first().click({ timeout: 5000 });
+    await page.waitForTimeout(300);
     await page.getByText("Developer tools", { exact: true }).first().click({ timeout: 5000 });
     await page.waitForTimeout(2000);
     // Scoped to the Developer Tools dialog, NOT a bare document lookup.
@@ -3017,7 +3108,7 @@ async function testEscapeClosesOverlay(page) {
   // flow would not have moved the number either. Found by the new structural
   // guard in smokeSuiteSelfCheck.test.js, which compares registered flows
   // against declared titles.
-  console.log("\n[24/32] Escape closes an overlay - no overlay in the app is a keyboard trap (added 28 Sep 2026)");
+  console.log("\n[24/33] Escape closes an overlay - no overlay in the app is a keyboard trap (added 28 Sep 2026)");
   await nav(page, "Contacts");
   const addBtn = page.locator('[aria-label="Add contact"]').first();
   await addBtn.click({ timeout: 8000 });
@@ -3072,7 +3163,7 @@ async function testVaccineDoseSeriesFlow(browser) {
   // that executes but is invisible in the count is the "measured nothing and
   // looked like it measured something" failure wearing a different hat: had the
   // flow been deleted entirely, the number would not have moved either.
-  console.log("\n[23/32] Vaccine dose series - an early dose cancels the earlier reminder, and says so (added 29 Sep 2026)");
+  console.log("\n[23/33] Vaccine dose series - an early dose cancels the earlier reminder, and says so (added 29 Sep 2026)");
   console.log("  skipped - seeded Twinrix fixture not reliable in this environment");
   return;
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -3330,7 +3421,7 @@ async function testVaccineDoseSeriesFlow(browser) {
 // generic assertion here would pass while the user reads a machine code. The
 // specific one cannot.
 async function testMyProfileEditFormRenders(page) {
-  console.log("\n[25/32] My Profile -> Edit renders, and its HIV dropdown shows labels not stored codes (added 1 Oct 2026)");
+  console.log("\n[25/33] My Profile -> Edit renders, and its HIV dropdown shows labels not stored codes (added 1 Oct 2026)");
 
   // Named steps. A bare Playwright timeout says "element intercepts pointer
   // events" and nothing about WHICH of the four actions below it was, which is
@@ -3467,7 +3558,7 @@ async function testMyProfileEditFormRenders(page) {
 // and 9 MultiSelectChips render sites. If one of those ever starts receiving
 // objects, this is the flow that sees it.
 async function testContactEditFormRenders(page) {
-  console.log("\n[26/32] A contact's Edit sheet renders - the app's most shape-sensitive form (added 1 Oct 2026)");
+  console.log("\n[26/33] A contact's Edit sheet renders - the app's most shape-sensitive form (added 1 Oct 2026)");
 
   await nav(page, "Contacts");
   await dismissTransientBanners(page);
@@ -3555,7 +3646,7 @@ async function revealEncounterCard(page, title) {
 }
 
 async function testAddEncounterCrud(page) {
-  console.log("\n[29/32] Add encounter CRUD flow");
+  console.log("\n[29/33] Add encounter CRUD flow");
   const title = `Smoke Test Encounter ${Date.now()}`;
   await nav(page, "Encounter");
   await dismissTransientBanners(page);
@@ -3571,7 +3662,7 @@ async function testAddEncounterCrud(page) {
 }
 
 async function testAddTestingCrud(page) {
-  console.log("\n[30/32] Add testing record CRUD flow");
+  console.log("\n[30/33] Add testing record CRUD flow");
   const title = `Smoke Test Testing ${Date.now()}`;
   await nav(page, "Healthcare");
   await page.getByRole("tab", { name: "Testing", exact: true }).click({ timeout: 8000 });
@@ -3587,7 +3678,7 @@ async function testAddTestingCrud(page) {
 }
 
 async function testAddClinicVisitCrud(page) {
-  console.log("\n[31/32] Add clinic visit CRUD flow");
+  console.log("\n[31/33] Add clinic visit CRUD flow");
   const title = `Smoke Test Clinic Visit ${Date.now()}`;
   await nav(page, "Healthcare");
   await page.getByRole("tab", { name: "Clinic Visits", exact: true }).click({ timeout: 8000 });
@@ -3603,7 +3694,7 @@ async function testAddClinicVisitCrud(page) {
 }
 
 async function testAddMedicationCrud(page) {
-  console.log("\n[32/32] Add medication CRUD flow");
+  console.log("\n[32/33] Add medication CRUD flow");
   const name = `Smoke Test Medication ${Date.now()}`;
   await nav(page, "Medication");
   await dismissTransientBanners(page);
@@ -3618,7 +3709,7 @@ async function testAddMedicationCrud(page) {
 }
 
 async function testAddContactCrud(page) {
-  console.log("\n[28/32] Add contact CRUD flow");
+  console.log("\n[28/33] Add contact CRUD flow");
   const name = `Smoke Test Contact ${Date.now()}`;
   await nav(page, "Contacts");
   const addBtn = page.locator('[aria-label="Add contact"]').first();

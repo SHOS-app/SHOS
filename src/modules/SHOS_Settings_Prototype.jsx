@@ -555,6 +555,10 @@ function SettingsScreen({ onClose, isScreen, onExport, onImportClick, status, on
   const [showCSVExport, setShowCSVExport] = useState(false);
   const [showEncryptedExport, setShowEncryptedExport] = useState(false);
   const [showDevTools, setShowDevTools] = useState(false);
+  // 28 Dec — Developer diagnostics sit behind a labelled "Advanced" door so
+  // the everyday Settings counter stays clean; Settings search still jumps
+  // straight to Developer tools for anyone who knows what they want.
+  const [showAdvanced, setShowAdvanced] = useState(false);
   // CHANGED 1 Sep 2026 — Registries and Option lists merged into one
   // "Manage lists" entry (see ManageListsScreen's own comment).
   const [showManageLists, setShowManageLists] = useState(false);
@@ -975,7 +979,15 @@ function SettingsScreen({ onClose, isScreen, onExport, onImportClick, status, on
         {/* CHANGED 19 Aug 2026 — Developer tools is now real (storage
             overview + reset), moved out of the "Not built yet" group
             below. */}
-        <SettingsRow icon={Database} label="Developer tools" onClick={() => setShowDevTools(true)} />
+        <SettingsRow icon={Database} label="Advanced / diagnostics" dataTour="settings-advanced" onClick={() => setShowAdvanced((v) => !v)} />
+        {showAdvanced && (
+          <div style={{ borderTop: `1px solid ${darkMode ? DARK.border : NEUTRAL.border}`, background: darkMode ? DARK.surfaceVariant : NEUTRAL.surfaceVariant }}>
+            <div style={{ padding: "10px 16px 4px", fontSize: 11, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary, lineHeight: 1.45 }}>
+              {t("settings.advancedDesc", "Storage, sample data, integrity checks and the error log — tools the app uses when something needs investigating.")}
+            </div>
+            <SettingsRow icon={Database} label="Developer tools" onClick={() => setShowDevTools(true)} />
+          </div>
+        )}
         {/* ADDED 26 Aug 2026 - real ask: About/version screen. */}
         <SettingsRow icon={Info} label="About" onClick={() => setShowAbout(true)} dataTour="settings-about" />
         <SettingsRow icon={ShareNetwork} label="Share SHOS" onClick={() => setShowShare(true)} />

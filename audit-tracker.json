@@ -160,6 +160,6 @@
     "docs": "owner-approved banners + verified factual drift fixes (no deletions); exact-line comparison found no duplicated file bodies, only authority drift; docs/HISTORY.md verbatim preserved",
     "clutter_safe_batch": "optionListUsage SOURCES + labels/icons for ethnicity/build/locationType and zero-move reassociate guard; Stats CSV/loads/fists/kinks field fixes + honest date-range label + raw-key Customize removed; dead includeArchivedInContactCount and followUpNeeded removed; autoExportEnabled comment aligned",
     "guards": "optionListUsageCoverage.test.js (3), statsScreenCleanupGuard.test.js (3), snapshotFidelity.test.js (14)",
-    "developer_diagnostics_review": "read-only: 2,000 lines / 5 files, only 1 smoke flow touches Developer tools; protective owner-asked diagnostics, not clutter; recommendation pending owner decision (Advanced disclosure + one CI smoke flow)"
+    "developer_diagnostics_review": "owner chose Add door + fire drill: labelled 'Advanced / diagnostics' disclosure gates the Developer tools Settings row (search still jumps directly); new [33/33] diagnostics-fire-drill smoke flow plants a broken contact reference, drives orphan/anomaly checks and the error log note + export affordances; advancedDiagnosticsGuard.test.js (5); nothing deleted"
   }
 }

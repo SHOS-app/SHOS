@@ -787,18 +787,18 @@ for in-app clutter, and a read-only deep review of Developer diagnostics.
   while all gates passed. `build-apk.yml` and `play-aab.yml` now cache
   `~/.gradle/caches` + wrapper keyed on Gradle inputs; `ciWorkflowGuards` (19)
   pins it.
-- **Deep review — Developer diagnostics (read-only, no changes):** five files
-  (`DeveloperToolsScreen.jsx` 768, `ErrorLogScreen.jsx` 249,
+- **Developer diagnostics review → owner chose "Add door + fire drill":** five
+  files (`DeveloperToolsScreen.jsx` 768, `ErrorLogScreen.jsx` 249,
   `dataAnomalyScan.js` 424, `orphanReferenceCheck.js` 311,
-  `referenceRepair.js` 248 = **2,000 lines**), a diagnostic bay sitting in the
-  everyday Settings list while only **one** smoke flow (`sample-data-devtools`)
-  ever opens Developer tools — OrphanRow, anomaly scan, reference repair and
-  the error log are never driven end-to-end in CI. They are protective tools
-  born from real integrity incidents, not speculative clutter, so deletion is
-  not recommended. Two options for an owner decision: (a) tuck them behind a
-  clearly labelled "Advanced / diagnostics" disclosure, and (b) add one smoke
-  flow driving ErrorLogScreen + anomaly/orphan scan on a seeded fixture so the
-  2,000 lines are actually exercised.
+  `referenceRepair.js` 248 = **2,000 lines**) are protective tools born from
+  real integrity incidents, so nothing was deleted. Settings now puts the
+  "Developer tools" row behind a labelled **"Advanced / diagnostics"**
+  disclosure (Settings search still jumps straight to it), and a new
+  `[33/33] diagnostics-fire-drill` smoke flow imports a synthetic backup with
+  a deliberately broken contact reference, drives Check again / Toggle broken
+  references / Check records again, saves a synthetic error-log note and
+  asserts the Copy report + Export affordances. `advancedDiagnosticsGuard`
+  (5) pins both halves.
 
 **Owner-gated / deferred:** Play Console setup (Data Safety, health
   declaration, IARC, privacy URL, counsel review, closed test), device pass on
