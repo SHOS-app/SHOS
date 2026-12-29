@@ -33,8 +33,9 @@ the audit index lives in `docs/audits.md` with `audit-tracker.json`.
    version/link/path classes remain.
 3. **Owner-gated (unchanged):** adb device pass (owner does adb next), Play
    Console setup, real iOS Safari hardware check, private personal-data upgrade
-   track (L-148), decisions D2–D4. Developer diagnostics, B-tier, long-list
-   work, docs drift and guide/FAQ are CLOSED below — do not rehash.
+   track (L-148), open decisions D1/D4 (D2=A, D3=A, D5=A recorded below).
+   Developer diagnostics, B-tier, long-list work, docs drift and guide/FAQ are
+   CLOSED below — do not rehash.
 
 ## Closed — do not rehash (approved & shipped)
 
@@ -152,6 +153,12 @@ changes record schemas.
   health declaration, privacy URL, closed test), enrolling the existing
   private key as Play app-signing key for the AAB (`play-aab.yml` uses a
   separate upload key).
+- **Recorded 29 Dec (owner choices, do not re-litigate unless threat model changes):**
+  - **D2=A Auto Backup:** keep `allowBackup=true` as decided; keep honest disclosure. Revisit only with a device restore test plan.
+  - **D3=A PIN strength:** keep 4–6 digit handover lock (disclosed). D3=C (hardware-throttled/stronger unlock) parked as a dedicated batch only if threat model becomes “device seized and imaged”.
+  - **D5=A Root clutter:** move 24 mockups to `docs/mockups/` and retire/rename root `smoke-test.cjs` namesake when the cleanup batch runs (guarded).
+  - **D1 still open:** licence/disclosure standard (current LICENSE is conservative all-rights-reserved private alpha).
+  - **D4 still open:** counsel/Play declarations/Data Safety/IARC/privacy URL/BMAC terms/signing-key enrolment.
 
 **Batch A status (shipped 28 Dec):** Batch 0, 0b and A are implemented —
 isolated diagnostics, 7 quiet-hours unit tests, reference-keyed
