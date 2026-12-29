@@ -416,6 +416,26 @@ async function scenarioA(browser) {
       check(name, afterLess === 40, "Show less returns to the first page", `${afterLess} cards`);
     }
 
+    // 29 Dec — Testing was the last measured unbounded long list: 200 test
+    // rows / 1,730 DOM nodes on this fixture. Same visual-only paging as
+    // Encounters: full set still powers counts, search and bulk selection.
+    await nav(page, "Healthcare", 15000, { skipDismiss: true });
+    await page.waitForFunction(() => (document.body.innerText || "").includes("Untitled test"), undefined, { timeout: 15000 }).catch(() => {});
+    r.diagnostics.testingRows = await page.getByText("Untitled test", { exact: true }).count();
+    check(name, r.diagnostics.testingRows > 0 && r.diagnostics.testingRows <= 40,
+      "long Testing list renders one bounded page", `${r.diagnostics.testingRows} rows`);
+    check(name, (await page.getByText(/Showing 40 of 200 tests/i).count()) > 0,
+      "paged Testing list reports full-set total");
+    const testingMore = page.getByRole("button", { name: "Show more", exact: true }).first();
+    if (await testingMore.count()) {
+      await testingMore.click({ timeout: 10000 });
+      check(name, (await page.getByText("Untitled test", { exact: true }).count()) === 80,
+        "Testing Show more reveals one incremental page");
+      await page.getByRole("button", { name: "Show less", exact: true }).first().click({ timeout: 10000 });
+      check(name, (await page.getByText("Untitled test", { exact: true }).count()) === 40,
+        "Testing Show less returns to the first page");
+    }
+
     // Isolated Home mount: park on Healthcare (a real bottom-nav tab with no
     // encounter cards mounted), then click Home and time only Home's render.
     await nav(page, "Healthcare");
@@ -431,9 +451,16 @@ async function scenarioA(browser) {
     await nav(page, "Home", 15000, { skipDismiss: true });
     const tHomeClick = Date.now();
     r.diagnostics.homeClickActionabilityMs = tHomeClick - tHome;
-    await page.waitForFunction(() => (document.body.innerText || "").includes("Status at a glance"), undefined, { timeout: 15000 }).catch(() => {});
+    // 29 Dec — TYPE.sectionLabel is CSS textTransform: uppercase, so
+    // innerText yields "STATUS AT A GLANCE". A case-sensitive marker timed out
+    // at exactly 15,000 ms and was misreported as a 15 s Home render; Home
+    // actually commits in ~30-130 ms. Match case-insensitively and BOUND it.
+    await page.waitForFunction(() => /status at a glance/i.test(document.body.innerText || ""), undefined, { timeout: 15000 }).catch(() => {});
     r.diagnostics.homeRenderMs = Date.now() - tHomeClick;
     r.diagnostics.homeMountMs = Date.now() - tHome;
+    check(name, /status at a glance/i.test(await page.evaluate(() => document.body.innerText || "")),
+      "Home renders its status section", `${r.diagnostics.homeRenderMs} ms`);
+    check(name, r.diagnostics.homeRenderMs < 5000, "Home mount renders within bound", `${r.diagnostics.homeRenderMs} ms`);
     if (profiler) {
       const { profile } = await profiler.send("Profiler.stop");
       const counts = new Map();

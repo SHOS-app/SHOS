@@ -6,16 +6,18 @@ the audit index lives in `docs/audits.md` with `audit-tracker.json`.
 
 ## Current queue
 
-1. **Triage remaining measured follow-up defects from `docs/audits.md`:**
-   Home's separate ~15 s idle/off-main-thread render on a 1,000-encounter
-   fixture (CPU profile showed 264 DOM nodes, not repository or list cost),
-   and native notification timing on a real phone. Long lists were paged
-   (Encounters nav 5,621 → ~316 ms, 1,000 → 40 cards), quiet hours have pure
-   unit coverage, and readiness blind spots were fixed in the 28 Dec sixth
-   pass. Small tap targets were cut
-   from 12 outlier screens to 6 (all remaining are inline links exempt under
-   WCAG 2.5.8), and the real-device save-failure/circular-event blank-screen
-   defect was fixed with honest recovery actions.
+1. **Remaining measured follow-up from `docs/audits.md`:** native notification
+   timing on a real phone (device-only). The reported Home "~15 s idle render"
+   was traced on 29 Dec to a case-sensitive `waitForFunction` marker against
+   CSS-uppercased `innerText`: Home actually commits in **23 ms** (bound added).
+   Long lists are paged (Encounters nav 5,621 → ~316 ms, 1,000 → 40 cards;
+   Testing 200 rows → 40 with configurable 20/40/80/160 defaults); Global
+   Search caps at 30 results/type. Quiet hours have pure unit coverage and
+   crypto migration now has a failure-injection + retry smoke flow.
+   Small tap targets were cut from 12 outlier screens to 5 / 12 targets
+   (all remaining are inline links exempt under WCAG 2.5.8), and the real-
+   device save-failure/circular-event blank-screen defect was fixed with
+   honest recovery actions.
    Storage safety (no phantom writes, expired-Trash purge, near-quota warning),
    folder-permission memory, canonical location types + Untyped filter,
    dark-mode green Save/Add, the highest-count tap targets, Global Search
@@ -138,9 +140,11 @@ isolated diagnostics, 7 quiet-hours unit tests, reference-keyed
 `EncounterRepository` normalisation cache (3 tests), and accessible 40-card
 paged Encounters rendering (3 guard tests + 5 longevity behaviour checks).
 `encounterNavMs` 5,621 → ~316 ms and 1,000 → 40 rendered cards on the same
-fixture; 35/35 longevity checks green. Home's ~15 s idle/off-main-thread
-render is unchanged (CPU profile showed 264 DOM nodes and mostly idle samples)
-and remains a separate investigation, not claimed fixed.
+fixture. On 29 Dec the same paging contract was extended to Testing (200 rows
+→ 40, configurable `testingPageSize` 20/40/80/160 in Healthcare settings) and
+Home's "~15 s idle render" was disproved as a case-sensitive marker timeout:
+`homeRenderMs` 15,021 ms → **23 ms** with a real `< 5000` bound. Longevity
+sim now runs 41/41 checks green.
 
 **Closed (not in remainder):** duplicate fields / two entries for one concept,
 dark+CVD two-role colour safety (15 checks / 0 failures), small icon/compact

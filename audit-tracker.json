@@ -91,7 +91,7 @@
     "axe_violations": 0,
     "page_errors": 0,
     "header_icon_hit_targets_uniform_px": 44,
-    "remaining_sub_24px_target_outliers": 6,
+    "remaining_sub_24px_target_outliers": 5,
     "human_talkback_verdict": "still needed (adb focus gesture pass was inconclusive on 8 Dec)",
     "notes": "Demo data only; private reports in SHOS-artifacts/beta-sim/. Findings and fixes in docs/audits.md."
   },
@@ -142,7 +142,7 @@
     "owner_report": "Log all daily meds showed 'Your last change may not have saved' with low-storage advice on a small dataset; Medication Registry/Log/Inventory appeared blank; error log: structuredClone PointerEvent + storage-save-failed Converting circular structure to JSON (Window)",
     "fix": "safeJsonStringify() strips DOM events/cycles before encryption; save events carry cause+key; honest banner with Check saved data / Reload app; LogRepository.createWithStatus() truthful dose confirmation; error-log dedupe with repeatCount",
     "guards": "src/storage/saveFailureRecoveryGuard.test.js (4), src/components/smallTapTargetsGuard.test.js (4)",
-    "visual_parity_outliers": "12 screens / 73 targets -> 6 screens / 15 targets (all remaining are inline text links exempt under WCAG 2.5.8)"
+    "visual_parity_outliers": "12 screens / 73 targets -> 5 screens / 12 targets (measured 29 Dec; all remaining are inline text links exempt under WCAG 2.5.8)"
   },
   "readiness_fixes_28dec": {
     "date": "2026-12-28",
@@ -161,5 +161,14 @@
     "clutter_safe_batch": "optionListUsage SOURCES + labels/icons for ethnicity/build/locationType and zero-move reassociate guard; Stats CSV/loads/fists/kinks field fixes + honest date-range label + raw-key Customize removed; dead includeArchivedInContactCount and followUpNeeded removed; autoExportEnabled comment aligned",
     "guards": "optionListUsageCoverage.test.js (3), statsScreenCleanupGuard.test.js (3), snapshotFidelity.test.js (14)",
     "developer_diagnostics_review": "owner chose Add door + fire drill: labelled 'Advanced / diagnostics' disclosure gates the Developer tools Settings row (search still jumps directly); new [33/33] diagnostics-fire-drill smoke flow plants a broken contact reference, drives orphan/anomaly checks and the error log note + export affordances; advancedDiagnosticsGuard.test.js (5); nothing deleted"
+  },
+  "home_and_long_lists_29dec": {
+    "date": "2026-12-29",
+    "home_15s_disproved": "case-sensitive waitForFunction for 'Status at a glance' against CSS-uppercased innerText timed out at 15,000ms and was swallowed; case-insensitive marker + <5000 bound measured homeRenderMs 15,021 -> 23 ms, homeMountMs 352 ms",
+    "testing_paged": "testingPageSize 20/40/80/160 (default 40) in Healthcare settings; 200 rows / 1,730 DOM nodes -> 40 rows with Show more/less and full-set counts/search/bulk; testingListPaginationGuard.test.js (3)",
+    "crypto_failure_injection": "new [8/34] encrypt-migrate-fail smoke flow injects one localStorage failure on the encrypted write of a seeded legacy key, asserts plaintext survives and migrated stays false, then reloads and asserts clean retry; cryptoMigrationFailureGuard.test.js (1)",
+    "longevity_checks": "35 -> 41 checks, 0 failed",
+    "ios_safari_static_check": "no findLast/toSorted/Object.groupBy/text-wrap/scrollbar-gutter/dialog/showOpenFilePicker; only color-mix(in srgb) (Safari 16.2+), structuredClone + 100dvh (15.4+); real iOS Safari hardware check still owed",
+    "sub_24px_targets": "5 screens / 12 inline text links, all exempt under WCAG 2.5.8"
   }
 }

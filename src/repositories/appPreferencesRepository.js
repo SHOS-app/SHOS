@@ -166,6 +166,11 @@ export const DEFAULT_APP_PREFERENCES = {
   // screen-load setting: totals, statistics, search, bulk actions and
   // repository derivations always use the full dataset.
   encounterPageSize: 40,                    // 20 | 40 | 80 | 160
+  // 29 Dec — same screen-load setting for the Testing list, which renders
+  // every test row unbounded on a high-volume install (200 rows measured).
+  // Purely visual: search, counts, bulk selection and statistics still use
+  // the full dataset.
+  testingPageSize: 40,                      // 20 | 40 | 80 | 160
   encounterShowSessionSummaries: false,
   encounterShowArchived: false,
   // ADDED — real ask: "option/button to hide pregnancy tab if toggled

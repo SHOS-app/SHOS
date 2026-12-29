@@ -6,7 +6,7 @@
 // though it can switch the reproductive module off — Healthcare itself is
 // always reachable, unlike the old "no module screen when off" problem.
 import React, { useEffect, useRef } from "react";
-import { FONT_FAMILY, NEUTRAL_DARK as DARK } from "../../calculations/designTokens";
+import { DARK_TEXT_SAFE, FONT_FAMILY, NEUTRAL_DARK as DARK } from "../../calculations/designTokens";
 import { ACCENTS, NEUTRAL, RADIUS, TYPE } from "../../calculations/designTokens";
 import { CaretLeftIcon as ChevronLeft } from "@phosphor-icons/react";
 import { useDarkModePreference } from "../../calculations/darkModePreference";
@@ -119,6 +119,32 @@ function MenstrualTrackingToggleCard({ T, onChanged }) {
   );
 }
 
+function TestingPageSizeCard({ T, onChanged }) {
+  const { t } = useTranslation();
+  const [prefs, setPrefs] = useLoadedState(() => AppPreferencesRepository.getPreferences(), [], DEFAULT_APP_PREFERENCES);
+  const darkMode = useDarkModePreference();
+  const accent = darkMode ? DARK_TEXT_SAFE.healthcare : ACCENTS.healthcare;
+  return (
+    <div style={{ background: T.surface, border: `1px solid ${T.border}`, borderRadius: RADIUS.md, padding: 16, marginBottom: 12 }}>
+      <div style={{ fontSize: TYPE.control.fontSize, fontWeight: 600, color: T.textPrimary, marginBottom: 4 }}>
+        {t("testing.pageSizeDefault", "Tests shown at once")}
+      </div>
+      <div style={{ fontSize: 11, color: T.textSecondary, marginBottom: 12 }}>
+        {t("testing.pageSizeDesc", "Only changes how many test rows load on screen — counts, search, statistics and bulk actions still cover every record. Tap Show more for the rest.")}
+      </div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+        {[20, 40, 80, 160].map((n) => (
+          <div key={n} onClick={() => setPrefs(AppPreferencesRepository.update({ testingPageSize: n }))} role="button" tabIndex={0} aria-pressed={prefs.testingPageSize === n}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setPrefs(AppPreferencesRepository.update({ testingPageSize: n })); } }}
+            style={{ minHeight: 36, padding: "6px 14px", borderRadius: RADIUS.full, cursor: "pointer", fontSize: TYPE.control.fontSize, fontWeight: 600, border: `1px solid ${prefs.testingPageSize === n ? accent : T.border}`, color: prefs.testingPageSize === n ? accent : T.textSecondary, background: prefs.testingPageSize === n ? `${accent}15` : "transparent" }}>
+            {n}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function HealthcareSettingsScreen({ onClose, onOpenGeneralSettings, onPreferencesUpdated } = {}) {
   const { t } = useTranslation();
   const darkMode = useDarkModePreference();
@@ -140,10 +166,11 @@ export default function HealthcareSettingsScreen({ onClose, onOpenGeneralSetting
       </div>
       <div style={{ padding: 16 }}>
         <div style={{ fontSize: 12, color: T.textSecondary, marginBottom: 12, lineHeight: 1.45 }}>
-          {t("healthcare.settingsDesc", "Which Healthcare sections appear as buttons, and whether reproductive tracking is on.")}
+          {t("healthcare.settingsDesc", "Which Healthcare sections appear as buttons, how many test rows load at once, and whether reproductive tracking is on.")}
         </div>
         <MenstrualTrackingToggleCard T={T} onChanged={onPreferencesUpdated} />
         <HealthcareTabsCard T={T} onChanged={onPreferencesUpdated} />
+        <TestingPageSizeCard T={T} onChanged={onPreferencesUpdated} />
         {onOpenGeneralSettings && (
           <div onClick={() => { onClose?.(); onOpenGeneralSettings(); }} role="button" tabIndex={0}
             onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClose?.(); onOpenGeneralSettings(); } }}

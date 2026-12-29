@@ -695,10 +695,10 @@ controls (disclosure level vs widget tier, CLAUDE.md architecture rule #5).
 Obsolete or retired duplicates (`Testing.mostRecent`,
 `Encounter.myDoxyPepStatus`, `ClinicVisits.resultIds`, `followUpNeeded`,
 `Vaccination.clinicVisitIds`) are already out of the UI.
-- **Remaining (as of the 28 Dec fourth pass):** 6 sub-24px target outlier
-  screens / 15 targets, all inline text links exempt under WCAG 2.5.8;
+- **Remaining (measured 29 Dec):** 5 sub-24px target outlier screens /
+  12 targets, all inline text links exempt under WCAG 2.5.8;
   human TalkBack/airplane-mode/iOS checks. Long lists were paged in the fifth
-  pass below.
+  pass below and extended to Testing on 29 Dec.
 
 ### 28 Dec (sixth pass) — readiness audit, blind spots and release pipeline
 
@@ -800,10 +800,38 @@ for in-app clutter, and a read-only deep review of Developer diagnostics.
   asserts the Copy report + Export affordances. `advancedDiagnosticsGuard`
   (5) pins both halves.
 
+### 29 Dec (eighth pass) — Home false alarm, Testing paging, crypto failure drill
+
+- **Home "~15 s idle render" disproved:** the longevity simulator waited for
+  `"Status at a glance"` (mixed case) in `document.body.innerText`, but
+  `TYPE.sectionLabel` applies `textTransform: uppercase`, so the marker read
+  `"STATUS AT A GLANCE"`. `waitForFunction` timed out at exactly 15,000 ms,
+  was swallowed by `.catch(() => {})`, and reported a phantom 15 s render.
+  Case-insensitive matching plus a `< 5000` bound measured **23 ms** actual
+  Home commit (`homeMountMs` 352 ms); `homeRenderMs` 15,021 → 23 ms.
+- **Last unbounded long list paged:** Testing rendered all 200 rows / 1,730
+  DOM nodes on the 1,000-encounter volume fixture. Now uses the Encounters
+  visual-only paging contract (`testingPageSize` 20/40/80/160 default 40 in
+  Healthcare settings, Show more/less, full `entries`/`sorted` for counts,
+  search, statistics and bulk selection). Global Search already caps at 30
+  results per type, so no rendering cap was needed there. Longevity sim:
+  35 → **41 checks, 0 failed**, including Show more/less and full-set totals.
+- **Crypto migration failure-injection closed:** new `[8/34]
+  encrypt-migrate-fail` smoke flow seeds a legacy plaintext key, injects one
+  `localStorage.setItem` failure on its encrypted write, asserts the plaintext
+  survives and `migrated` stays false, then reloads and asserts the retry
+  encrypts it and completes. `cryptoMigrationFailureGuard` (1) and
+  `testingListPaginationGuard` (3) pin both.
+- **Static iOS Safari compatibility check:** no `findLast`, `toSorted`,
+  `Object.groupBy`, `text-wrap`, `scrollbar-gutter`, `<dialog>` or
+  `showOpenFilePicker` usage; the only newer CSS feature is `color-mix(in srgb,
+  …)` (Safari 16.2+), alongside `structuredClone` (15.4+) and `100dvh`
+  (15.4+ with `@supports` fallback). No code change needed; real iOS Safari
+  hardware check still owed.
+
 **Owner-gated / deferred:** Play Console setup (Data Safety, health
   declaration, IARC, privacy URL, counsel review, closed test), device pass on
-  the current build, human TalkBack, airplane mode, and the Fix-listed narrow
-  crypto migration failure-injection (does not run on a fresh `com.shos.secure`
-  install). Dated review folders (`docs/reviews/2026-11-17/`,
+  the current build, human TalkBack, airplane mode, and a real iOS Safari
+  hardware check. Dated review folders (`docs/reviews/2026-11-17/`,
   `docs/DESIGN-AUDIT.md`, root `AUDITS.md`, `PLAY_STORE_LISTING.md`) are now
   labelled historical in their headers rather than used as a current queue.

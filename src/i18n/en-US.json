@@ -195,6 +195,11 @@
     "titlePlaceholder": "e.g. Alex — coffee then back to theirs"
   },
   "testing": {
+    "pageSizeDefault": "Tests shown at once",
+    "pageSizeDesc": "Only changes how many test rows load on screen — counts, search, statistics and bulk actions still cover every record. Tap Show more for the rest.",
+    "showingCount": "Showing {shown} of {total} tests",
+    "showMore": "Show more",
+    "showLess": "Show less",
     "newTest": "New test",
     "editTest": "Edit test",
     "didYouMean": "Did you mean \"{suggestion}\"? You typed \"{typed}\".",
@@ -507,7 +512,7 @@
     "title": "Healthcare",
     "tabsLabel": "Healthcare sections",
     "settings": "Healthcare settings",
-    "settingsDesc": "Which Healthcare sections appear as buttons, and whether reproductive tracking is on.",
+    "settingsDesc": "Which Healthcare sections appear as buttons, how many test rows load at once, and whether reproductive tracking is on.",
     "testing": "Testing",
     "clinicVisits": "Clinic Visits",
     "vaccinations": "Vaccinations",

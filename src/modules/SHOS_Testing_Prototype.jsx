@@ -9,6 +9,7 @@ import EmptyState from "../components/EmptyState";
 import UndoToast from "../components/UndoToast";
 import StatusPill from "../components/StatusPill";
 import { useLoadedState, useLoadedMemo } from "../calculations/loadedRepositoryState";
+import { AppPreferencesRepository, DEFAULT_APP_PREFERENCES } from "../repositories/appPreferencesRepository";
 // FIXED 10 Sep 2026 — real bug found by adding ESLint to the project:
 // findClosestMatch (the "did you mean?" typo-suggestion check, used
 // below) was called but never imported — every other module's own
@@ -1661,6 +1662,28 @@ function TestingLanding({ onOpen, onAdd, T, tests, rankById, refresh, deleteToas
   const entries = useMemo(() => selectMode
     ? sorted.map((t) => ({ key: t.id, tests: [t], single: true }))
     : groupPositiveTests(sorted, resultNameById), [sorted, selectMode, resultNameById]);
+  // 29 Dec — bound how many test ROWS render on screen (200 rows / 1,730 DOM
+  // nodes measured on a high-volume fixture). `entries` stays the full set,
+  // so counts, search, Select all / bulk archive+delete and statistics never
+  // lose hidden records. Only the DOM slice is paged, before grouping so
+  // unrendered months never leave empty headers behind.
+  const [prefs] = useLoadedState(() => AppPreferencesRepository.getPreferences(), [], DEFAULT_APP_PREFERENCES);
+  const PAGE_SIZE = [20, 40, 80, 160].includes(prefs.testingPageSize) ? prefs.testingPageSize : 40;
+  const [visibleLimit, setVisibleLimit] = useState(PAGE_SIZE);
+  const showMoreRef = useRef(null);
+  const showLessRef = useRef(null);
+  useEffect(() => { setVisibleLimit(PAGE_SIZE); }, [entries, PAGE_SIZE]);
+  const pagedEntries = useMemo(() => entries.slice(0, visibleLimit), [entries, visibleLimit]);
+  const hasMoreTests = entries.length > visibleLimit;
+  const handleShowMore = () => {
+    const next = visibleLimit + PAGE_SIZE;
+    setVisibleLimit(next);
+    requestAnimationFrame(() => (entries.length > next ? showMoreRef.current : showLessRef.current)?.focus());
+  };
+  const handleShowLess = () => {
+    setVisibleLimit(PAGE_SIZE);
+    requestAnimationFrame(() => showMoreRef.current?.focus());
+  };
   const [selectedIds, setSelectedIds] = useState([]);
   const [confirmingBulkDelete, setConfirmingBulkDelete] = useState(false);
   const toggleSelected = (id) => setSelectedIds((ids) => ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]);
@@ -1796,7 +1819,7 @@ function TestingLanding({ onOpen, onAdd, T, tests, rankById, refresh, deleteToas
           separate card component, but the fix is identical: only the
           CONTAINER's own display mode changes on desktop. */}
       {isDesktopWidth ? (
-        <div style={{ padding: "12px 16px 100px" }}>
+        <div id="testing-list" style={{ padding: "12px 16px 100px" }}>
           {sorted.length === 0 && (
             <EmptyState
               T={T}
@@ -1805,8 +1828,9 @@ function TestingLanding({ onOpen, onAdd, T, tests, rankById, refresh, deleteToas
           )}
           {/* ADDED — real ask: desktop grid grouped consecutively by
               month, see dateGrouping.js — `sorted` is already newest-
-              first, so this is a plain contiguous grouping. */}
-          {groupConsecutive(entries, (e) => monthLabel(e.tests[0].date)).map((group) => (
+              first, so this is a plain contiguous grouping. Page BEFORE
+              grouping so empty month headings never appear. */}
+          {groupConsecutive(pagedEntries, (e) => monthLabel(e.tests[0].date)).map((group) => (
             <div key={group.key} style={{ marginBottom: 16 }}>
               <div style={{ ...TYPE.sectionLabel, color: T.textSecondary, marginBottom: 8 }}>{group.key}</div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(380px, 1fr))", gap: 10 }}>
@@ -1816,14 +1840,35 @@ function TestingLanding({ onOpen, onAdd, T, tests, rankById, refresh, deleteToas
           ))}
         </div>
       ) : (
-        <div style={{ padding: "12px 16px 100px", display: "flex", flexDirection: "column", gap: 10 }}>
+        <div id="testing-list" style={{ padding: "12px 16px 100px", display: "flex", flexDirection: "column", gap: 10 }}>
           {sorted.length === 0 && (
             <EmptyState
               T={T}
               message={query.trim() ? tr("testing.noTestsMatchSearch", "No tests match your search.") : tr("testing.emptyList", "No tests logged yet. Tap + to add one.")}
             />
           )}
-          {entries.map(renderEntry)}
+          {pagedEntries.map(renderEntry)}
+        </div>
+      )}
+      {(hasMoreTests || visibleLimit > PAGE_SIZE) && (
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, marginTop: 12 }}>
+          <div style={{ fontSize: 12, color: T.textSecondary }}>
+            {tr("testing.showingCount", "Showing {shown} of {total} tests", { shown: pagedEntries.length, total: entries.length })}
+          </div>
+          <div style={{ display: "flex", gap: 8 }}>
+            {hasMoreTests && (
+              <button ref={showMoreRef} type="button" onClick={handleShowMore} aria-expanded={false} aria-controls="testing-list"
+                style={{ minHeight: 44, padding: "8px 18px", borderRadius: radius.full, border: `1px solid ${T.healthcare}`, background: T.surface, color: T.healthcare, fontSize: TYPE.control.fontSize, fontWeight: 700, cursor: "pointer", fontFamily: FONT_FAMILY }}>
+                {tr("testing.showMore", "Show more")}
+              </button>
+            )}
+            {visibleLimit > PAGE_SIZE && (
+              <button ref={showLessRef} type="button" onClick={handleShowLess} aria-expanded={true} aria-controls="testing-list"
+                style={{ minHeight: 44, padding: "8px 18px", borderRadius: radius.full, border: `1px solid ${T.border}`, background: T.surface, color: T.textPrimary, fontSize: TYPE.control.fontSize, fontWeight: 700, cursor: "pointer", fontFamily: FONT_FAMILY }}>
+                {tr("testing.showLess", "Show less")}
+              </button>
+            )}
+          </div>
         </div>
       )}
       </>
