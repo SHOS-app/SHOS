@@ -8,9 +8,10 @@ import fs from "node:fs";
 import path from "node:path";
 
 const ROOT = process.cwd();
-const mocks = fs.readdirSync(ROOT)
+const MOCKS_DIR = path.join(ROOT, "docs", "mockups");
+const mocks = fs.readdirSync(MOCKS_DIR)
   .filter((f) => f.endsWith(".html"))
-  .map((f) => ({ name: f, src: fs.readFileSync(path.join(ROOT, f), "utf8") }));
+  .map((f) => ({ name: f, src: fs.readFileSync(path.join(MOCKS_DIR, f), "utf8") }));
 
 describe("mockup hygiene", () => {
   it("finds the mockup set", () => {

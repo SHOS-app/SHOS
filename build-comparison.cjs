@@ -1,8 +1,8 @@
-// Generates SHOS-V2/all-modules-card-comparison.html
+// Generates docs/mockups/all-modules-card-comparison.html
 // Renders every card design from all 8 module mockups in one file, each module's
 // CSS scoped under .mod-<name> (incl. its :root vars) so nothing collides.
 const fs = require('fs');
-const base = './';
+const base = __dirname + '/docs/mockups/';
 
 const MODULES = [
   { file: 'healthcare-sti-test-card.html', name: 'sti', title: 'Healthcare · STI tests', note: 'Reference grammar: dot, byline, summary state line (BOOKED/PENDING/POSITIVE/NEGATIVE/OVERDUE/VOID), ctx-groups with colour bar + tint, ghost chips, btn-sm actions, episode tag.' },
@@ -117,5 +117,5 @@ ${bodyOut.join('\n\n')}
 `;
 
 fs.writeFileSync(base + 'all-modules-card-comparison.html', doc);
-console.log('written all-modules-card-comparison.html,', Math.round(doc.length / 1024) + 'KB');
+console.log('written docs/mockups/all-modules-card-comparison.html,', Math.round(doc.length / 1024) + 'KB');
 MODULES.forEach(m => console.log(m.name + ': ' + extractCards(fs.readFileSync(base + m.file, 'utf8')).length + ' cards'));
