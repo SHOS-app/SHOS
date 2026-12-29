@@ -927,6 +927,28 @@ Owner approved "fix 1–7 + preventive guards" after the multi-role assessment.
 - **Preventive:** `publishedWordsGuard.test.js` enforces version metadata, no hardcoded old version in bug report, no frozen latest APK links, privacy-policy reset path/date sanity, README/licence/security/template presence. `docs/CHANGE-PROCEDURE.md` now documents the two-way published-surface rule.
 - **Still owner-gated / not fixed here:** licence choice beyond conservative default (D1), Android Auto Backup policy (D2), PIN strength (D3), counsel/Play declarations (D4), root mockup clutter / old root `smoke-test.cjs` namesake (D5), full 3-model audit report capture.
 
+### 29 Dec (thirteenth pass) — D1/D4 read-only decision briefs
+
+Owner asked to consider the licence and Play/legal decisions before adb.
+Prepared private `SHOS-artifacts/play-prep/d1-d4-decision-brief-29dec.md`
+(public-safe process record) with completion markers.
+
+- **Verified read-only:** privacy-policy URL returns 200; `play-aab.yml` runs
+  the full gate, installs upload-key secrets, builds `bundleRelease` with a
+  bumped `versionCode`, and uploads a 14-day AAB artifact without touching the
+  `secure` APK path; local AAB signer matches the replaceable upload key
+  fingerprint; app-signing key fingerprint recorded privately; Data Safety
+  draft matches shipped HTTPS outbound paths (`api.github.com`, Nominatim,
+  postcodes.io, optional user-typed endpoint); BMAC link is in-app only and
+  needs Play-terms confirmation before any listing use.
+- **Not done (owner-only):** counsel send, Play Support account-type answer,
+  Console account/fee, signing-key enrolment, AAB upload, declarations/IARC,
+  closed test, publication, and any licence change. No code changed.
+- **Open questions flagged in the brief:** does Play count transient lookups
+  as shared vs collected; account type; counsel answer on DoxyPEP wording;
+  tester emails; whether to align `public/landing.html` with the habits-diary
+  listing draft; BMAC donation-link terms.
+
 **Owner-gated / deferred:** Play Console setup (Data Safety, health
   declaration, IARC, privacy URL, counsel review, closed test), device pass on
   the current build, human TalkBack, airplane mode, and a real iOS Safari
