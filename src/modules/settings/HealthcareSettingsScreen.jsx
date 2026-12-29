@@ -124,6 +124,10 @@ function TestingPageSizeCard({ T, onChanged }) {
   const [prefs, setPrefs] = useLoadedState(() => AppPreferencesRepository.getPreferences(), [], DEFAULT_APP_PREFERENCES);
   const darkMode = useDarkModePreference();
   const accent = darkMode ? DARK_TEXT_SAFE.healthcare : ACCENTS.healthcare;
+  const choose = async (n) => {
+    setPrefs(await AppPreferencesRepository.update({ testingPageSize: n }));
+    onChanged?.();
+  };
   return (
     <div style={{ background: T.surface, border: `1px solid ${T.border}`, borderRadius: RADIUS.md, padding: 16, marginBottom: 12 }}>
       <div style={{ fontSize: TYPE.control.fontSize, fontWeight: 600, color: T.textPrimary, marginBottom: 4 }}>
@@ -134,8 +138,8 @@ function TestingPageSizeCard({ T, onChanged }) {
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
         {[20, 40, 80, 160].map((n) => (
-          <div key={n} onClick={() => setPrefs(AppPreferencesRepository.update({ testingPageSize: n }))} role="button" tabIndex={0} aria-pressed={prefs.testingPageSize === n}
-            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setPrefs(AppPreferencesRepository.update({ testingPageSize: n })); } }}
+          <div key={n} onClick={() => choose(n)} role="button" tabIndex={0} aria-pressed={prefs.testingPageSize === n}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(n); } }}
             style={{ minHeight: 36, padding: "6px 14px", borderRadius: RADIUS.full, cursor: "pointer", fontSize: TYPE.control.fontSize, fontWeight: 600, border: `1px solid ${prefs.testingPageSize === n ? accent : T.border}`, color: prefs.testingPageSize === n ? accent : T.textSecondary, background: prefs.testingPageSize === n ? `${accent}15` : "transparent" }}>
             {n}
           </div>
