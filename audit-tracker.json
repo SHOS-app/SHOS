@@ -193,5 +193,22 @@
     "fixes": "WidgetPrefs.java:104 deletes both Tink keyset pref files alongside shos_widget_prefs on Keystore-loss retry (widgetPrefsRecoveryGuard 2); continuedMonthLabel() labels a truncated month '(continued)' only when next full-set record is same month (dateGrouping.test 8); published-copy drift fixed across USER-GUIDE/network_security_config/cryptoService/PrivacyScreen/index.html/RELEASE-DECISIONS; published SHOS-secure-94bd3c5 APK verified with aapt (targetSdk 36, no debuggable, no WebView debugging) pinned by releaseApkHardeningGuard (1)",
     "disclosures": "docs/USER-GUIDE.md honest 'what on-device does not cover': Android Auto Backup file list + E2EE condition, exports, OS surfaces, PIN entropy, grace/biometric DK copies, web fallback",
     "accepted": "no contest entry, no on-device AI, no cert pinning, no virtualization, allowBackup rules unchanged (3 Dec decision), two privacy controls separate, Anonymise retained, page-size tiers retained"
+  },
+  "device_pass_29dec": {
+    "date": "2026-12-29",
+    "apk_commit": "38429b9",
+    "sha_verified": "published secure checksum af985c8b00ebb9f7dc36e5330ef4f96177e49baab6358e47363d8b6fd3003781 matched local download; CI all four workflows green",
+    "install": "pass (adb install -r, version 0.3.0)",
+    "upgrade_counts_and_integrity": "pass (all live counts preserved, Broken references: None found, no new error-log entries)",
+    "restore_round_trip": "pass (fresh 732-record backup exported to physical device storage, Replace all data through real UI, identical counts, no new errors)",
+    "advanced_diagnostics_door": "pass (Support row, description, nested Developer tools)",
+    "paged_encounters": "pass (40 of 76 -> Show more -> 76 of 76 -> Show less -> 40; 20/40/80/160 setting)",
+    "testing_page_size": "pass (Tests shown at once 20/40/80/160 in Healthcare settings)",
+    "notifications": "exact alarms allowed, TimedNotificationPublisher alarms scheduled; test notification after force-stop inconclusive; unsampled timing owed",
+    "privacy_state": "screenshots allowed by default (disclosed), App Lock off / no PIN, disclosure level Detailed, Anonymise ON masked Home newest contact then restored to OFF",
+    "widgets": "11 providers registered, 0 placements at baseline; re-add/tier/tap checks owed to owner (adb cannot place widgets)",
+    "constraints": "no unlock, no rotation change, owner's other open app untouched, MAA Redux kept open, airplane mode skipped, human TalkBack owed, private evidence only",
+    "private_findings": "baseline error log showed L-148 circular/DOM-event junk-field symptom (no new errors on new build; private cleanup track only); possible Anonymise masking gap on one Home recent-activity row pending owner decision",
+    "private_evidence": "SHOS-artifacts/device-pass-29dec/"
   }
 }

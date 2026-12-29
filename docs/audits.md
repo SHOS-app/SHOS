@@ -972,6 +972,39 @@ Prepared private `SHOS-artifacts/play-prep/d1-d4-decision-brief-29dec.md`
   decisions. No fee, account, enrolment, upload, declarations, counsel email or
   publication performed.
 
+### 29 Dec (sixteenth pass) — device pass on the current build
+
+Owner enabled adb. L-144 constraints honoured: no unlock, no rotation change,
+the owner's other open app untouched; airplane mode skipped; human TalkBack
+left to the owner. All screenshots, backups, logcat and UI dumps stayed in
+private `SHOS-artifacts/device-pass-29dec/`.
+
+- **Verified from the Actions API at run time** (not a remembered prefix):
+  `SHOS-secure-38429b9...apk` SHA-256 `af985c8b…003781` matched the published
+  checksum; CI on `38429b9` green; `adb install -r` Success.
+- **PASS:** in-place upgrade preserved all record counts and "Broken
+  references: None found"; full backup/restore round-trip through the real
+  Replace all data UI (732 records verified) with identical counts and no
+  new errors; Advanced / diagnostics door + disclosure text + nested
+  Developer tools row; paged Encounters ("Showing 40 of 76 activities" →
+  Show more → "Showing 76 of 76" → Show less → 40); Encounter settings
+  20/40/80/160; Healthcare "Tests shown at once" 20/40/80/160; notifications
+  allowed with exact alarms and scheduled `TimedNotificationPublisher` alarms;
+  Anonymise mode masking Home's newest contact (turned back off afterwards).
+- **Confirmed as disclosed:** "Allow screenshots" default-on (screencap
+  works); App Lock off with no PIN set; disclosure level Detailed.
+- **Owed / inconclusive:** human TalkBack swipe, airplane mode (skipped),
+  re-adding widgets (0 SHOS widget placements at baseline; adb cannot place
+  them), the "Check saved data"/"Reload app" recovery dialog (guard-tested
+  only), unsampled notification timing, and WidgetPrefs Keystore-loss
+  recovery (needs a real Android backup restore). The process-death pass was
+  not repeated (covered 27–28 Dec) to avoid global developer-setting changes.
+- **Private findings for owner decision (details stay private):** baseline
+  error log carried the legacy circular/DOM-event junk-field symptom from
+  L-148 — no new errors appeared on the new build; and a possible Anonymise
+  masking gap on one Home recent-activity row. Sanitised outcome:
+  `SHOS-artifacts/device-pass-29dec/OUTCOME.md`.
+
 **Owner-gated / deferred:** Play Console setup (Data Safety, health
   declaration, IARC, privacy URL, counsel review, closed test), device pass on
   the current build, human TalkBack, airplane mode, and a real iOS Safari
