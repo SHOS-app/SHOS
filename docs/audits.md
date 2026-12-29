@@ -831,6 +831,33 @@ for in-app clutter, and a read-only deep review of Developer diagnostics.
   (15.4+ with `@supports` fallback). No code change needed; real iOS Safari
   hardware check still owed.
 
+### 29 Dec (ninth pass) — second-model challenge, Healthcare list consistency, FHIR proof
+
+Owner priority `2&3>5>4` (FHIR integrity + Healthcare consistency first, then
+store polish, then tablet layout).
+
+- **Read-only second-model challenge of the 29 Dec batch** (free tier first,
+  exchange in `~/.shos-session-bus/exchanges.jsonl`): two valid findings were
+  applied in `5e74144` — `role="status" aria-live="polite"` on both pager
+  "Showing X of Y" lines, and honest wording that `homeRenderMs` measures
+  time-to-visible-status-text, not a full React render-cost profile. The other
+  three claims (wrong-key failure injection, paged Select all, deep-link miss)
+  were disproved against real code.
+- **Healthcare list consistency (measured, not speculative):** all five lists
+  (Testing, Clinic Visits, Symptom Log, Vaccinations, Measurements) now use one
+  translated live bulk-selection count (`common.selectedCount`,
+  `role="status" aria-live="polite"`) and one translated `aria-label` on their
+  list search input (4 previously had placeholder-only hardcoded English).
+  The duplicate `testing.selectedCount` key was retired. Demo-seed measurement
+  showed 167–259 DOM nodes per sub-tab, so no speculative paging was added
+  beyond the measured Testing list. `healthcareListConsistencyGuard.test.js`
+  (4) pins both directions plus full-set Select all across all five.
+- **FHIR import integrity proof (already shipped in `e6dd1e3`, no new code):**
+  all four historically logged defects are fixed and pinned by 12 tests —
+  single-write `create(row, { archived: true })`, count-only dose unit check,
+  `wk`/`mo` frequency divided into the custom interval, and
+  `useOverlayBackHandler` while busy. Re-verified rather than re-fixed.
+
 **Owner-gated / deferred:** Play Console setup (Data Safety, health
   declaration, IARC, privacy URL, counsel review, closed test), device pass on
   the current build, human TalkBack, airplane mode, and a real iOS Safari

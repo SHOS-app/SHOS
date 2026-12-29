@@ -24,6 +24,9 @@ the audit index lives in `docs/audits.md` with `audit-tracker.json`.
    Filter & Sort menu, two-role dark+CVD colour safety (15 checks / 0 failures),
    the plain-English About changelog, and duplicate-field/entry consolidation
    were shipped in the 28 Dec batches.
+   On 29 Dec the owner set the B-tier order `2&3>5>4`: FHIR integrity +
+   Healthcare list consistency first (both done/verified), then store polish,
+   then tablet layout. Widget redesign was already shipped on 20 Oct.
 2. **Remaining device-only release checks** (human/owner-gated; TalkBack left
    for end/later by owner instruction): airplane-mode pass (skipped at owner
    request), unsampled notification-timing checks (early-dose cancellation,

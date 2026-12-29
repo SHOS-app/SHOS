@@ -1730,7 +1730,7 @@ function TestingLanding({ onOpen, onAdd, T, tests, rankById, refresh, deleteToas
       {/* ADDED 26 Aug 2026 — real ask: bulk action toolbar. */}
       {selectMode && (
         <div style={{ background: "#1B1B1F", padding: "10px 16px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <span style={{ fontSize: TYPE.control.fontSize, color: "#FFFFFF", fontWeight: 600 }}>{tr("testing.selectedCount", "{count} selected", { count: selectedIds.length })}</span>
+          <span role="status" aria-live="polite" style={{ fontSize: TYPE.control.fontSize, color: "#FFFFFF", fontWeight: 600 }}>{tr("common.selectedCount", "{count} selected", { count: selectedIds.length })}</span>
           <div style={{ display: "flex", gap: 16 }}>
             {/* ADDED 1 Sep 2026 — real ask: "option to select all...
                 rather than manual 1 by 1", scoped to whatever's

@@ -170,5 +170,12 @@
     "longevity_checks": "35 -> 41 checks, 0 failed",
     "ios_safari_static_check": "no findLast/toSorted/Object.groupBy/text-wrap/scrollbar-gutter/dialog/showOpenFilePicker; only color-mix(in srgb) (Safari 16.2+), structuredClone + 100dvh (15.4+); real iOS Safari hardware check still owed",
     "sub_24px_targets": "5 screens / 12 inline text links, all exempt under WCAG 2.5.8"
+  },
+  "healthcare_consistency_and_challenge_29dec": {
+    "date": "2026-12-29",
+    "owner_priority": "2&3>5>4 (FHIR integrity + Healthcare consistency first, then store polish, then tablet layout)",
+    "second_model_challenge": "free-tier Gemini challenge recorded in ~/.shos-session-bus/exchanges.jsonl; 2 valid findings applied in 5e74144 (live pager status + honest homeRenderMs wording), 3 claims disproved against real code",
+    "healthcare_list_consistency": "all 5 Healthcare lists unified on common.selectedCount with role=status aria-live=polite and translated aria-label on search; testing.selectedCount duplicate retired; no speculative paging (demo seed 167-259 nodes/sub-tab); healthcareListConsistencyGuard.test.js (4)",
+    "fhir_integrity_proof": "all 4 historically logged defects already shipped in e6dd1e3 and pinned by 12 tests (single-write archived create, count-unit check, wk/mo interval, useOverlayBackHandler); re-verified, no new code"
   }
 }

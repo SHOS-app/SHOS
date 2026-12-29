@@ -924,7 +924,7 @@ function VaccinationsLanding({ onOpen, onAdd, T, tr, vaccinations, refresh, dele
       {/* ADDED 26 Aug 2026 — real ask: bulk action toolbar. */}
       {selectMode && (
         <div style={{ background: "#1B1B1F", padding: "10px 16px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <span style={{ fontSize: TYPE.control.fontSize, color: "#FFFFFF", fontWeight: 600 }}>{selectedIds.length} selected</span>
+          <span role="status" aria-live="polite" style={{ fontSize: TYPE.control.fontSize, color: "#FFFFFF", fontWeight: 600 }}>{tr("common.selectedCount", "{count} selected", { count: selectedIds.length })}</span>
           <div style={{ display: "flex", gap: 16 }}>
             {/* ADDED 1 Sep 2026 — real ask: "option to select all...
                 rather than manual 1 by 1", scoped to whatever's
@@ -968,7 +968,7 @@ function VaccinationsLanding({ onOpen, onAdd, T, tr, vaccinations, refresh, dele
       )}
       {/* ADDED 26 Aug 2026 — real ask: search within module. */}
       <div style={{ padding: "8px 16px 0" }}>
-        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search vaccinations"
+        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("vaccinations.searchVaccinations", "Search vaccinations")} aria-label={tr("vaccinations.searchVaccinations", "Search vaccinations")}
           style={{ width: "100%", padding: "8px 12px", borderRadius: radius.sm, border: `1px solid ${T.border}`, background: T.surfaceVariant, color: T.textPrimary, fontFamily: FONT_FAMILY, fontSize: TYPE.control.fontSize, boxSizing: "border-box" }} />
       </div>
       <div aria-live="polite" aria-atomic="true" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0,0,0,0)", whiteSpace: "nowrap" }}>

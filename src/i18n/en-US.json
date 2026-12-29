@@ -304,7 +304,6 @@
     "lastUpdated": "Last updated",
     "done": "Done",
     "select": "Select",
-    "selectedCount": "{count} selected",
     "selectAll": "Select all",
     "deselectAll": "Deselect all",
     "exportTest": "Export test",
@@ -368,6 +367,7 @@
     "episode": "Episode"
   },
   "vaccinations": {
+    "searchVaccinations": "Search vaccinations",
     "logVaccination": "Log vaccination",
     "editVaccination": "Edit vaccination",
     "addVaccination": "Add vaccination",
@@ -397,6 +397,7 @@
     "emptyState": "No vaccinations logged yet. Tap + to add one."
   },
   "clinicVisits": {
+    "searchClinicVisits": "Search clinic visits",
     "newVisit": "New visit",
     "editVisit": "Edit visit",
     "cliniciansOptional": "Clinician(s) (optional)",
@@ -440,6 +441,7 @@
     "noHIVTestLoggedYet": "No HIV test logged yet"
   },
   "common": {
+    "selectedCount": "{count} selected",
     "generalSettings": "General settings",
     "save": "Save",
     "saving": "Saving…",
@@ -453,7 +455,6 @@
     "done": "Done",
     "select": "Select",
     "export": "Export",
-    "selectedCount": "{count} selected",
     "selectAll": "Select all",
     "deselectAll": "Deselect all",
     "removeAttachment": "Remove attachment",
@@ -990,10 +991,12 @@
     "addEpisode": "Add episode"
   },
   "symptomLog": {
+    "searchEntries": "Search symptom entries",
     "logSymptom": "Log symptom",
     "editSymptom": "Edit symptom entry"
   },
   "measurements": {
+    "searchMeasurements": "Search by type",
     "title": "Measurements",
     "addMeasurement": "Add measurement",
     "editMeasurement": "Edit measurement",

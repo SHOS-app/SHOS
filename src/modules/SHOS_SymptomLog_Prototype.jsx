@@ -568,6 +568,7 @@ function EntryDetail({ entryId, onBack, onEdit, T, triggerDelete, refresh }) {
 }
 
 function SymptomLogLanding({ onOpen, onAdd, T, entries, refresh, deleteToast, undoDelete, redoDelete, triggerDelete }) {
+  const { t: tr } = useTranslation();
   // CHANGED — Phase 2 encryption groundwork: SymptomsRegistry is now
   // async — resolved once here (via useLoadedMemo, so it stays a
   // one-time load rather than adding lag to the live search box below),
@@ -726,7 +727,7 @@ function SymptomLogLanding({ onOpen, onAdd, T, entries, refresh, deleteToast, un
       {/* ADDED 26 Aug 2026 — real ask: bulk action toolbar. */}
       {selectMode && (
         <div style={{ background: "#1B1B1F", padding: "10px 16px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <span style={{ fontSize: TYPE.control.fontSize, color: "#FFFFFF", fontWeight: 600 }}>{selectedIds.length} selected</span>
+          <span role="status" aria-live="polite" style={{ fontSize: TYPE.control.fontSize, color: "#FFFFFF", fontWeight: 600 }}>{tr("common.selectedCount", "{count} selected", { count: selectedIds.length })}</span>
           <div style={{ display: "flex", gap: 16 }}>
             {/* ADDED 1 Sep 2026 — real ask: "option to select all...
                 rather than manual 1 by 1", scoped to whatever's
@@ -766,7 +767,7 @@ function SymptomLogLanding({ onOpen, onAdd, T, entries, refresh, deleteToast, un
           module-colored, matching every other module's pattern. */}
       {/* ADDED 26 Aug 2026 — real ask: search within module. */}
       <div style={{ padding: "8px 16px 0" }}>
-        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search symptom entries"
+        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("symptomLog.searchEntries", "Search symptom entries")} aria-label={tr("symptomLog.searchEntries", "Search symptom entries")}
           style={{ width: "100%", padding: "8px 12px", borderRadius: radius.sm, border: `1px solid ${T.border}`, background: T.surfaceVariant, color: T.textPrimary, fontFamily: FONT_FAMILY, fontSize: TYPE.control.fontSize, boxSizing: "border-box" }} />
       </div>
       {/* ADDED 7 Oct 2026 (t096) — subtle, dismissable banner for symptoms still

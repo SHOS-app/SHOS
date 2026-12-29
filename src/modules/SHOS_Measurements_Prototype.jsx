@@ -923,7 +923,7 @@ function MeasurementsLanding({ onOpen, onAdd, onAddType, onOpenPreferences, T, t
       )}
       {selectMode && (
         <div style={{ background: "#1B1B1F", padding: "10px 16px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <span style={{ fontSize: TYPE.control.fontSize, color: "#FFFFFF", fontWeight: 600 }}>{tr("common.selectedCount", "{count} selected", { count: selectedIds.length })}</span>
+          <span role="status" aria-live="polite" style={{ fontSize: TYPE.control.fontSize, color: "#FFFFFF", fontWeight: 600 }}>{tr("common.selectedCount", "{count} selected", { count: selectedIds.length })}</span>
           <div style={{ display: "flex", gap: 16 }}>
             <span role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} onClick={() => setSelectedIds(selectedIds.length === allVisibleIds.length ? [] : allVisibleIds)}
               style={{ fontSize: TYPE.control.fontSize, color: "#FFFFFF", fontWeight: 600, cursor: "pointer"}}>
@@ -955,7 +955,7 @@ function MeasurementsLanding({ onOpen, onAdd, onAddType, onOpenPreferences, T, t
         />
       )}
       <div style={{ padding: "8px 16px 0" }}>
-        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by type"
+        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("measurements.searchMeasurements", "Search by type")} aria-label={tr("measurements.searchMeasurements", "Search by type")}
           style={{ width: "100%", padding: "8px 12px", borderRadius: radius.full, border: `1px solid ${T.border}`, background: T.surfaceVariant, color: T.textPrimary, fontFamily: FONT_FAMILY, fontSize: TYPE.control.fontSize, boxSizing: "border-box" }} />
       </div>
       <div aria-live="polite" aria-atomic="true" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0,0,0,0)", whiteSpace: "nowrap" }}>
