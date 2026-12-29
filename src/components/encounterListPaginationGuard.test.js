@@ -34,6 +34,6 @@ describe("Encounters list pagination contracts", () => {
     expect(src).toMatch(/aria-expanded=\{true\}/);
     expect(src).toMatch(/role="status" aria-live="polite"[^>]*>\{tr\("encounters\.selectedCount"/);
     expect(src).toMatch(/visible\.length > next \? showMoreRef\.current : showLessRef\.current/);
-    expect(src).toMatch(/tr\("encounters\.showingCount", "Showing \{shown\} of \{total\} activities"/);
+    expect(src).toMatch(/role="status" aria-live="polite"[^>]*>\s*\{tr\("encounters\.showingCount"/);
   });
 });

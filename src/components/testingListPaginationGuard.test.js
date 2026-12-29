@@ -34,7 +34,7 @@ describe("Testing list pagination contracts", () => {
     expect(src).toMatch(/aria-expanded=\{false\}/);
     expect(src).toMatch(/aria-expanded=\{true\}/);
     expect(src).toMatch(/entries\.length > next \? showMoreRef\.current : showLessRef\.current/);
-    expect(src).toMatch(/tr\("testing\.showingCount", "Showing \{shown\} of \{total\} tests"/);
+    expect(src).toMatch(/role="status" aria-live="polite"[^>]*>\s*\{tr\("testing\.showingCount"/);
   });
 
   it("longevity measures Home with a case-insensitive marker and bounds both lists", () => {

@@ -807,8 +807,10 @@ for in-app clutter, and a read-only deep review of Developer diagnostics.
   `TYPE.sectionLabel` applies `textTransform: uppercase`, so the marker read
   `"STATUS AT A GLANCE"`. `waitForFunction` timed out at exactly 15,000 ms,
   was swallowed by `.catch(() => {})`, and reported a phantom 15 s render.
-  Case-insensitive matching plus a `< 5000` bound measured **23 ms** actual
-  Home commit (`homeMountMs` 352 ms); `homeRenderMs` 15,021 → 23 ms.
+  Case-insensitive matching plus a `< 5000` bound measured **23 ms** to Home's
+  status section appearing (`homeMountMs` 352 ms); `homeRenderMs` 15,021 → 23 ms.
+  Note: this is time-to-visible-text, not a full React render-cost profile; the
+  point is that there is no 15 s stall.
 - **Last unbounded long list paged:** Testing rendered all 200 rows / 1,730
   DOM nodes on the 1,000-encounter volume fixture. Now uses the Encounters
   visual-only paging contract (`testingPageSize` 20/40/80/160 default 40 in

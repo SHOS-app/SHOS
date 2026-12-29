@@ -143,7 +143,8 @@ paged Encounters rendering (3 guard tests + 5 longevity behaviour checks).
 fixture. On 29 Dec the same paging contract was extended to Testing (200 rows
 → 40, configurable `testingPageSize` 20/40/80/160 in Healthcare settings) and
 Home's "~15 s idle render" was disproved as a case-sensitive marker timeout:
-`homeRenderMs` 15,021 ms → **23 ms** with a real `< 5000` bound. Longevity
+`homeRenderMs` (time to status section appearing) 15,021 ms → **23 ms** with a
+real `< 5000` bound. Longevity
 sim now runs 41/41 checks green.
 
 **Closed (not in remainder):** duplicate fields / two entries for one concept,

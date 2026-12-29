@@ -1751,7 +1751,7 @@ function ActivityLanding({ T, onOpenEncounter, onAdd, encounters, refresh, delet
         ))}
         {(hasMoreEncounters || visibleLimit > PAGE_SIZE) && (
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, marginTop: 12 }}>
-            <div style={{ fontSize: 12, color: T.textSecondary }}>
+            <div role="status" aria-live="polite" style={{ fontSize: 12, color: T.textSecondary }}>
               {tr("encounters.showingCount", "Showing {shown} of {total} activities", { shown: pagedVisible.length, total: visible.length })}
             </div>
             <div style={{ display: "flex", gap: 8 }}>
