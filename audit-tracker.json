@@ -185,5 +185,13 @@
     "contrast_fix": "Contacts Incomplete badge + Missing mandatory details switched from T.actionRed (#d93838, 3.94:1 on #f0edec) to T.actionRedText (#C02020)",
     "harness": "scripts/tablet-parity.cjs: 820x1180 + 1024x768 x 5 main screens = 10/10 checks, 0 axe, 0 overflow, 0 page errors; tabletViewportGuard.test.js (3); private screenshots in SHOS-artifacts/play-prep/tablet-screenshots/",
     "store_polish_private": "5 refreshed demo-only phone screenshots, feature-graphic-1024x500.png, BMAC link caveat in positioning-and-store-listing.md; nothing published"
+  },
+  "adversarial_review_fixes_29dec": {
+    "date": "2026-12-29",
+    "challenges": "free-tier gemini (29dec-plan-challenge) then paid opencode-go/hy4 high (0-day retention); owner chose 'fix all'",
+    "benchmarks": "OWASP MASVS v2.1 + MAS-L2 review profile, WCAG 2.2 AA acceptance criteria, CNIL/GDPR household-exemption guidance, Mudita calm-tech heuristic",
+    "fixes": "WidgetPrefs.java:104 deletes both Tink keyset pref files alongside shos_widget_prefs on Keystore-loss retry (widgetPrefsRecoveryGuard 2); continuedMonthLabel() labels a truncated month '(continued)' only when next full-set record is same month (dateGrouping.test 8); published-copy drift fixed across USER-GUIDE/network_security_config/cryptoService/PrivacyScreen/index.html/RELEASE-DECISIONS; published SHOS-secure-94bd3c5 APK verified with aapt (targetSdk 36, no debuggable, no WebView debugging) pinned by releaseApkHardeningGuard (1)",
+    "disclosures": "docs/USER-GUIDE.md honest 'what on-device does not cover': Android Auto Backup file list + E2EE condition, exports, OS surfaces, PIN entropy, grace/biometric DK copies, web fallback",
+    "accepted": "no contest entry, no on-device AI, no cert pinning, no virtualization, allowBackup rules unchanged (3 Dec decision), two privacy controls separate, Anonymise retained, page-size tiers retained"
   }
 }

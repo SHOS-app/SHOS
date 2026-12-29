@@ -95,7 +95,7 @@ import { useTranslation } from "../i18n/index.js";
 import { useEscapeToClose } from "../components/useEscapeToClose";
 import { useOverlayBackHandler } from "../components/useOverlayBackHandler";
 import { useIsDesktopWidth } from "../calculations/responsive";
-import { groupConsecutive, monthLabel } from "../calculations/dateGrouping";
+import { continuedMonthLabel, groupConsecutive, monthLabel } from "../calculations/dateGrouping";
 import { groupPositiveTests, groupSites } from "../calculations/testingResultGrouping";
 import { daysSinceStoredDay } from "../calculations/dateInputHelpers";
 import SectionCard from "../components/SectionCard.jsx";
@@ -1675,6 +1675,12 @@ function TestingLanding({ onOpen, onAdd, T, tests, rankById, refresh, deleteToas
   useEffect(() => { setVisibleLimit(PAGE_SIZE); }, [entries, PAGE_SIZE]);
   const pagedEntries = useMemo(() => entries.slice(0, visibleLimit), [entries, visibleLimit]);
   const hasMoreTests = entries.length > visibleLimit;
+  // 29 Dec — same honest boundary label as Encounters for the desktop
+  // month-grouped grid; the full set stays unwindowed for counts and bulk.
+  const pagedGroups = useMemo(() => groupConsecutive(pagedEntries, (e) => monthLabel(e.tests[0].date)), [pagedEntries]);
+  const boundaryNextMonth = hasMoreTests ? monthLabel(entries[pagedEntries.length]?.tests?.[0]?.date) : null;
+  const monthHeading = (group, index) => index === pagedGroups.length - 1
+    ? continuedMonthLabel(group.key, boundaryNextMonth) : group.key;
   const handleShowMore = () => {
     const next = visibleLimit + PAGE_SIZE;
     setVisibleLimit(next);
@@ -1830,9 +1836,9 @@ function TestingLanding({ onOpen, onAdd, T, tests, rankById, refresh, deleteToas
               month, see dateGrouping.js — `sorted` is already newest-
               first, so this is a plain contiguous grouping. Page BEFORE
               grouping so empty month headings never appear. */}
-          {groupConsecutive(pagedEntries, (e) => monthLabel(e.tests[0].date)).map((group) => (
+          {pagedGroups.map((group, index) => (
             <div key={group.key} style={{ marginBottom: 16 }}>
-              <div style={{ ...TYPE.sectionLabel, color: T.textSecondary, marginBottom: 8 }}>{group.key}</div>
+              <div style={{ ...TYPE.sectionLabel, color: T.textSecondary, marginBottom: 8 }}>{monthHeading(group, index)}</div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(380px, 1fr))", gap: 10 }}>
                 {group.items.map(renderEntry)}
               </div>

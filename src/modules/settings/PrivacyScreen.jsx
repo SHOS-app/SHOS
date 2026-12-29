@@ -171,19 +171,11 @@ useEffect(() => {
     if (result.ok) { setPinEntry(""); setPinError(""); refresh(); }
     else setPinError(result.error);
   };
-  // CHANGED — Phase 4 (Sep 2026): if App Lock is already on, this PIN
-  // isn't just a stored string anymore — it's the real key material
-  // wrapping the vault's Data Key. Real re-wrap via cryptoService's own
-  // verify-before-commit changePin() (see that file's header) using
-  // `PrivacySettingsRepository.getAppLockPin()` as the OLD PIN — already
-  // known here without asking the user to retype it, same "already inside
-  // Settings, which the lock screen itself already gated" trust model as
-  // turning App Lock off below. If App Lock is OFF, there's no vault PIN
-  // slot to re-wrap yet (first-ever PIN, or a PIN changed while unused) —
-  // just the stored string, exactly as before this change.
-  // CHANGED 20 Oct 2026 (t126): the settings object no longer carries the
-  // raw PIN at all — it says whether one is set — so the raw value is
-  // fetched through getAppLockPin() where it is actually needed.
+  // 29 Dec — App Lock PIN is a PBKDF2 verifier, not a stored string. When
+  // App Lock is on, changing the PIN needs the CURRENT PIN typed by the user
+  // (confirmPinPrompt) as key material for cryptoService's verify-before-commit
+  // re-wrap; a verifier cannot re-wrap the Data Key by itself. When App Lock
+  // is off there is no vault PIN slot yet, so only a new verifier is stored.
   const savePin = async () => {
     const trimmed = newPin.trim();
     if (trimmed.length < 4) { setPinError("PIN should be at least 4 digits."); return; }
@@ -232,13 +224,10 @@ useEffect(() => {
   };
   const clearDuressPin = async () => { await PrivacySettingsRepository.clearDuressPin(); refresh(); };
 
-  // ADDED 9 Sep 2026 — real ask: PIN-recovery/alternate-access, per
-  // CLAUDE.md's own scoped design. Gated behind the CURRENT PIN
-  // (`settings.anonymisePin`, already known here — same trust model as
-  // changePin()/disablePinProtectionWithPin() above, not re-asked from
-  // scratch), only offered once App Lock is on. A free-text field, not
-  // the numeric-only PIN pad — meant to be a real, memorable passphrase
-  // the owner picks himself, not a random code to write down.
+  // PIN-recovery/alternate-access: gated behind the CURRENT PIN typed through
+  // confirmPinPrompt (a verifier cannot re-wrap the Data Key), and only
+  // offered once App Lock is on. A free-text passphrase, not the numeric-only
+  // PIN pad — meant to be memorable, not a random code to write down.
   const [settingRecovery, setSettingRecovery] = useState(false);
   const [recoveryStringInput, setRecoveryStringInput] = useState("");
   const [recoveryStringConfirm, setRecoveryStringConfirm] = useState("");
@@ -268,24 +257,12 @@ useEffect(() => {
   };
   const clearRecovery = () => { clearRecoveryStringVault(); refresh(); };
 
-  // ADDED 19 Aug 2026 — App Lock toggle, real ask. Guarded: can't turn
-  // on without a PIN already set, since App Lock with no PIN would
-  // show a lock screen that anything (even leaving the field blank)
-  // trivially bypasses — confusing, not actually locked. Turning OFF
-  // never needs the PIN re-entered here; you're already inside
-  // Settings, which the lock screen itself already gated.
-  // CHANGED — Phase 4 (Sep 2026): this used to just flip a stored flag.
-  // Turning App Lock ON now really does establish the vault's `pin`
-  // slot (cryptoService.enablePinProtection) — the real thing that
-  // makes "pulled-from-device data always needs the PIN" true. Turning
-  // it OFF really does re-wrap the vault back onto the always-works
-  // device slot (disablePinProtectionWithPin) — both use `settings.
-  // anonymisePin` as the real PIN, already known here (see savePin's
-  // own comment on why re-asking for it isn't needed). Either call can
-  // throw on a genuine verification failure (see cryptoService.js's
-  // own "verify before commit" design) — caught here so a failure
-  // leaves both the vault AND the stored flag exactly as they were,
-  // never a mismatched pair.
+  // App Lock requires a PIN already set. Turning it ON establishes the
+  // vault's `pin` slot; turning it OFF re-wraps the Data Key back onto the
+  // always-works device slot. Since t131 the PIN is a verifier, BOTH actions
+  // ask for the PIN through confirmPinPrompt as key material; a verifier
+  // cannot re-wrap the Data Key. Either call can throw on a verification
+  // failure — caught here so the vault and stored flag never diverge.
   const toggleAppLock = async () => {
     if (!settings.appLockEnabled && !settings.hasAppLockPin) {
       setPinError("Set a PIN below first, then App Lock can use it.");

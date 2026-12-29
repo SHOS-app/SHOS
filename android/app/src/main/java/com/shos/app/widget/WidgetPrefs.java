@@ -38,6 +38,16 @@ import androidx.security.crypto.MasterKey;
 public final class WidgetPrefs {
 
     static final String PREFS_NAME = "shos_widget_prefs";
+    // 29 Dec — EncryptedSharedPreferences stores its Tink keysets in TWO
+    // SEPARATE shared-pref files (KEY_KEYSET_ALIAS / VALUE_KEYSET_ALIAS in
+    // androidx.security.crypto.EncryptedSharedPreferences), not inside
+    // PREFS_NAME. After an Android Auto-Backup restore onto a new device the
+    // Keystore master key is absent, so all three restored files are
+    // undecryptable. Deleting only PREFS_NAME made create() fail identically
+    // on retry and left widgets permanently blank. Delete all three so Tink
+    // can mint fresh keysets under the new device's Keystore master key.
+    private static final String KEY_KEYSET_PREFS = "__androidx_security_crypto_encrypted_prefs_key_keyset__";
+    private static final String VALUE_KEYSET_PREFS = "__androidx_security_crypto_encrypted_prefs_value_keyset__";
 
     /**
      * Latch set by WidgetBootReceiver at boot and cleared only by a real app push.
@@ -102,6 +112,8 @@ public final class WidgetPrefs {
             // re-populates it on the next change.
             try {
                 context.deleteSharedPreferences(PREFS_NAME);
+                context.deleteSharedPreferences(KEY_KEYSET_PREFS);
+                context.deleteSharedPreferences(VALUE_KEYSET_PREFS);
                 SharedPreferences retry = create(context);
                 return retry;
             } catch (Throwable second) {

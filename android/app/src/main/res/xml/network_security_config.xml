@@ -13,9 +13,10 @@
     2. It fails at BUILD time if something needs cleartext, rather than at run
        time on one device in a way nobody would notice.
 
-  WHAT IT COSTS. Three endpoints in this app make network calls and all three
-  are HTTPS, verified by curl rather than assumed:
-    - api.github.com            (updateCheckService.js, release check)
+  WHAT IT COSTS. Two fixed endpoints in this app make network calls, both
+  HTTPS verified by curl rather than assumed, plus an optional user-typed
+  HTTPS error-report endpoint (HTTPS enforced at send time):
+    - api.github.com              (updateCheckService.js, release check)
     - nominatim.openstreetmap.org (locationService.js, reverse + forward geocode)
 
   A local development server over http would be blocked by this on a real

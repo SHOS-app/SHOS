@@ -35,5 +35,7 @@ describe("Encounters list pagination contracts", () => {
     expect(src).toMatch(/role="status" aria-live="polite"[^>]*>\{tr\("encounters\.selectedCount"/);
     expect(src).toMatch(/visible\.length > next \? showMoreRef\.current : showLessRef\.current/);
     expect(src).toMatch(/role="status" aria-live="polite"[^>]*>\s*\{tr\("encounters\.showingCount"/);
+    // 29 Dec — honest "(continued)" label on a truncated boundary month.
+    expect(src).toMatch(/continuedMonthLabel\(group\.key, boundaryNextMonth\)/);
   });
 });

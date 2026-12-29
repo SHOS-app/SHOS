@@ -7,8 +7,9 @@
          Conservative policy matching the app's self-hosted reality: no CDN,
          @fontsource fonts, inline styles by design (style-src 'unsafe-inline'
          is required — the codebase writes style={{}} everywhere and has no
-         CSS files). External connections limited to the update check
-         (api.github.com) and geocoding (nominatim.openstreetmap.org).
+         CSS files). External HTTPS fetches are permitted by connect-src for
+         the update check (api.github.com), geocoding (nominatim/postcodes.io)
+         and a user-configured HTTPS error-report endpoint ? see below.
          Owner decision 9 Dec: the web/PWA must be able to use postcodes.io
          and a user-configured HTTPS error-report endpoint. `connect-src`
          now allows any HTTPS origin for fetches; scripts, styles, fonts and

@@ -142,10 +142,18 @@ Deleted items usually archive first and appear in Trash (Insights). Recovery is 
 1. **At-rest encryption**: always on, even with no App Lock.
 2. **App Lock** (Settings → Security & Privacy → Privacy): optional PIN or biometric gate so someone holding your unlocked phone cannot open the app. Off by default.
 3. **Duress PIN**: if set, opens a decoy version of the app with fake data instead of real records.
-4. **Anonymise mode**: hides identifying details across notification surfaces; useful if someone may glance at your screen.
+4. **Anonymise mode**: masks identifying details on screen and in Global Search — a handover shield if someone may glance at your screen, not a cryptographic boundary. Notification *text* is controlled separately by Disclosure level below.
 5. **Widget tier**: per-widget `full` / `redacted` / `off`, set in Settings → Widgets. Redacted uses a default-deny allowlist (`ALLOWED_AT_REDACTED`); fields not listed are dropped and render as `GONE`, not blank.
 6. **Screen security**: Android `FLAG_SECURE` by default; screenshot toggle can opt out.
-7. **Network calls**: only optional calls are documented under Data & network (address lookup via Nominatim, update checks via GitHub). Nothing else leaves the device.
+7. **Network calls**: update checks (GitHub), address lookup (Nominatim, only when you use it), and an optional HTTPS error-report endpoint you choose to set under Data & network. Nothing else is sent by the app.
+
+### What "on-device" does not cover (honest limits)
+
+- **Android system backup**: kept on by the owner's 3 Dec decision. Included app files (widget encrypted preferences and their keyset files, app databases, `files/persist`, other shared preferences) can be backed up by Google. On Android 9+ that backup is end-to-end encrypted with your lockscreen secret (Google holds ciphertext, not the key), but it is outside the app's control and the widget Keystore key does not transfer to a new phone. The main diary's WebView storage is not in these backup rules. Turn off Android app backup if you want strictly on-device storage.
+- **Exports you create**: plain/encrypted backups, CSV and PDF files are yours to store; a chosen-folder export is only as safe as that folder.
+- **OS surfaces**: notifications and home-screen widgets are tiered by disclosure level / widget tier, but they are Android surfaces, not app-encrypted views.
+- **App Lock is a handover lock**: a 4–6 digit PIN at 100k PBKDF2 is convenient, not brute-force-proof against someone who extracts the encrypted vault slots offline. Biometric unlock and the grace window can open the app without a recent PIN entry. Anonymise mode masks what's on screen; it is not a cryptographic boundary.
+- **Web/PWA** uses localStorage fallback when the native vault is unavailable — not identical protection to the Android APK.
 
 ### Disclosure level vs widget tier
 
@@ -199,7 +207,7 @@ See section 2. Settings screens live in `src/modules/settings/` (About, Automati
 
 ## 11. FAQ
 
-**Does it sync between devices?** No. Single owner, single device by design. Use backup/restore to move data.
+**Does it sync between devices?** No app sync. Single owner, single device by design; use backup/restore to move data. One exception: if Android system backup is enabled on your phone, Google may back up included app files (E2EE with your lockscreen secret on Android 9+, but without your app PIN and without transferring the widget Keystore key). Turn off Android app backup if you want strictly on-device storage.
 
 **Is my data encrypted?** Yes, at rest, always. App Lock adds a gate in front of the key; it is not what makes data encrypted.
 

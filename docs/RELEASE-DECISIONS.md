@@ -59,11 +59,13 @@ app could use — the release key must be chosen *before* the first distribution
 (the source shell; the built `dist/index.html` regenerates from it on next
 build). Policy:
 
+Current shipped policy (29 Dec; supersedes the 10 Nov draft after the 9 Dec
+owner decision and the removed ignored `frame-ancestors` directive):
+
 ```
 default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';
-img-src 'self' data:; connect-src 'self' https://api.github.com
-https://nominatim.openstreetmap.org; font-src 'self'; object-src 'none';
-base-uri 'none'; frame-ancestors 'none'
+img-src 'self' data:; connect-src 'self' https: https://api.postcodes.io;
+font-src 'self'; object-src 'none'; base-uri 'none'
 ```
 
 **Owner decisions made:**

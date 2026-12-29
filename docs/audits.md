@@ -878,6 +878,47 @@ grid branches; every phone width (≤ 820px) stays on the identical mobile path.
   demo-only phone screenshots, deterministic 1024×500 feature graphic,
   BMAC listing-link caveat noted; nothing published.
 
+### 29 Dec (eleventh pass) — adversarial review fixes, honest disclosures
+
+Owner asked for a competitions scan, a security/hacking verdict, design
+critique and a month-boundary pagination decision, then chose "fix all" after
+two read-only challenges (free tier `29dec-plan-challenge`, then paid
+`opencode-go/hy4` `high`, 0-day retention). External benchmarks: OWASP MASVS
+v2.1 / MAS-L2 profile, WCAG 2.2 AA, CNIL/GDPR household-exemption guidance.
+
+- **Competitions:** no high-value 2026 contest fits a no-AI, non-student,
+  Android-first private-alpha diary. Mudita Mindful App Design Challenge kept
+  as a watch item; contest entry dropped from the review plan (public APK +
+  screenshot screening risk). External benchmarks used as review standards.
+- **Real bug fixed — `WidgetPrefs.java:104` recovery:** AndroidX
+  `EncryptedSharedPreferences` stores Tink keysets in two separate pref files
+  (`__androidx_security_crypto_encrypted_prefs_key_keyset__` and `..._value_keyset__`).
+  After an Android Auto-Backup restore the Keystore master key does not
+  transfer; deleting only `shos_widget_prefs` made `create()` fail again on
+  retry → permanently blank widgets with no in-app recovery. Now deletes all
+  three and still fails closed (returns `null`, never plaintext).
+  `widgetPrefsRecoveryGuard.test.js` (2) pins it; CI compiles the Java.
+- **Honest partial-month label:** replaced the overshoot-cap proposal with
+  `continuedMonthLabel()` in `dateGrouping.js` — labels a truncated month
+  `"<Month> (continued)"` only when the next full-set record is in that same
+  month. Encounters/Testing paging, status counts, focus handoff and the
+  40→80→40 longevity contract are unchanged. `dateGrouping.test.js` (8).
+- **Published-copy drift fixed:** Anonymise vs disclosure level, "no cloud" /
+  sync FAQ vs Android Auto Backup, `network_security_config.xml` "three
+  endpoints" (two fixed + optional user-typed), stale pre-t131 PIN comments
+  in `cryptoService.js` and `PrivacyScreen.jsx`, CSP prose in `index.html`
+  and `docs/RELEASE-DECISIONS.md`. Honest "what on-device does not cover"
+  section added to `docs/USER-GUIDE.md`.
+- **Debug-APK/WebView-debug proof:** downloaded published
+  `SHOS-secure-94bd3c5.apk`, checked with `aapt` (targetSdk 36, no
+  `android:debuggable`), confirmed zero `setWebContentsDebuggingEnabled` in
+  Java; `releaseApkHardeningGuard.test.js` (1) pins it.
+- **Disclosed / accepted:** auto-backup kept as decided with exact file list
+  and E2EE condition; PIN entropy as a handover lock; grace/biometric DK
+  copies, same-origin JS, unlocked/rooted OS, optional endpoint with no
+  allowlist, no cert pinning, no AI, no virtualization, two privacy controls
+  separate, Anonymise retained, page-size tiers retained.
+
 **Owner-gated / deferred:** Play Console setup (Data Safety, health
   declaration, IARC, privacy URL, counsel review, closed test), device pass on
   the current build, human TalkBack, airplane mode, and a real iOS Safari

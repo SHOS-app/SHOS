@@ -12,6 +12,16 @@
 // contiguous run of the same key naturally respects that: an "Open" or
 // non-chronological run stays its own single group instead of being
 // scattered across date-based buckets.
+// 29 Dec — a paged list slices BEFORE groupConsecutive, so the last month
+// group on a page can be partial. If the very next record in the full set
+// belongs to the SAME month, label the heading "(continued)" instead of
+// silently pretending the month is whole (or changing page sizes to chase
+// month boundaries). Returns the untouched key when the boundary lands
+// cleanly between months, or when there is no next record.
+export function continuedMonthLabel(groupKey, nextGroupKey) {
+  return nextGroupKey && nextGroupKey === groupKey ? `${groupKey} (continued)` : groupKey;
+}
+
 export function groupConsecutive(items, getKey) {
   const groups = [];
   let current = null;

@@ -484,16 +484,13 @@ export async function unlockWithPin(pin) {
 // the duress PIN is specifically meant to survive (it exists to be entered
 // under coercion). It is now a verifier.
 //
-// THE APP LOCK PIN IS A SEPARATE MATTER, and deliberately not changed here.
-// It already lives inside the encrypted settings blob, and replacing it with
-// a verifier means the Privacy screen's five privileged actions - turning
-// App Lock off, changing the PIN, setting the recovery string, enabling
-// biometrics - would each have to ask for the PIN to be re-typed, because
-// the raw value would no longer exist to hand to the vault. That is a real
-// UX change and an owner decision, so it is staged separately rather than
-// smuggled in here. The cost of leaving it is bounded: the raw PIN is
-// encrypted at rest, and the string comparison it feeds is on the anonymise
-// toggle rather than on the vault.
+// 29 Dec — this comment used to claim the App Lock PIN was a separate,
+// plaintext-comparison secret left unchanged. That has since been fixed: the
+// App Lock PIN is also a PBKDF2 verifier (privacySettingsRepository.js), and
+// the Privacy screen's privileged actions - turning App Lock off, changing
+// the PIN, setting the recovery string, enabling biometrics - all take the
+// PIN the USER types through the shared prompt because a verifier cannot
+// re-wrap the vault's Data Key. No raw PIN is stored anywhere.
 export async function derivePinVerifier(pin, saltBytes, iterations) {
   const keyMaterial = await crypto.subtle.importKey(
     "raw",

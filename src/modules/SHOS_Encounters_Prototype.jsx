@@ -93,7 +93,7 @@ import { collapseChips } from "../calculations/chipVisibility";
 import { useDarkModePreference } from "../calculations/darkModePreference";
 import { useTranslation } from "../i18n/index.js";
 import { useIsDesktopWidth } from "../calculations/responsive";
-import { groupConsecutive, monthLabel } from "../calculations/dateGrouping";
+import { continuedMonthLabel, groupConsecutive, monthLabel } from "../calculations/dateGrouping";
 import { sessionTally, chronologicalSessionEncounters } from "../calculations/sessionTally";
 import { useRegistryUsage, sortByUsage } from "../calculations/registryUsage";
 import { hasBarrierMethod, isProtectionNonAnswer, canonicalProtectionNames, NO_BARRIER_LABEL } from "../calculations/protectionBarrier";
@@ -1461,6 +1461,11 @@ function ActivityLanding({ T, onOpenEncounter, onAdd, encounters, refresh, delet
   const pagedVisible = useMemo(() => visible.slice(0, visibleLimit), [visible, visibleLimit]);
   const hasMoreEncounters = visible.length > visibleLimit;
   const visibleGroups = useMemo(() => groupConsecutive(pagedVisible, (e) => monthLabel(e.date)), [pagedVisible]);
+  // 29 Dec — honest label when a page cuts a month in half, without changing
+  // page sizes, status counts or focus handoff.
+  const boundaryNextMonth = hasMoreEncounters ? monthLabel(visible[pagedVisible.length]?.date) : null;
+  const monthHeading = (group, index) => index === visibleGroups.length - 1
+    ? continuedMonthLabel(group.key, boundaryNextMonth) : group.key;
   const handleShowMore = () => {
     const next = visibleLimit + PAGE_SIZE;
     setVisibleLimit(next);
@@ -1727,9 +1732,9 @@ function ActivityLanding({ T, onOpenEncounter, onAdd, encounters, refresh, delet
             (grid, its own gap) is additive — mobile's plain in-flow
             stacking is completely untouched. */}
         {isDesktopWidth ? (
-          visibleGroups.map((group) => (
+          visibleGroups.map((group, index) => (
             <div key={group.key} style={{ marginBottom: 16 }}>
-              <div style={{ ...TYPE.sectionLabel, color: T.textSecondary, marginBottom: 8 }}>{group.key}</div>
+              <div style={{ ...TYPE.sectionLabel, color: T.textSecondary, marginBottom: 8 }}>{monthHeading(group, index)}</div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(380px, 1fr))", gap: 10 }}>
                 {group.items.map((e) => (
                   <EncounterCard key={e.id} encounter={e} contacts={contacts} T={T} onClick={() => onOpenEncounter(e.id)}
@@ -1738,9 +1743,9 @@ function ActivityLanding({ T, onOpenEncounter, onAdd, encounters, refresh, delet
               </div>
             </div>
           ))
-        ) : visibleGroups.map((group) => (
+        ) : visibleGroups.map((group, index) => (
           <div key={group.key} style={{ marginBottom: 16 }}>
-            <div style={{ ...TYPE.sectionLabel, color: T.textSecondary, marginBottom: 8 }}>{group.key}</div>
+            <div style={{ ...TYPE.sectionLabel, color: T.textSecondary, marginBottom: 8 }}>{monthHeading(group, index)}</div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 10 }}>
               {group.items.map((e) => (
                 <EncounterCard key={e.id} encounter={e} contacts={contacts} T={T} onClick={() => onOpenEncounter(e.id)}

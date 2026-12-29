@@ -22,7 +22,7 @@
 // several are real instants on purpose (realTimestampFromStored, unlockAt from
 // lockoutEndsAt), and a blanket rule would flag them.
 import { describe, it, expect, afterEach } from "vitest";
-import { monthLabel } from "./dateGrouping";
+import { continuedMonthLabel, monthLabel } from "./dateGrouping";
 
 const originalTz = process.env.TZ;
 afterEach(() => { if (originalTz === undefined) delete process.env.TZ; else process.env.TZ = originalTz; });
@@ -98,5 +98,13 @@ describe("monthLabel", () => {
       process.env.TZ = tz;
       expect(monthLabel(new Date("2026-08-31T23:30:00.000Z")), `TZ=${tz}`).toBe("August 2026");
     }
+  });
+});
+
+describe("continuedMonthLabel", () => {
+  it("labels a month cut mid-page, and only when the next record is in that same month", () => {
+    expect(continuedMonthLabel("December 2026", "December 2026")).toBe("December 2026 (continued)");
+    expect(continuedMonthLabel("December 2026", "November 2026")).toBe("December 2026");
+    expect(continuedMonthLabel("December 2026", null)).toBe("December 2026");
   });
 });
