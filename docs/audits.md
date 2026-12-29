@@ -748,7 +748,7 @@ the next device pass.
   and sanitised on read. It changes only how many cards render — `visible`,
   totals, search, statistics, bulk selection and repository derivations always
   use the full dataset.
-- ### 28 Dec (seventh pass) — docs tidy-up, safe clutter batch, diagnostics review
+### 28 Dec (seventh pass) — docs tidy-up, safe clutter batch, diagnostics review
 
 Owner approved "banners + drift fixes" for documentation, the "safe first batch"
 for in-app clutter, and a read-only deep review of Developer diagnostics.
