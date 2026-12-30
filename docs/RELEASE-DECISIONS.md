@@ -136,7 +136,7 @@ That go was given on 9 Dec after the GitHub transfer, the post-transfer
 fixes, the notch pass and the in-place beta install were all green. The cut
 is now executed; this section records both the reasoning and what changed.
 
-The private key was generated into `C:\Users\kanem\SHOS-artifacts\signing\`
+The private key was generated into a private local signing folder outside this repo (`SHOS-artifacts/signing/`).
 (outside the repo) with alias `shos-release`, and is held in encrypted
 Actions secrets as `RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`,
 `RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD`. No private key material,
