@@ -1023,3 +1023,10 @@ no public code change.
   hardware check. Dated review folders (`docs/reviews/2026-11-17/`,
   `docs/DESIGN-AUDIT.md`, root `AUDITS.md`, `PLAY_STORE_LISTING.md`) are now
   labelled historical in their headers rather than used as a current queue.
+
+### 30 Dec (eighteenth pass) - deep-audit partial consolidation (model-limited)
+
+- **Context:** Paid Go model reruns (A2/B2/C2) timed out/returned 0-byte output on 29 Dec. Cloudflare Workers AI (llama-3.3-70b-instruct-fp8-fast) was confirmed responsive on 30 Dec; micro-audit prompts returned low-signal/generic output (saved privately).
+- **Verified directly (A surfaces):** widget/boot receivers exported as required for system broadcasts (no change); `network_security_config.xml` cleartext disabled with no exceptions; `MainActivity` applies `FLAG_SECURE` after `super.onCreate()` by default and clears only when the saved "allow screenshots" preference is enabled; no WebView debug / JS interface found in MainActivity; workflow permissions scoped (`build-apk` contents:write for release/tag only; others read-only).
+- **Disclosed/accepted (no code change):** broad Auto Backup rules (`sharedpref .`, `database .`, `file persist`, root databases) remain the D2=A decided tradeoff; WidgetPrefs fails closed and clears all three EncryptedSharedPreferences keyset files on unrecoverable Keystore restore loss.
+- **Not achieved:** deep-audit completion marker remains NOT achieved (partial A verification only; B/C not deeply re-audited by a strong model). No new FIX code change identified. Private consolidation recorded under `SHOS-artifacts/audits/deep-audit-29dec/`.

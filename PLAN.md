@@ -39,7 +39,8 @@ the audit index lives in `docs/audits.md` with `audit-tracker.json`.
 
 
 ### Deep-audit completion marker status
-- Three paid-model reruns attempted with concise prompts (A2/CI&CSP, B2/privacy, C2/release hygiene). All three produced 0-byte output — free-tier model limits hit. Marker not yet achieved. Revisit when a paid model with longer retention is available.
+- 29 Dec: three paid-model reruns attempted with concise prompts (A2/CI&CSP, B2/privacy, C2/release hygiene). All three produced 0-byte output (model limits/timeouts). Marker not achieved.
+- 30 Dec: Cloudflare Workers AI (llama-3.3-70b-instruct-fp8-fast) confirmed responsive; A3 CI/code micro-audits produced low-signal generic output (saved privately). Direct verified pass completed for highest-risk A surfaces (manifest/exported receivers, backup_rules/auto-backup tradeoff, FLAG_SECURE ordering, network security config, workflow permissions, WidgetPrefs fail-closed/keyset cleanup). No new FIX code change identified beyond already-decided/disclosed items (D2 auto-backup accepted; WidgetPrefs mitigation present). B/C still not deeply re-audited by a strong model. **Marker remains NOT achieved** (partial A verification only). Private consolidation: `SHOS-artifacts/audits/deep-audit-29dec/CONSOLIDATED-30dec.md`.
 
 ## Closed — do not rehash (approved & shipped)
 
