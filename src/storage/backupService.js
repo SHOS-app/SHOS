@@ -176,7 +176,7 @@ export const EXPORT_GROUPS = [
   { key: "appSettings", label: "App settings", items: [
     { dataKey: "customOptionLists", label: "Custom option lists (your own added/renamed options)" },
     { dataKey: "customOptionListsArchived", label: "Archived option-list values (removed but recoverable)" },
-    { dataKey: "privacySettings", label: "Privacy settings (Anonymise mode PIN + preference)" },
+    { dataKey: "privacySettings", label: "Privacy settings (Anonymise mode and preferences; PIN/lock credentials omitted from plain exports)" },
     { dataKey: "resources", label: "Resources (Settings → Resources links/notes)" },
     { dataKey: "measurementPreferences", label: "Measurement unit preferences" },
     { dataKey: "customGroups", label: "Custom groups (Measurements/Medication)" },
