@@ -809,6 +809,11 @@ export async function scheduleNotification({ id, title, body, at, actionTypeId, 
         maskedBody: "Open the app to see what's due.",
     });
     let effectiveAt = new Date(at);
+    if (!(effectiveAt instanceof Date) || Number.isNaN(effectiveAt.getTime())) {
+      logError("notificationService", `Skipped notification id ${id} ("${title}") because schedule time was invalid`, String(at));
+      await cancelNotification(id);
+      return false;
+    }
   if (!bypassGlobalGates) {
     const { NotificationPreferencesRepository, notificationsGloballyEnabled, isWithinQuietHours, quietHoursEndAfter } = await import("../repositories/notificationPreferencesRepository");
     const notifPrefs = await NotificationPreferencesRepository.getPreferences();

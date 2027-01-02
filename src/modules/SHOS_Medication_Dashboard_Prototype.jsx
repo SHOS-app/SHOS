@@ -2062,7 +2062,7 @@ export default function MedicationDashboard({ openAddOnMount = false, onConsumed
   // Called after every write to either repository — re-reads both and
   // rebuilds the merged view so the screen reflects what's now actually
   // stored, the same way setMeds always used to trigger a re-render.
-  const refreshMeds = () => { loadMedications().then(setMeds); };
+  const refreshMeds = () => { loadMedications().then(setMeds).catch((err) => { console.warn("loadMedications failed:", err); }); };
   // Indirection so useEditUndo above can call it without being declared before
   // it - see that call's own comment. Assigned on every render, so it always
   // points at the current closure.
@@ -2270,11 +2270,11 @@ export default function MedicationDashboard({ openAddOnMount = false, onConsumed
     // idempotent no-op if this dose wasn't DoxyPEP — but if it was,
     // this is what promptly cancels a pending alert rather than
     // leaving it scheduled until the next app open.
-    syncDoxyPepAlert();
+    try { syncDoxyPepAlert(); } catch (err) { console.warn("DoxyPEP sync failed after dose log:", err); }
     // Await the resync so the due notification is withdrawn before this
     // handler settles; any active snooze is respected inside the sync.
-    await syncMedicationReminders(true);
-    syncRefillReminder();
+    try { await syncMedicationReminders(true); } catch (err) { console.warn("Medication reminder sync failed after dose log:", err); }
+    try { syncRefillReminder(); } catch (err) { console.warn("Refill reminder sync failed after dose log:", err); }
     refreshMeds();
   };
 
