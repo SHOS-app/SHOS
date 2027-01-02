@@ -61,7 +61,8 @@ export async function getDailyMedsState() {
     const logs = await LogRepository.getForMedication(med.id);
     const lastDose = latestLogOfType({ logs }, "dose");
     const unlockAt = lastDose ? getNextNotificationTime({ ...med, logs }, lastDose.date, prefs.reminderTimingMode) : null;
-    if (!lastDose || !unlockAt || unlockAt <= new Date()) {
+    const unlockAtValid = unlockAt instanceof Date && !Number.isNaN(unlockAt.getTime());
+    if (!lastDose || !unlockAtValid || unlockAt <= new Date()) {
       // ADDED 28 Sep 2026 (Phase 3) - `_dueSince` identifies WHICH due
       // instance this is, which is what lets a reminder acknowledgement mean
       // "stop telling me about this dose" rather than "stop telling me about
@@ -175,7 +176,13 @@ export async function syncMedicationReminders(replaceExisting = false) {
   }
 
   if (upcoming.length > 0) {
-    const earliest = upcoming.reduce((a, b) => (a.unlockAt < b.unlockAt ? a : b));
+    const validUpcoming = upcoming.filter((u) => u.unlockAt instanceof Date && !Number.isNaN(u.unlockAt.getTime()));
+    if (validUpcoming.length === 0) {
+      await cancelNotification(NOTIFICATION_IDS.medicationReminder);
+      await updateRefillWidget();
+      return { scheduled: false, invalidUpcoming: true };
+    }
+    const earliest = validUpcoming.reduce((a, b) => (a.unlockAt < b.unlockAt ? a : b));
     await scheduleNotification({
       id: NOTIFICATION_IDS.medicationReminder,
       title: "Medication due soon",
